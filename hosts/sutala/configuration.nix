@@ -45,6 +45,7 @@
     flakeModules.nixos.services-niri-default
     flakeModules.nixos.services-backup-usb
     flakeModules.nixos.services-discovery-avahi
+    flakeModules.nixos.services-selfheal
     flakeModules.nixos.services-system-vim
     flakeModules.nixos.services-system-sysadmin
     flakeModules.nixos.services-system-power-tuning
@@ -52,7 +53,10 @@
     flakeModules.nixos.services-virtualisation-default
     flakeModules.nixos.users-root
     flakeModules.nixos.users-kra3
+    flakeModules.nixos.users-selfheal
   ];
+
+  services.selfheal.enable = true;
 
   vars.network = {
     lanIf = "enp2s0";

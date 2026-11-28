@@ -29,6 +29,13 @@ sections:
       - media_player.home_theater_2
       - media_player.kitchen_speaker
       - media_player.office_speaker
+      mediaNames:
+        media_player.lg_webos_tv_oled77c35la: TV
+        media_player.ma_home_theater: Living room
+        media_player.home_theater: Living room
+        media_player.home_theater_2: Living room
+        media_player.kitchen_speaker: Kitchen
+        media_player.office_speaker: Office
 - !include ../rail.yaml
 - type: grid
   column_span: 3

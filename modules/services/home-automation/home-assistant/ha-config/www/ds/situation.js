@@ -119,9 +119,18 @@ export const DEFAULT_CONFIG = {
   lights: {},
   areaNames: { hall: "Hall", bedroom: "Bedroom", office: "Office", laundry: "Laundry" },
   media: [],
+  mediaNames: {},
   laundry: { Washer: "sensor.washer_status", Dryer: "sensor.dryer_status" },
   guestEntity: null,
 };
+
+const trimmed = (n) => n.split(" ").filter((w) => !/\d/.test(w)).join(" ") || n;
+
+function playerName(hass, c, p) {
+  const e = hass.entities?.[p.entity_id];
+  const area = e && (e.area_id || (e.device_id && hass.devices?.[e.device_id]?.area_id));
+  return c.mediaNames[p.entity_id] || (area && hass.areas?.[area]?.name) || trimmed(p.attributes.friendly_name || p.entity_id);
+}
 
 export function inputFromHass(hass, userId, config = {}) {
   const c = { ...DEFAULT_CONFIG, ...config };
@@ -148,7 +157,8 @@ export function inputFromHass(hass, userId, config = {}) {
   const viewer = Object.keys(c.users).find((k) => c.users[k] === userId) || "guest";
   const open = live(c.openings);
   const lights = Object.entries(c.lights);
-  const player = c.media.map((e) => st[e]).find((s) => s && s.state === "playing");
+  const pid = c.media.find((e) => st[e]?.state === "playing");
+  const player = pid && { ...st[pid], entity_id: pid };
   const laundry = Object.entries(c.laundry).map(([n, e]) => [n, live(e)]).filter(([, s]) => s);
   return {
     now,
@@ -164,7 +174,7 @@ export function inputFromHass(hass, userId, config = {}) {
             .map(([id, a]) => c.areaNames[id] || a.name)
         : null,
     openings: open ? (open.attributes.open_names || "").split(", ").filter(Boolean) : null,
-    media: player ? { name: player.attributes.friendly_name || player.entity_id, title: player.attributes.media_title || null } : null,
+    media: player ? { name: playerName(hass, c, player), title: player.attributes.media_title || null } : null,
     laundry: laundry.length
       ? { running: laundry.filter(([, s]) => s.state === "Running").map(([n]) => n), done: laundry.filter(([, s]) => s.state === "Done").map(([n]) => n) }
       : null,

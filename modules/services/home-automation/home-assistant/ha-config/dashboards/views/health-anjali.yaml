@@ -19,7 +19,7 @@ sections:
       icon: mdi:heart-pulse
       values:
       - {entity: sensor.office_room_withings_anj_weight, decimals: 1}
-      - {entity: sensor.anjalis_iphone_sleep_duration, decimals: 1, note: " sleep"}
+      - {entity: sensor.anjalis_iphone_sleep_duration, duration: true, note: " sleep"}
       - {entity: sensor.anjalis_iphone_steps, unit: " steps"}
       - {entity: sensor.anjalis_iphone_resting_heart_rate}
   - type: heading

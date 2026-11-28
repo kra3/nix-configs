@@ -18,6 +18,11 @@ export function formatValue(s, spec = {}) {
   const n = num(s);
   if (n === null) return { text: "–", note: "" };
   const attr = s.attributes?.unit_of_measurement;
+  if (spec.duration) {
+    const m = Math.round(n * ({ h: 60, s: 1 / 60 }[attr] ?? 1));
+    const [h, r] = [Math.floor(m / 60), m % 60];
+    return { text: h ? (r ? `${h} h ${r} min` : `${h} h`) : `${r} min`, note: spec.note || "" };
+  }
   const u = spec.unit ?? (attr ? (attr === "%" ? "%" : ` ${attr}`) : "");
   return { text: `${n.toFixed(spec.decimals ?? 0)}${u}`, note: spec.note || "" };
 }

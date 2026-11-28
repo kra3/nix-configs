@@ -19,7 +19,7 @@ sections:
     entity: media_player.lg_webos_tv_oled77c35la
     name: TV
     icon: mdi:television
-    artwork: material
+    artwork: default
     info: scroll
     shortcuts:
       attribute: source
@@ -74,7 +74,7 @@ sections:
     entity: media_player.ma_home_theater
     name: Living room
     icon: mdi:home-theater
-    artwork: material
+    artwork: default
     info: scroll
     hide:
       power: true
@@ -126,7 +126,7 @@ sections:
     entity: media_player.kitchen_speaker
     name: Kitchen
     icon: mdi:speaker
-    artwork: material
+    artwork: default
     info: scroll
     hide:
       power: true
@@ -138,7 +138,7 @@ sections:
     entity: media_player.office_speaker
     name: Office
     icon: mdi:speaker-wireless
-    artwork: material
+    artwork: default
     info: scroll
     hide:
       power: true

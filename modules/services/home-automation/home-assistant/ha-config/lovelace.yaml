@@ -28,7 +28,7 @@ resources:
     type: module
   - url: /local/climate-room-card.js?v=18
     type: module
-  - url: /local/home-hero-card.js?v=21
+  - url: /local/home-hero-card.js?v=22
     type: module
   - url: /local/popup-tile-card.js?v=21
     type: module

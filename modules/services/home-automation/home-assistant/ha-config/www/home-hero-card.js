@@ -139,7 +139,7 @@ function heroHtml(m) {
     m.moon && `<button class="cell moon" data-act="sky"><ha-icon icon="${m.moon.icon}"></ha-icon><span class="cx"><span class="k">${esc(m.moon.label)}</span><span class="v">Moon</span></span></button>`,
   ].filter(Boolean).join("");
   const alarm = m.alarm
-    ? `<button class="chip ${m.alarm.tone}" data-act="alarm"><ha-icon icon="${m.alarm.icon}"></ha-icon>${esc(m.alarm.label)}</button>`
+    ? `<button class="chip ${m.alarm.tone}" data-act="alarm"><ha-icon icon="${m.alarm.icon}"></ha-icon>${esc(m.alarm.label)}<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`
     : "";
   const pills = m.pills
     .map(
@@ -184,6 +184,7 @@ const STYLE = `
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .chip { max-width: 100%; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; text-align: left; --c: var(--secondary-text-color); color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
   .chip ha-icon { --mdc-icon-size: 18px; }
+  .chip ha-icon.go { --mdc-icon-size: 16px; margin-left: -2px; }
   .chip.good { --c: var(--success-color, #4caf50); }
   .chip.bad { --c: var(--error-color, #f44336); }
   .chip.warn { --c: #ffb300; }

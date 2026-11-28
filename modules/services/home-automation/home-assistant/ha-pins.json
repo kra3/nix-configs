@@ -169,13 +169,6 @@
       "asset": "mushroom.js",
       "hash": "sha256-0vr0QfRJSJ5Jl1M9skjCBhuEXrYzAR9G2apueBEfojc="
     },
-    "mini-media-player": {
-      "repo": "kalkih/mini-media-player",
-      "version": "v1.16.12",
-      "kind": "file",
-      "asset": "mini-media-player-bundle.js",
-      "hash": "sha256-qzs7ccPGnQMQzbRR7gGbXazithJesIZy6JbbF0QLXfk="
-    },
     "streamline-card": {
       "repo": "brunosabot/streamline-card",
       "version": "v0.2.2",

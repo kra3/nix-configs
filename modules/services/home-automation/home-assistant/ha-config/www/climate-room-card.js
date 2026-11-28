@@ -1,9 +1,9 @@
 // Room climate tile: status-tinted icon, comfort word and readings; tapping asks the dashboard for a detail pane (cc_detail) and falls back to a history popup.
 
-import { tokens } from "/local/ds/tokens.js?v=20";
-import { primitives } from "/local/ds/primitives.js?v=20";
-import { drill, esc, moreInfo, mount } from "/local/ds/dom.js?v=20";
-import { clock, dayIn } from "/local/ds/time.js?v=20";
+import { tokens } from "/local/ds/tokens.js?v=21";
+import { primitives } from "/local/ds/primitives.js?v=21";
+import { drill, esc, moreInfo, mount } from "/local/ds/dom.js?v=21";
+import { clock, dayIn } from "/local/ds/time.js?v=21";
 
 const STYLE = `
   :host { display: block; }

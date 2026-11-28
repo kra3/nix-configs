@@ -9,6 +9,17 @@ sections:
 - type: grid
   column_span: 2
   cards:
+  - type: custom:glance-strip-card
+    grid_options:
+      columns: full
+    rows:
+    - name: Electricity
+      icon: mdi:flash
+      values:
+      - {entity: sensor.electricity_price_per_kwh, decimals: 2, unit: " kr/kWh"}
+      - {entity: sensor.energy_cost_today, unit: " kr", note: " today"}
+      - {entity: sensor.energy_cost_month, unit: " kr", note: " month"}
+      - {entity: sensor.home_power_estimate, unit: " W"}
   - type: heading
     heading: Now
     icon: mdi:flash

@@ -69,6 +69,19 @@ sections:
       columns: full
 - type: grid
   cards:
+  - type: heading
+    heading: Continue watching
+    icon: mdi:play-circle-outline
+    heading_style: title
+  - type: custom:media-card
+    mode: resume
+    sources:
+    - sensor.jellyfin_resume_kra3
+    - sensor.jellyfin_resume_home
+    tv: media_player.lg_webos_tv_oled77c35la
+    app: Litefin
+    grid_options:
+      columns: full
   - type: custom:media-card
     mode: upcoming
     calendars:

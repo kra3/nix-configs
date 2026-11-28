@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -28,4 +28,11 @@ test("events merge across calendars, sorted, limited", () => {
 
 test("recent interleaves types and respects limit", () => {
   assert.deepEqual(mergeRecent([[1, 2, 3], [4], [5, 6]], 5), [1, 4, 5, 2, 6]);
+});
+
+test("resume dedupes by id, newest first, limited", () => {
+  const a = [{ id: "1", played_at: "2026-11-01T10:00:00Z" }, { id: "2", played_at: "2026-11-03T10:00:00Z" }];
+  const b = [{ id: "2", played_at: "2026-11-01T10:00:00Z" }, { id: "3", played_at: "2026-11-02T10:00:00Z" }, { id: "4" }];
+  assert.deepEqual(mergeResume([a, b]).map((x) => x.id), ["2", "3", "1", "4"]);
+  assert.equal(mergeResume([a, b], 2).length, 2);
 });

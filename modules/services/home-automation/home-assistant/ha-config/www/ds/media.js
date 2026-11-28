@@ -21,3 +21,9 @@ export const mergeRecent = (lists, limit = 20) => {
   for (let i = 0; out.length < limit && lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length && out.length < limit) out.push(l[i]);
   return out;
 };
+
+export const mergeResume = (lists, limit = 10) => {
+  const seen = new Map();
+  for (const it of lists.flat()) if (it?.id && !seen.has(it.id)) seen.set(it.id, it);
+  return [...seen.values()].sort((a, b) => (Date.parse(b.played_at) || 0) - (Date.parse(a.played_at) || 0)).slice(0, limit);
+};

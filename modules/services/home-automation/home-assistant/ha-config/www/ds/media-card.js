@@ -1,7 +1,7 @@
 import { sheet, tokens } from "./tokens.js?v=21";
 import { primitives } from "./primitives.js?v=21";
 import { drillOr, mount } from "./dom.js?v=21";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent } from "./media.js?v=21";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume } from "./media.js?v=21";
 
 const own = sheet(`
 :host { display: block; }
@@ -38,6 +38,11 @@ button.t .art { width: 100%; height: auto; aspect-ratio: 1; }
 button.t span:last-child { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .sec { margin: var(--ds-space-2) 0 var(--ds-space-2); }
 .note { color: var(--secondary-text-color); }
+.posters { color: var(--primary-text-color); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr)); gap: var(--ds-space-3); }
+button.p { display: flex; flex-direction: column; gap: var(--ds-space-1); min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: var(--ds-label); text-align: left; cursor: pointer; touch-action: manipulation; }
+button.p .art { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+button.p .bar { margin-top: var(--ds-space-1); }
+button.p b, button.p small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } button.p small { font-weight: 400; color: var(--secondary-text-color); }
 .ev { display: flex; gap: var(--ds-space-3); align-items: baseline; min-height: var(--ds-touch); padding: var(--ds-space-2) 0; border-top: 1px solid var(--divider-color); }
 .ev:first-of-type { border-top: 0; }
 .ev .when { flex: none; width: 96px; color: var(--secondary-text-color); } .ev .what { min-width: 0; overflow-wrap: anywhere; }
@@ -61,8 +66,9 @@ class MediaCard extends HTMLElement {
   }
 
   setConfig(c) {
-    if (!["now", "compact", "library", "upcoming"].includes(c?.mode)) throw new Error("media-card: mode must be now, compact, library or upcoming");
-    if (c.mode !== "upcoming" && !Array.isArray(c.players)) throw new Error("media-card: players is required");
+    if (!["now", "compact", "library", "upcoming", "resume"].includes(c?.mode)) throw new Error("media-card: mode must be now, compact, library, upcoming or resume");
+    if (c.mode === "resume" && (!Array.isArray(c.sources) || !c.tv)) throw new Error("media-card: sources and tv are required");
+    if (!["upcoming", "resume"].includes(c.mode) && !Array.isArray(c.players)) throw new Error("media-card: players is required");
     if (c.mode === "upcoming" && !Array.isArray(c.calendars)) throw new Error("media-card: calendars is required");
     this._config = c;
     this._key = null;
@@ -102,6 +108,7 @@ class MediaCard extends HTMLElement {
     this._hass = h;
     const m = this._config.mode;
     if (m === "library") return this._libHass();
+    if (m === "resume") return this._renderResume();
     if (m === "upcoming") { if (!this._built) { this._built = true; this._renderUpcoming(); } return; }
     const key = JSON.stringify([this._players.map((p) => [h.states[p.entity], p.receiver && h.states[p.receiver]]), this._open]);
     if (key === this._key) return;
@@ -332,6 +339,32 @@ class MediaCard extends HTMLElement {
       g.append(b);
     }
     return g;
+  }
+
+  _renderResume() {
+    const items = mergeResume(this._config.sources.map((e) => this._hass.states[e]?.attributes?.items || []));
+    const key = JSON.stringify(items);
+    if (key === this._key) return;
+    this._key = key;
+    if (!items.length) { this._wrap.replaceChildren(h("div", "note", "Nothing in progress")); return; }
+    const g = h("div", "posters");
+    for (const it of items) {
+      const b = h("button", "p"); b.type = "button";
+      const a = h("div", "art");
+      const i = h("img"); i.src = it.image; i.alt = ""; i.loading = "lazy"; i.style.cssText = "width:100%;height:100%;object-fit:cover";
+      i.addEventListener("error", () => a.replaceChildren(icon("mdi:movie")));
+      a.append(i);
+      const bar = h("div", "bar"); const f = h("i"); f.style.width = `${it.pct || 0}%`; bar.append(f);
+      b.append(a, bar, h("b", "", it.series || it.name), h("small", "", it.episode ? `${it.episode} · ${it.name}` : ""));
+      b.setAttribute("aria-label", `Resume ${it.series || it.name} ${it.episode || ""}, ${it.pct || 0}%`);
+      b.addEventListener("click", async () => {
+        const tv = this._config.tv;
+        if (this._hass.states[tv]?.state === "off") await this._call("media_player", "turn_on", { entity_id: tv });
+        this._call("media_player", "select_source", { entity_id: tv, source: this._config.app || "Litefin" });
+      });
+      g.append(b);
+    }
+    this._wrap.replaceChildren(g);
   }
 
   async _renderUpcoming() {

@@ -62,6 +62,7 @@ recorder:
       - sensor.hall_dimmer_power
       - sensor.hall_dimmer_energy
       - sensor.*_trips
+      - sensor.jellyfin_resume_*
     event_types:
       - transit_trips
 

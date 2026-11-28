@@ -75,6 +75,29 @@ rest:
         state_class: measurement
         value_template: "{{ value_json.EpisodeCount }}"
 
+  - resource: "https://jellyfin.karunagath.in/Users/59f021f97be1428884f11cf6aa103495/Items/Resume?Limit=12&MediaTypes=Video&Fields=UserData&EnableImageTypes=Primary,Backdrop,Thumb"
+    scan_interval: 300
+    headers:
+      Authorization: !secret jellyfin_auth_header
+    sensor:
+      - name: Jellyfin resume raw kra3
+        unique_id: jellyfin_resume_raw_kra3
+        value_template: "{{ value_json.Items | count }}"
+        json_attributes_path: "$"
+        json_attributes:
+          - Items
+  - resource: "https://jellyfin.karunagath.in/Users/21cd98d4f9fa4ea79d25df3289a82e7e/Items/Resume?Limit=12&MediaTypes=Video&Fields=UserData&EnableImageTypes=Primary,Backdrop,Thumb"
+    scan_interval: 300
+    headers:
+      Authorization: !secret jellyfin_auth_header
+    sensor:
+      - name: Jellyfin resume raw home
+        unique_id: jellyfin_resume_raw_home
+        value_template: "{{ value_json.Items | count }}"
+        json_attributes_path: "$"
+        json_attributes:
+          - Items
+
   - resource: https://radarr.karunagath.in/api/v3/movie
     scan_interval: 300
     headers:
@@ -131,6 +154,46 @@ rest:
 
 template:
   - sensor:
+      - name: Jellyfin resume kra3
+        unique_id: jellyfin_resume_kra3
+        availability: "{{ states('sensor.jellyfin_resume_raw_kra3') | is_number }}"
+        state: "{{ states('sensor.jellyfin_resume_raw_kra3') | int(0) }}"
+        attributes:
+          items: >-
+            {% set ns = namespace(l=[]) %}
+            {% for i in state_attr('sensor.jellyfin_resume_raw_kra3', 'Items') or [] %}
+            {% set s = i.SeriesName is defined %}
+            {% set ns.l = ns.l + [{
+              'id': i.Id,
+              'name': i.Name,
+              'series': i.SeriesName if s else none,
+              'episode': ('S' ~ i.ParentIndexNumber ~ 'E' ~ i.IndexNumber) if s and i.ParentIndexNumber is defined and i.IndexNumber is defined else none,
+              'pct': (i.UserData.PlayedPercentage | round(0) | int) if i.UserData.PlayedPercentage is defined else 0,
+              'played_at': i.UserData.LastPlayedDate | default(none),
+              'image': 'https://jellyfin.karunagath.in/Items/' ~ (i.SeriesId if s and i.SeriesId is defined else i.Id) ~ '/Images/Primary?maxHeight=300'
+            }] %}
+            {% endfor %}
+            {{ ns.l }}
+      - name: Jellyfin resume home
+        unique_id: jellyfin_resume_home
+        availability: "{{ states('sensor.jellyfin_resume_raw_home') | is_number }}"
+        state: "{{ states('sensor.jellyfin_resume_raw_home') | int(0) }}"
+        attributes:
+          items: >-
+            {% set ns = namespace(l=[]) %}
+            {% for i in state_attr('sensor.jellyfin_resume_raw_home', 'Items') or [] %}
+            {% set s = i.SeriesName is defined %}
+            {% set ns.l = ns.l + [{
+              'id': i.Id,
+              'name': i.Name,
+              'series': i.SeriesName if s else none,
+              'episode': ('S' ~ i.ParentIndexNumber ~ 'E' ~ i.IndexNumber) if s and i.ParentIndexNumber is defined and i.IndexNumber is defined else none,
+              'pct': (i.UserData.PlayedPercentage | round(0) | int) if i.UserData.PlayedPercentage is defined else 0,
+              'played_at': i.UserData.LastPlayedDate | default(none),
+              'image': 'https://jellyfin.karunagath.in/Items/' ~ (i.SeriesId if s and i.SeriesId is defined else i.Id) ~ '/Images/Primary?maxHeight=300'
+            }] %}
+            {% endfor %}
+            {{ ns.l }}
       - name: Radarr movies searching
         unique_id: radarr_movies_searching
         unit_of_measurement: movies

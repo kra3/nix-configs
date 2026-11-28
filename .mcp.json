@@ -10,6 +10,17 @@
         "clientId": "http://localhost:7988/",
         "callbackPort": 7988
       }
+    },
+    "ghostfolio": {
+      "command": "uvx",
+      "args": [
+        "ghostfolio-mcp@1.8.2"
+      ],
+      "env": {
+        "GHOSTFOLIO_URL": "https://ghostfolio.karunagath.in",
+        "GHOSTFOLIO_TOKEN": "${GHOSTFOLIO_TOKEN}",
+        "READ_ONLY_MODE": "${GHOSTFOLIO_MCP_READ_ONLY:-true}"
+      }
     }
   }
 }

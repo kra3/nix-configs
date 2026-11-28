@@ -6,7 +6,7 @@ template:
       - name: "Dashboard Time Period"
         unique_id: dashboard_time_period
         state: >-
-          {%- if is_state('schedule.sleep', 'on') -%}
+          {%- if now().hour >= 22 or now().hour < 5 or is_state('alarm_control_panel.vasudha_secure', 'armed_night') -%}
             night
           {%- elif is_state('sun.sun', 'above_horizon') -%}
             day

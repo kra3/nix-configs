@@ -1,9 +1,9 @@
 // Floor plan: fixed room rectangles, devices placed by area, so added or removed devices appear without edits.
-import { sheet, tokens } from "./ds/tokens.js?v=17";
-import { primitives } from "./ds/primitives.js?v=17";
-import { cameraMotion } from "./ds/areas.js?v=17";
-import { drill, esc, mount, moreInfo } from "./ds/dom.js?v=17";
-import { livingHtml, livingSheet } from "./ds/living-plan.js?v=17";
+import { sheet, tokens } from "./ds/tokens.js?v=18";
+import { primitives } from "./ds/primitives.js?v=18";
+import { cameraMotion } from "./ds/areas.js?v=18";
+import { drill, esc, mount, moreInfo } from "./ds/dom.js?v=18";
+import { livingHtml, livingSheet } from "./ds/living-plan.js?v=18";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];

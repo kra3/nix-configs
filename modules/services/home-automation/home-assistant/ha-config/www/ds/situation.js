@@ -1,18 +1,14 @@
-import { roomEntities } from "./areas.js?v=17";
-import { hourIn } from "./time.js?v=17";
+import { roomEntities } from "./areas.js?v=18";
+import { hourIn } from "./time.js?v=18";
 
 const HOUR = 36e5;
 
-export function timeOfDay(now, sunElevation, sunsetDate, tz) {
+export function timeOfDay(now, sunElevation, sunsetDate, tz, alarm) {
   const h = hourIn(now, tz);
-  if (h < 5) return "night";
+  if (h < 5 || h >= 22 || alarm === "armed_night") return "night";
   if (sunsetDate instanceof Date && !isNaN(sunsetDate)) {
-    if (now >= new Date(sunsetDate.getTime() + 2 * HOUR)) return "night";
     if (now >= new Date(sunsetDate.getTime() - HOUR)) return "evening";
-  } else if (h >= 12 && typeof sunElevation === "number") {
-    if (sunElevation < -6) return "night";
-    if (sunElevation < 10) return "evening";
-  }
+  } else if (h >= 12 && typeof sunElevation === "number" && sunElevation < 10) return "evening";
   return h < 10 ? "morning" : "day";
 }
 
@@ -136,13 +132,14 @@ export function inputFromHass(hass, userId, config = {}) {
   }
   const viewer = Object.keys(c.users).find((k) => c.users[k] === userId) || "guest";
   const open = live(c.openings);
+  const alarm = live(c.alarm)?.state ?? null;
   const lights = Object.entries(c.lights);
   const pid = c.media.find((e) => st[e]?.state === "playing");
   const player = pid && { ...st[pid], entity_id: pid };
   const laundry = Object.entries(c.laundry).map(([n, e]) => [n, live(e)]).filter(([, s]) => s);
   return {
     now,
-    time: timeOfDay(now, sun ? sun.attributes.elevation : undefined, sunset, tz),
+    time: timeOfDay(now, sun ? sun.attributes.elevation : undefined, sunset, tz, alarm),
     viewer,
     people,
     guestOnly: !!live(c.guestEntity) && st[c.guestEntity].state === "on",
@@ -153,7 +150,7 @@ export function inputFromHass(hass, userId, config = {}) {
             .filter(([id]) => roomEntities(hass, id).lights.some((l) => st[l].state === "on"))
             .map(([id, a]) => c.areaNames[id] || a.name)
         : null,
-    alarm: live(c.alarm)?.state ?? null,
+    alarm,
     openings: open ? (open.attributes.open_names || "").split(", ").filter(Boolean) : null,
     media: player ? { name: playerName(hass, c, player), title: player.attributes.media_title || null } : null,
     laundry: laundry.length

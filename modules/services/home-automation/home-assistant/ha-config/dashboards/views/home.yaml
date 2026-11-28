@@ -1285,8 +1285,6 @@ sections:
       - *m_kitchen
       - *m_office
       - *laundry_machines
-      - *trip_work_arun
-      - *trip_work_anjali
       - *room_kitchen
       - *room_living_room
       - *room_hall
@@ -1311,8 +1309,6 @@ sections:
       home-night:
       - *sec_tile
       - *front_lock
-      - *trip_work_arun
-      - *trip_work_anjali
       - *laundry_machines
       - *m_tv
       - *m_theater

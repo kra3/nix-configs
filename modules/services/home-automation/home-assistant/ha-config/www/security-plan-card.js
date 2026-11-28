@@ -110,7 +110,7 @@ function planHtml(m, size, image, layer = "security") {
     .join("");
   const legend = lay
     ? `<div class="legend"><span><i class="k lit"></i>Lights on</span><span><i class="k occ"></i>Occupied</span><span>Tap a room to toggle, hold for details</span></div>`
-    : `<div class="legend"><span><i class="k occ"></i>Occupied</span><span><i class="k open"></i>Open</span><span><i class="k alert"></i>Open while armed</span><span><i class="k cam"></i>Camera</span><span><i class="k heard"></i>Sound alert</span></div>`;
+    : `<div class="legend"><span><i class="k occ"></i>Occupied</span><span><i class="k open"></i>Open</span><span><i class="k alert"></i>Open while armed</span><span><ha-icon class="k cam" icon="mdi:cctv"></ha-icon>Camera</span><span><i class="k heard"></i>Sound alert</span></div>`;
   const sw = `<div class="sw"><button data-layer="security" class="${lay ? "" : "on"}"><ha-icon icon="mdi:shield-home-outline"></ha-icon>Security</button><button data-layer="lights" class="${lay ? "on" : ""}"><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>Lights</button></div>`;
   return `${sw}<div class="plan ${image ? "img" : ""}" style="aspect-ratio:${W}/${H};${image ? `--img:url(${esc(image)})` : ""}">${m.rooms.map(room).join("")}${walls}</div>${legend}`;
 }
@@ -161,7 +161,7 @@ const STYLE = `
   .k.open { background: var(--warning-color); border-radius: 50%; }
   .k.alert { background: var(--error-color); border-radius: 50%; }
   .k.lit { background: color-mix(in srgb, var(--state-light-active-color) 45%, transparent); }
-  .k.cam { background: var(--primary-color); border-radius: 50%; }
+  .legend .k.cam { --mdc-icon-size: 14px; width: 14px; height: 14px; margin-right: 4px; vertical-align: -3px; background: none; color: var(--primary-color); }
   .k.heard { border: 2px dashed var(--error-color); border-radius: 50%; width: 6px; height: 6px; }
   @container plan (max-width: 560px) {
     .nm { font-size: 9px; }

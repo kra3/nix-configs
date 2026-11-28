@@ -49,11 +49,11 @@ sections:
       entity: sensor.meghanadha_heart_rate_variability
       good: up
       icon: mdi:pulse
-      name: Heart rate variability
+      name: HRV
       popup: "Heart rate variability (ms)"
       popup_days: 30
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line_delta
     variables:
@@ -68,7 +68,7 @@ sections:
       popup: "VO2 max"
       popup_days: 180
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line_delta
     variables:
@@ -81,7 +81,7 @@ sections:
       popup: "Blood oxygen (%)"
       popup_days: 90
     grid_options:
-      columns: 6
+      columns: 12
 - type: grid
   cards:
   - type: heading
@@ -121,7 +121,7 @@ sections:
       decimals: 0
       entity: sensor.meghanadha_floors_ascended
       icon: mdi:stairs-up
-      name: Floors climbed
+      name: Floors
       per_day: "Floors climbed per day"
     grid_options:
       columns: 6
@@ -149,11 +149,11 @@ sections:
       entity: sensor.meghanadha_resting_heart_rate
       good: down
       icon: mdi:heart-pulse
-      name: Resting heart rate
+      name: Resting HR
       popup: "Resting heart rate (bpm)"
       popup_days: 90
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line
     variables:
@@ -165,7 +165,7 @@ sections:
       popup: "Heart rate (bpm)"
       popup_days: 30
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line_delta
     variables:
@@ -174,11 +174,11 @@ sections:
       entity: sensor.meghanadha_walking_heart_rate_average
       good: down
       icon: mdi:walk
-      name: Walking heart rate
+      name: Walking HR
       popup: "Walking heart rate (bpm)"
       popup_days: 90
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line
     variables:
@@ -186,8 +186,8 @@ sections:
       days: 30
       entity: sensor.meghanadha_respiratory_rate
       icon: mdi:lungs
-      name: Respiratory rate
+      name: Breathing
       popup: "Respiratory rate (breaths/min)"
       popup_days: 90
     grid_options:
-      columns: 6
+      columns: 12

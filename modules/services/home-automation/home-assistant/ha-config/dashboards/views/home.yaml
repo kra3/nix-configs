@@ -1217,7 +1217,8 @@ sections:
         features:
         - type: light-brightness
       home-morning:
-      - type: custom:trip-card
+      - &trip_work_arun
+        type: custom:trip-card
         entity: sensor.arun_work_trips
         person: person.arun_karunagath
         direction: work
@@ -1231,7 +1232,8 @@ sections:
         - condition: user
           users:
           - a1d4401b8b714ebb83f07c5316ab399c
-      - type: custom:trip-card
+      - &trip_work_anjali
+        type: custom:trip-card
         entity: sensor.anjali_work_trips
         person: person.anjalipc
         direction: work
@@ -1276,6 +1278,8 @@ sections:
       - *m_kitchen
       - *m_office
       - *laundry_machines
+      - *trip_work_arun
+      - *trip_work_anjali
       - *room_kitchen
       - *room_living_room
       - *room_hall
@@ -1300,6 +1304,8 @@ sections:
       home-night:
       - *sec_tile
       - *front_lock
+      - *trip_work_arun
+      - *trip_work_anjali
       - *laundry_machines
       - *m_tv
       - *m_theater

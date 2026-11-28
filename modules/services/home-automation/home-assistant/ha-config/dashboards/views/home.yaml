@@ -86,15 +86,36 @@ sections:
           service: script.alarm_force_arm_away
           confirm: Force-arm away, bypassing any open sensors?
       away-occupied:
-      - &act_lights
-        name: Lights
-        icon: mdi:lightbulb-group
-        count:
-          entities: *all_lights
+      - &act_scenes
+        name: Scenes
+        icon: mdi:palette-outline
+        when:
+          entities:
+          - binary_sensor.room_presence_living
+          - binary_sensor.room_presence_office
           state: "on"
-          suffix: " on"
         tap:
-          navigate: /dashboard-home/dash-lights
+          detail:
+            type: vertical-stack
+            cards:
+            - type: conditional
+              conditions:
+              - condition: state
+                entity: binary_sensor.room_presence_living
+                state: "on"
+              card:
+                type: custom:scene-picker-card
+                entity: input_text.living_scene
+                name: Living Room
+            - type: conditional
+              conditions:
+              - condition: state
+                entity: binary_sensor.room_presence_office
+                state: "on"
+              card:
+                type: custom:scene-picker-card
+                entity: input_text.office_scene
+                name: Office
       arriving:
       - &act_disarm
         name: Disarm
@@ -129,44 +150,14 @@ sections:
       - *act_arm_away
       - *act_all_off
       waiting:
-      - *act_lights
-      - &act_scenes
-        name: Scenes
-        icon: mdi:palette-outline
-        when:
-          entities:
-          - binary_sensor.room_presence_living
-          - binary_sensor.room_presence_office
-          state: "on"
-        tap:
-          detail:
-            type: vertical-stack
-            cards:
-            - type: conditional
-              conditions:
-              - condition: state
-                entity: binary_sensor.room_presence_living
-                state: "on"
-              card:
-                type: custom:scene-picker-card
-                entity: input_text.living_scene
-                name: Living Room
-            - type: conditional
-              conditions:
-              - condition: state
-                entity: binary_sensor.room_presence_office
-                state: "on"
-              card:
-                type: custom:scene-picker-card
-                entity: input_text.office_scene
-                name: Office
+      - *act_scenes
       night-waiting:
-      - *act_lights
+      - *act_scenes
       home-morning:
       - *act_disarm
-      - *act_lights
+      - *act_scenes
       home-day:
-      - *act_lights
+      - *act_scenes
       - *act_all_off
       home-evening:
       - *act_scenes
@@ -184,7 +175,7 @@ sections:
       home-night:
       - *act_bedtime
       - *act_all_off
-      - *act_lights
+      - *act_scenes
 - type: grid
   column_span: 3
   cards:
@@ -831,6 +822,12 @@ sections:
       entity: lock.front_door
       name: Front
       area: front
+      visibility:
+      - condition: state
+        entity: lock.front_door
+        state_not: locked
+      grid_options:
+        columns: full
     - &main_ent
       type: tile
       entity: switch.front_entrance_double_switch_left
@@ -862,6 +859,33 @@ sections:
       tap_action:
         action: navigate
         navigation_path: /dashboard-home/dash-security
+      visibility:
+      - condition: or
+        conditions:
+        - condition: state
+          entity: alarm_control_panel.vasudha_secure
+          state:
+          - armed_away
+          - armed_home
+          - armed_night
+          - armed_vacation
+          - armed_custom_bypass
+          - arming
+          - pending
+          - triggered
+        - condition: and
+          conditions:
+          - condition: state
+            entity: binary_sensor.house_exits_open_status
+            state: "on"
+          - condition: or
+            conditions:
+            - condition: state
+              entity: binary_sensor.arun_just_left
+              state: "on"
+            - condition: state
+              entity: binary_sensor.anjali_just_left
+              state: "on"
       grid_options:
         columns: full
     - &fam_cal

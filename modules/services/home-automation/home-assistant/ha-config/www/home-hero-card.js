@@ -151,7 +151,7 @@ function heroHtml(m) {
     <div class="top"><span class="badge"><ha-icon icon="${m.icon}"></ha-icon></span><div class="txt"><div class="title">${esc(m.title)}</div><div class="sub">${esc(m.sub)}</div></div>${weather}</div>
     ${sky ? `<div class="sky">${sky}</div>` : ""}
     ${alarm || pills ? `<div class="chips">${alarm}${pills}</div>` : ""}
-  </div>`;
+  </div><div class="gl"></div>`;
 }
 
 const STYLE = `
@@ -179,6 +179,8 @@ const STYLE = `
   .cx { display: flex; flex-direction: column; min-width: 0; }
   .cx .k { font-size: 13px; font-weight: 600; }
   .cx .v { font-size: 12px; color: var(--secondary-text-color); }
+  .gl { margin-top: 4px; }
+  .gl glance-strip-card { margin: 0 -8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .chip { max-width: 100%; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; text-align: left; --c: var(--secondary-text-color); color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
   .chip ha-icon { --mdc-icon-size: 18px; }
@@ -192,6 +194,7 @@ const STYLE = `
 class HomeHeroCard extends HTMLElement {
   setConfig(config) {
     this._config = config || {};
+    this._glance = null;
     this._html = "";
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
   }
@@ -209,11 +212,28 @@ class HomeHeroCard extends HTMLElement {
     if (this._config) this._render();
   }
 
+  _glanceCard() {
+    const cfg = this._config;
+    if (!cfg.glance) return null;
+    if (!this._glance) {
+      if (!customElements.get("glance-strip-card")) {
+        customElements.whenDefined("glance-strip-card").then(() => this._config === cfg && this._hass && ((this._html = ""), this._render()));
+        return null;
+      }
+      this._glance = document.createElement("glance-strip-card");
+      this._glance.setConfig(cfg.glance);
+    }
+    this._glance.hass = this._hass;
+    return this._glance;
+  }
+
   _render() {
+    const glance = this._glanceCard();
     const html = heroHtml(heroModel(this._hass.states, this._config, this._hass.user && this._hass.user.id, this._hass.config?.time_zone));
     if (html === this._html) return;
     this._html = html;
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${html}</ha-card>`;
+    if (glance) this.shadowRoot.querySelector(".gl").append(glance);
     for (const el of this.shadowRoot.querySelectorAll("[data-act]")) el.addEventListener("click", () => this._tap(el));
   }
 

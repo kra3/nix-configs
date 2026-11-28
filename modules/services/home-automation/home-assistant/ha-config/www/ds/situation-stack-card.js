@@ -40,7 +40,7 @@ class SituationStackCard extends HTMLElement {
     const s = { ...DEFAULT_CONFIG, ...c.situation_config };
     this._sit = c.situation_config;
     this._ids = [
-      s.sun, s.openings, s.guestEntity, ...s.media, ...Object.values(s.lights), ...Object.values(s.laundry),
+      s.sun, s.openings, s.alarm, s.guestEntity, ...s.media, ...Object.values(s.lights), ...Object.values(s.laundry),
       ...Object.values(s.people).flatMap((p) => [p.person, p.eta, p.arriving, p.justLeft]),
     ].filter(Boolean);
     this._sig = null;

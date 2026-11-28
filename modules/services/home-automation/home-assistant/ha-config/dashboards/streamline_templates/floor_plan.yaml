@@ -206,8 +206,8 @@ card:
       - 27
       - 14
     camera.ranger_uno:
-      - 718
-      - 350
+      - 706
+      - 188
     lock.front_door:
       - 458
       - 364

@@ -1,4 +1,4 @@
-import { sheet } from "./tokens.js?v=15";
+import { sheet } from "./tokens.js?v=16";
 
 export const tween = (el, from, to, fmt, ms = 400) => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -14,7 +14,14 @@ export const tween = (el, from, to, fmt, ms = 400) => {
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const SEVERITY = { error: "var(--error-color)", warning: "var(--warning-color)", info: "var(--info-color)" };
 export const num = (s) => (s?.state == null || s.state === "" || isNaN(s.state) ? null : Number(s.state));
-export const mount = (el, ...sheets) => { const r = el.attachShadow({ mode: "open" }); r.adoptedStyleSheets = sheets; return r; };
+export function formatValue(s, spec = {}) {
+  const n = num(s);
+  if (n === null) return { text: "–", note: "" };
+  const attr = s.attributes?.unit_of_measurement;
+  const u = spec.unit ?? (attr ? (attr === "%" ? "%" : ` ${attr}`) : "");
+  return { text: `${n.toFixed(spec.decimals ?? 0)}${u}`, note: spec.note || "" };
+}
+export const mount =(el, ...sheets) => { const r = el.attachShadow({ mode: "open" }); r.adoptedStyleSheets = sheets; return r; };
 // Returns true when a handler (the command-centre pane) consumed the drill.
 export const drill = (el, cc_detail) => !el.dispatchEvent(new CustomEvent("ll-custom", { detail: { action: "fire-dom-event", cc_detail }, bubbles: true, composed: true, cancelable: true }));
 export const moreInfo = (el, entityId) => el.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));

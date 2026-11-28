@@ -200,14 +200,14 @@ card:
       - 727
       - 205
     camera.ranger_duo_fxd:
-      - 262
+      - 238
       - 14
     camera.ranger_duo_ptz:
-      - 244
+      - 218
       - 14
     camera.ranger_uno:
-      - 262
-      - 232
+      - 718
+      - 350
     lock.front_door:
       - 458
       - 364

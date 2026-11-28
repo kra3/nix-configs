@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=18";
-import { primitives } from "./primitives.js?v=18";
-import { cameraMotion } from "./areas.js?v=18";
-import { drill, esc, mount, moreInfo } from "./dom.js?v=18";
-import { livingHtml, livingSheet } from "./living-plan.js?v=18";
+import { sheet, tokens } from "./tokens.js?v=19";
+import { primitives } from "./primitives.js?v=19";
+import { cameraMotion } from "./areas.js?v=19";
+import { drill, esc, mount, moreInfo } from "./dom.js?v=19";
+import { livingHtml, livingSheet } from "./living-plan.js?v=19";
 
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
@@ -98,8 +98,6 @@ const STYLE = `
   .room.occ { background: color-mix(in srgb, var(--primary-color) 20%, var(--secondary-background-color)); }
   .room.open { border-color: var(--warning-color); }
   .room.alert { border-color: var(--error-color); background: color-mix(in srgb, var(--error-color) 14%, var(--secondary-background-color)); }
-  .b.seen { box-shadow: 0 0 0 2px var(--error-color); border-radius: 50%; animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--error-color) 40%, transparent); } }
   .nm { font-size: 11px; font-weight: 600; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dot { display: inline-block; width: 9px; height: 9px; margin-left: 5px; border-radius: 50%; background: var(--primary-color); animation: beat 2s ease-in-out infinite; }
   @keyframes beat { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-color) 30%, transparent); } }
@@ -113,17 +111,19 @@ const STYLE = `
   .b.cam { color: var(--primary-color); }
   .b.heard { outline: 2px dashed var(--error-color); outline-offset: 1px; border-radius: 50%; }
   .b.dead { opacity: 0.45; }
-  .b.w { position: absolute; transform: translate(-50%, -50%); z-index: 1; background: var(--card-background-color); border-radius: 50%; }
-  .b.w.ok { opacity: 0.6; }
-  .b.w.open { background: var(--warning-color); color: var(--card-background-color); }
-  .b.w.alert { background: var(--error-color); color: var(--text-primary-color); }
+  .b.w { position: absolute; transform: translate(-50%, -50%); z-index: 1; padding: 0; background: none; color: var(--secondary-text-color); opacity: 0.6; border-radius: 50%; }
+  .b.w ha-icon { --mdc-icon-size: 15px; }
+  .b.w.open { opacity: 1; color: var(--warning-color); background: none; }
+  .b.w.alert { opacity: 1; color: var(--error-color); background: none; }
+  .b.w.dead { opacity: 0.3; }
+  .b.w.seen { opacity: 1; color: var(--error-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--error-color) 22%, transparent); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 11px; color: var(--secondary-text-color); }
   .legend .k { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }
   .k.occ { background: var(--primary-color); border-radius: 50%; width: 7px; height: 7px; margin: 0 7px 0 1.5px; }
   .k.open { background: var(--warning-color); border-radius: 50%; }
   .k.alert { background: var(--error-color); border-radius: 50%; }
   .k.lit { background: color-mix(in srgb, var(--state-light-active-color) 45%, transparent); }
-  .legend .k.cam { --mdc-icon-size: 14px; width: 14px; height: 14px; margin-right: 4px; vertical-align: -3px; background: none; color: var(--primary-color); }
+  .legend .k.cam { --mdc-icon-size: 15px; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px; background: none; color: var(--secondary-text-color); opacity: 0.6; }
   .k.heard { border: 2px dashed var(--error-color); border-radius: 50%; width: 6px; height: 6px; }
   @container plan (max-width: 560px) {
     .nm { font-size: 9px; }
@@ -204,7 +204,7 @@ class LivingPlanCard extends HTMLElement {
   _render() {
     const cfg = this._config;
     const model = planModel(this._hass.states, (id) => areaFor(this._hass, id, cfg), cfg, (id) => cameraMotion(this._hass, id));
-    const html = livingHtml(model, cfg, this._hass, new Date(), cfg.layer === "security");
+    const html = livingHtml(model, cfg, this._hass, new Date(), cfg.layer !== "lights");
     if (html === this._html) return;
     this._html = html;
     const was = new Map([...this.shadowRoot.querySelectorAll(".room[data-room]")].map((el) => [el.dataset.room, el.classList.contains("lit")]));

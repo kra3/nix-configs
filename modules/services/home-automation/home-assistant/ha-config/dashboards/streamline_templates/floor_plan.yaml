@@ -1,5 +1,5 @@
 default:
-- layer: security
+- layer: living
 card:
   type: custom:living-plan-card
   image: /local/floorplan.png?v=13
@@ -199,6 +199,15 @@ card:
     binary_sensor.hallway_door_contact_contact:
       - 727
       - 205
+    camera.ranger_duo_fxd:
+      - 262
+      - 14
+    camera.ranger_duo_ptz:
+      - 244
+      - 14
+    camera.ranger_uno:
+      - 262
+      - 232
     lock.front_door:
       - 458
       - 364

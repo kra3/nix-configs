@@ -166,19 +166,6 @@ sections:
     grid_options:
       columns: full
 - type: grid
-  column_span: 2
-  cards:
-  - type: heading
-    heading: Floor plan
-    icon: mdi:floor-plan
-    heading_style: title
-  - type: custom:streamline-card
-    template: floor_plan
-    variables:
-      layer: security
-    grid_options:
-      columns: full
-- type: grid
   cards:
   - type: heading
     heading: Locks

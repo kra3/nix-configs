@@ -1509,19 +1509,4 @@ badges:
   show_icon: true
   entity: sensor.waste_truck_type
   color: ''
-- type: entity
-  show_name: false
-  show_state: true
-  show_icon: true
-  entity: sensor.hue_pir_hallway_temperature
-- type: entity
-  show_name: false
-  show_state: true
-  show_icon: true
-  entity: sensor.sun_next_rising
-  color: ''
-  visibility:
-  - condition: state
-    entity: sun.sun
-    state: below_horizon
 cards: []

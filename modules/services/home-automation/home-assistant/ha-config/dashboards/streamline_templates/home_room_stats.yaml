@@ -4,6 +4,12 @@ default:
 - illuminance: ""
 - comfort: ""
 - light: ""
+- extra_light_1: ""
+- extra_light_1_name: ""
+- extra_light_1_icon: ""
+- extra_light_2: ""
+- extra_light_2_name: ""
+- extra_light_2_icon: ""
 card:
   type: custom:mushroom-chips-card
   chips:
@@ -23,6 +29,20 @@ card:
     icon_color: >-
       {% set v = states('[[illuminance]]') | float(0) %}
       {{ 'blue' if v < 20 else 'disabled' if v < 150 else 'orange' }}
+  - type: template
+    entity: "[[extra_light_1]]"
+    icon: "[[extra_light_1_icon]]"
+    content: "[[extra_light_1_name]]"
+    icon_color: "{{ 'amber' if is_state('[[extra_light_1]]', 'on') else 'disabled' }}"
+    tap_action:
+      action: toggle
+  - type: template
+    entity: "[[extra_light_2]]"
+    icon: "[[extra_light_2_icon]]"
+    content: "[[extra_light_2_name]]"
+    icon_color: "{{ 'amber' if is_state('[[extra_light_2]]', 'on') else 'disabled' }}"
+    tap_action:
+      action: toggle
   card_mod:
     style: |
       {% set rgb = state_attr('[[light]]', 'rgb_color') if '[[light]]' else none %}
@@ -50,11 +70,14 @@ card:
         --mush-chip-icon-size: 14px;
       }
       ha-card { background: none; border: none; box-shadow: none; width: 100%; }
-      .chip-container { flex-wrap: nowrap !important; min-height: 20px; overflow: hidden; white-space: nowrap; }
+      .chip-container { flex-wrap: wrap !important; row-gap: 4px; min-height: 20px; white-space: nowrap; }
       .chip-container > * { flex-shrink: 0; }
       {% for n, e in [(1, '[[temperature]]'), (2, '[[humidity]]'), (3, '[[illuminance]]')] if not e or states(e) in ['unknown', 'unavailable'] %}
       .chip-container > mushroom-template-chip:nth-of-type({{ n }}) { display: none; }
       {% endfor %}
-      {% if not '[[temperature]][[humidity]][[illuminance]]' %}
+      {% for n, e in [(4, '[[extra_light_1]]'), (5, '[[extra_light_2]]')] if not e %}
+      .chip-container > mushroom-template-chip:nth-of-type({{ n }}) { display: none; }
+      {% endfor %}
+      {% if not '[[temperature]][[humidity]][[illuminance]][[extra_light_1]][[extra_light_2]]' %}
       :host(streamline-card) { display: none !important; }
       {% endif %}

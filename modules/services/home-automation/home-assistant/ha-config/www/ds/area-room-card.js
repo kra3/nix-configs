@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=19";
-import { primitives } from "./primitives.js?v=19";
-import { moreInfo, mount, rowButton, rows as own } from "./dom.js?v=19";
-import { areaRows } from "./areas.js?v=19";
+import { sheet, tokens } from "./tokens.js?v=20";
+import { primitives } from "./primitives.js?v=20";
+import { moreInfo, mount, rowButton, rows as own } from "./dom.js?v=20";
+import { areaRows } from "./areas.js?v=20";
 
 const extra = sheet(`
 .sec + .sec { margin-top: var(--ds-space-3); }

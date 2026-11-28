@@ -45,11 +45,11 @@ template:
       - name: "Dashboard ETA"
         unique_id: dashboard_eta
         state: >-
-          {%- set people = {'person.arun_karunagath': 'Arun', 'person.anjalipc': 'Anjali'} -%}
+          {%- set people = [('person.arun_karunagath', 'Arun', ['zone.work', 'zone.oxie_station']), ('person.anjalipc', 'Anjali', ['zone.work_smil', 'zone.oxie_station'])] -%}
           {%- set ns = namespace(parts=[]) -%}
-          {%- for entity_id, label in people.items() -%}
+          {%- for entity_id, label, zones in people -%}
             {%- set st = states(entity_id) -%}
-            {%- if st not in ['home', 'not_home', 'unknown', 'unavailable'] -%}
+            {%- if st in zones | map('state_attr', 'friendly_name') | list -%}
               {%- set ns.parts = ns.parts + [label ~ ' near ' ~ st] -%}
             {%- endif -%}
           {%- endfor -%}

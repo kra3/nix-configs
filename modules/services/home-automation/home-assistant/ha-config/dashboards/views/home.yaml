@@ -1130,10 +1130,12 @@ sections:
       - type: custom:mushroom-template-card
         primary: Bedtime
         secondary: >-
-          {% set out = [] %}
-          {% if not is_state('person.arun_karunagath', 'home') %}{% set out = out + ['Arun'] %}{% endif %}
-          {% if not is_state('person.anjalipc', 'home') %}{% set out = out + ['Anjali'] %}{% endif %}
-          Waiting for {{ out | join(' and ') }} to get home
+          {% set ns = namespace(work=[], out=[]) %}
+          {% for name, p, z in [('Arun', 'person.arun_karunagath', 'zone.work'), ('Anjali', 'person.anjalipc', 'zone.work_smil')] if not is_state(p, 'home') %}
+          {% if is_state(p, state_attr(z, 'friendly_name')) %}{% set ns.work = ns.work + [name] %}{% else %}{% set ns.out = ns.out + [name] %}{% endif %}
+          {% endfor %}
+          {% set all = ns.work + ns.out %}
+          Arms night at bedtime{% if ns.work %} · {{ ns.work | join(' and ') }} at work{% endif %} · re-arms 10 min after {{ all | join(' and ') }} {{ 'gets' if all | length == 1 else 'get' }} home
         icon: mdi:shield-moon
         icon_color: disabled
         tap_action:
@@ -1183,10 +1185,12 @@ sections:
       - type: custom:mushroom-template-card
         primary: Bedtime
         secondary: >-
-          {% set out = [] %}
-          {% if not is_state('person.arun_karunagath', 'home') %}{% set out = out + ['Arun'] %}{% endif %}
-          {% if not is_state('person.anjalipc', 'home') %}{% set out = out + ['Anjali'] %}{% endif %}
-          Waiting for {{ out | join(' and ') }} to get home
+          {% set ns = namespace(work=[], out=[]) %}
+          {% for name, p, z in [('Arun', 'person.arun_karunagath', 'zone.work'), ('Anjali', 'person.anjalipc', 'zone.work_smil')] if not is_state(p, 'home') %}
+          {% if is_state(p, state_attr(z, 'friendly_name')) %}{% set ns.work = ns.work + [name] %}{% else %}{% set ns.out = ns.out + [name] %}{% endif %}
+          {% endfor %}
+          {% set all = ns.work + ns.out %}
+          Arms night at bedtime{% if ns.work %} · {{ ns.work | join(' and ') }} at work{% endif %} · re-arms 10 min after {{ all | join(' and ') }} {{ 'gets' if all | length == 1 else 'get' }} home
         icon: mdi:shield-moon
         icon_color: disabled
         tap_action:

@@ -242,8 +242,8 @@ class SecurityPlanCard extends HTMLElement {
     const cfg = this._config;
     const layer = this._layer || cfg.layer || "security";
     const model = planModel(this._hass.states, (id) => areaFor(this._hass, id, cfg), cfg, (id) => cameraMotion(this._hass, id));
-    const living = layer === "living";
-    const html = living ? livingHtml(model, cfg, this._hass) : planHtml(model, cfg.size || [730, 620], cfg.image, layer);
+    const living = layer.startsWith("living");
+    const html = living ? livingHtml(model, cfg, this._hass, new Date(), layer === "living-cams") : planHtml(model, cfg.size || [730, 620], cfg.image, layer);
     if (html === this._html) return;
     this._html = html;
     const was = new Map([...this.shadowRoot.querySelectorAll(".room[data-room]")].map((el) => [el.dataset.room, el.classList.contains("lit")]));

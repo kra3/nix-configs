@@ -177,7 +177,7 @@ sections:
   - type: custom:streamline-card
     template: floor_plan
     variables:
-      layer: security
+      layer: living-cams
     grid_options:
       columns: full
 - type: grid

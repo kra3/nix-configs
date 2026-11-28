@@ -11,6 +11,17 @@ sections:
 - !include ../rail.yaml
 - type: grid
   cards:
+  - type: custom:glance-strip-card
+    grid_options:
+      columns: 12
+    rows:
+    - name: Today
+      icon: mdi:heart-pulse
+      values:
+      - {entity: sensor.office_room_withings_kra_weight, decimals: 1}
+      - {entity: sensor.meghanadha_sleep_duration, decimals: 1, note: " sleep"}
+      - {entity: sensor.meghanadha_health_steps, unit: " steps"}
+      - {entity: sensor.meghanadha_resting_heart_rate}
   - type: heading
     heading: Body composition
     heading_style: title

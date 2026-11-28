@@ -1,9 +1,10 @@
 import { roomEntities } from "./areas.js?v=16";
+import { hourIn } from "./time.js?v=16";
 
 const HOUR = 36e5;
 
-export function timeOfDay(now, sunElevation, sunsetDate) {
-  const h = now.getHours();
+export function timeOfDay(now, sunElevation, sunsetDate, tz) {
+  const h = hourIn(now, tz);
   if (h < 5) return "night";
   if (sunsetDate instanceof Date && !isNaN(sunsetDate)) {
     if (now >= new Date(sunsetDate.getTime() + 2 * HOUR)) return "night";
@@ -139,10 +140,11 @@ export function inputFromHass(hass, userId, config = {}) {
     const s = id && st[id];
     return s && s.state !== "unavailable" && s.state !== "unknown" ? s : null;
   };
+  const tz = hass.config?.time_zone;
   const now = c.now || new Date();
   const sun = live(c.sun);
   let sunset = sun && sun.attributes.next_setting ? new Date(sun.attributes.next_setting) : null;
-  if (sunset && sun.state === "below_horizon" && now.getHours() >= 12) sunset = new Date(sunset.getTime() - 24 * HOUR);
+  if (sunset && sun.state === "below_horizon" && hourIn(now, tz) >= 12) sunset = new Date(sunset.getTime() - 24 * HOUR);
   const people = {};
   for (const [k, e] of Object.entries(c.people)) {
     const eta = live(e.eta);
@@ -162,7 +164,7 @@ export function inputFromHass(hass, userId, config = {}) {
   const laundry = Object.entries(c.laundry).map(([n, e]) => [n, live(e)]).filter(([, s]) => s);
   return {
     now,
-    time: timeOfDay(now, sun ? sun.attributes.elevation : undefined, sunset),
+    time: timeOfDay(now, sun ? sun.attributes.elevation : undefined, sunset, tz),
     viewer,
     people,
     guestOnly: !!live(c.guestEntity) && st[c.guestEntity].state === "on",

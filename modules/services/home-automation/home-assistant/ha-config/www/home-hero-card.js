@@ -1,5 +1,6 @@
 // Home hero: presence and time of day, weather, sun and moon, alarm chip and attention pills that appear only when active.
 import { drill, moreInfo } from "./ds/dom.js?v=16";
+import { clock as clockIn } from "./ds/time.js?v=16";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -78,12 +79,9 @@ const MOON_ICONS = {
   waning_crescent: "mdi:moon-waning-crescent",
 };
 
-const clock = (iso) => {
-  const d = new Date(iso);
-  return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-};
+const clock = (iso, tz) => clockIn(new Date(iso), tz);
 
-function heroModel(states, cfg, userId) {
+function heroModel(states, cfg, userId, tz) {
   const val = (id) => (id && states[id] ? states[id].state : "");
   const presence = val(cfg.presence);
   const period = val(cfg.period);
@@ -117,8 +115,8 @@ function heroModel(states, cfg, userId) {
   let sun = null;
   if (s) {
     const up = s.state === "above_horizon";
-    const at = clock(s.attributes[up ? "next_setting" : "next_rising"]);
-    const dusk = up && clock(s.attributes.next_dusk);
+    const at = clock(s.attributes[up ? "next_setting" : "next_rising"], tz);
+    const dusk = up && clock(s.attributes.next_dusk, tz);
     sun = { icon: up ? "mdi:weather-sunset-down" : "mdi:weather-sunset-up", label: `${up ? "Sunset" : "Sunrise"}${at ? ` ${at}` : ""}`, sub: dusk ? `Dusk ${dusk}` : "" };
   }
   const phase = val(cfg.moon);
@@ -212,7 +210,7 @@ class HomeHeroCard extends HTMLElement {
   }
 
   _render() {
-    const html = heroHtml(heroModel(this._hass.states, this._config, this._hass.user && this._hass.user.id));
+    const html = heroHtml(heroModel(this._hass.states, this._config, this._hass.user && this._hass.user.id, this._hass.config?.time_zone));
     if (html === this._html) return;
     this._html = html;
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${html}</ha-card>`;

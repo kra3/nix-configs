@@ -64,6 +64,10 @@ resources:
     type: module
   - url: /local/ds/situation-stack-card.js?v=15
     type: module
+  - url: /local/ds/glance-strip-card.js?v=15
+    type: module
+  - url: /local/ds/action-row-card.js?v=15
+    type: module
 dashboards:
   lovelace-map:
     mode: yaml

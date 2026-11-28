@@ -112,7 +112,7 @@ function planHtml(m, size, image, layer = "security") {
     ? `<div class="legend"><span><i class="k lit"></i>Lights on</span><span><i class="k occ"></i>Occupied</span><span>Tap a room to toggle, hold for details</span></div>`
     : `<div class="legend"><span><i class="k occ"></i>Occupied</span><span><i class="k open"></i>Open</span><span><i class="k alert"></i>Open while armed</span><span><ha-icon class="k cam" icon="mdi:cctv"></ha-icon>Camera</span><span><i class="k heard"></i>Sound alert</span></div>`;
   const sw = `<div class="sw"><button data-layer="security" class="${lay ? "" : "on"}"><ha-icon icon="mdi:shield-home-outline"></ha-icon>Security</button><button data-layer="lights" class="${lay ? "on" : ""}"><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>Lights</button></div>`;
-  return `${sw}<div class="plan ${image ? "img" : ""}" style="aspect-ratio:${W}/${H};${image ? `--img:url(${esc(image)})` : ""}">${m.rooms.map(room).join("")}${walls}</div>${legend}`;
+  return `${sw}<div class="plan ${image ? "img" : ""}" style="aspect-ratio:${W}/${H};max-width:calc(55vh * ${W / H});margin-inline:auto;${image ? `--img:url(${esc(image)})` : ""}">${m.rooms.map(room).join("")}${walls}</div>${legend}`;
 }
 
 const STYLE = `

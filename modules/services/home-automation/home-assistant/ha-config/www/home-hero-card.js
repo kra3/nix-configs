@@ -241,24 +241,20 @@ class HomeHeroCard extends HTMLElement {
     moreInfo(this, entityId);
   }
 
+  _go(path) {
+    history.pushState(null, "", path);
+    window.dispatchEvent(new Event("location-changed"));
+  }
+
   _tap(el) {
     const cfg = this._config;
     const act = el.dataset.act;
-    if (act === "alarm") {
-      if (cfg.alarm_detail) {
-        if (drill(this, cfg.alarm_detail)) return;
-      }
-      return this._moreInfo(cfg.alarm);
-    }
+    if (act === "alarm") return this._go("/dashboard-home/dash-security");
     if (act === "weather") return (cfg.weather_detail && drill(this, cfg.weather_detail)) || this._moreInfo(cfg.weather);
     if (act === "sky") return (cfg.sun_detail && drill(this, cfg.sun_detail)) || this._moreInfo(cfg.sun);
     const tap = (cfg.pills[Number(el.dataset.i)] || {}).tap || {};
     if (tap.more_info) return this._moreInfo(tap.more_info);
-    if (tap.navigate) {
-      history.pushState(null, "", tap.navigate);
-      window.dispatchEvent(new Event("location-changed"));
-      return;
-    }
+    if (tap.navigate) return this._go(tap.navigate);
     if (!tap.service) return;
     if (tap.confirm && !window.confirm(tap.confirm)) return;
     const [domain, service] = tap.service.split(".");

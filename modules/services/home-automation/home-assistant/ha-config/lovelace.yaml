@@ -36,8 +36,6 @@ resources:
     type: module
   - url: /local/security-status-card.js?v=24
     type: module
-  - url: /local/security-plan-card.js?v=32
-    type: module
   - url: /local/community/mini-media-player/mini-media-player-bundle.js?v=@mini-media-player@
     type: module
   - url: /local/receiver-tint.js?v=1
@@ -63,6 +61,8 @@ resources:
   - url: /local/ds/cost-list-card.js?v=18
     type: module
   - url: /local/ds/situation-stack-card.js?v=18
+    type: module
+  - url: /local/ds/living-plan-card.js?v=18
     type: module
   - url: /local/ds/glance-strip-card.js?v=18
     type: module

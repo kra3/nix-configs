@@ -1,7 +1,7 @@
 default:
 - layer: security
 card:
-  type: custom:security-plan-card
+  type: custom:living-plan-card
   image: /local/floorplan.png?v=13
   layer: "[[layer]]"
   camera_card:

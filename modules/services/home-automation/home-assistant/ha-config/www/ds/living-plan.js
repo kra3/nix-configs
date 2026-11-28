@@ -143,10 +143,10 @@ export function livingHtml(m, cfg, hass, now = new Date(), cams = false) {
   const cameras = cams
     ? m.rooms
         .flatMap((r) => {
-          const c = r.badges.filter((b) => b.kind === "camera");
-          return c.map((b, i) => ({ b, x: r.rect[0] + r.rect[2] / 2 + (i - (c.length - 1) / 2) * 28, y: r.rect[1] + 16 }));
+          const c = r.badges.filter((b) => b.kind === "camera" || b.kind === "lock");
+          return c.map((b, i) => ({ b, x: b.pos ? b.pos[0] : r.rect[0] + r.rect[2] / 2 + (i - (c.length - 1) / 2) * 28, y: b.pos ? b.pos[1] : r.rect[1] + 16 }));
         })
-        .map(({ b, x, y }) => `<button class="b w ${b.tone} ${b.seen ? "seen" : ""}" title="${esc(b.name)}" aria-label="${esc(b.name)}" data-id="${esc(b.id)}" style="left:${pct(x, W)};top:${pct(y, H)}"><ha-icon icon="mdi:cctv"></ha-icon></button>`)
+        .map(({ b, x, y }) => `<button class="b w ${b.tone} ${b.seen ? "seen" : ""} ${b.heard ? "heard" : ""}" title="${esc(b.name + (b.heard ? " · heard " + b.heard : ""))}" aria-label="${esc(b.name)}" data-id="${esc(b.id)}" style="left:${pct(x, W)};top:${pct(y, H)}"><ha-icon icon="${b.icon}"></ha-icon></button>`)
         .join("")
     : "";
   const rooms = m.rooms
@@ -159,7 +159,7 @@ export function livingHtml(m, cfg, hass, now = new Date(), cams = false) {
     })
     .join("");
   const image = cfg.image;
-  return `<div class="stage band-${band}" style="aspect-ratio:${sw}/${sh};max-width:calc(55vh * ${sw / sh});margin-inline:auto"><div class="sky"></div>${parts.join("")}<div class="plan img" style="left:${pct(MX, sw)};top:${pct(MT, sh)};width:${pct(W, sw)};height:${pct(H, sh)};${image ? `--img:url(${esc(image)})` : ""}">${svg}${rooms}${marks}${cameras}</div></div><div class="legend"><span><i class="k lit"></i>Lights on</span><span><i class="k occ"></i>Occupied</span><span><svg class="lk op door open" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg><svg class="lk op win open" viewBox="0 0 16 16" aria-hidden="true"><path class="halo" d="M1 8H15"/><path class="sash" d="M1 8H4.5M11.5 8H15"/></svg>Open</span><span><svg class="lk op door alert" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Open while armed</span><span><svg class="lk op door ok" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Closed</span>${cams ? `<span><ha-icon class="k cam" icon="mdi:cctv"></ha-icon>Camera</span><span><ha-icon class="k cam" icon="${m.armed ? "mdi:shield-lock" : "mdi:shield-off-outline"}"></ha-icon>${m.armed ? "Armed" : "Disarmed"}</span>` : ""}<span>Tap a room for details</span></div>`;
+  return `<div class="stage band-${band}" style="aspect-ratio:${sw}/${sh};max-width:calc(55vh * ${sw / sh});margin-inline:auto"><div class="sky"></div>${parts.join("")}<div class="plan img" style="left:${pct(MX, sw)};top:${pct(MT, sh)};width:${pct(W, sw)};height:${pct(H, sh)};${image ? `--img:url(${esc(image)})` : ""}">${svg}${rooms}${marks}${cameras}</div></div><div class="legend"><span><i class="k lit"></i>Lights on</span><span><i class="k occ"></i>Occupied</span><span><svg class="lk op door open" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg><svg class="lk op win open" viewBox="0 0 16 16" aria-hidden="true"><path class="halo" d="M1 8H15"/><path class="sash" d="M1 8H4.5M11.5 8H15"/></svg>Open</span><span><svg class="lk op door alert" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Open while armed</span><span><svg class="lk op door ok" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Closed</span>${cams ? `<span><ha-icon class="k cam" icon="mdi:cctv"></ha-icon>Camera</span><span><ha-icon class="k cam" icon="mdi:lock"></ha-icon>Lock</span><span><ha-icon class="k cam" icon="${m.armed ? "mdi:shield-lock" : "mdi:shield-off-outline"}"></ha-icon>${m.armed ? "Armed" : "Disarmed"}</span>` : ""}<span>Tap a room for details</span></div>`;
 }
 
 export const livingSheet = sheet(`

@@ -1,4 +1,3 @@
-import { roomEntities } from "./areas.js?v=19";
 import { hourIn } from "./time.js?v=19";
 
 const HOUR = 36e5;
@@ -91,21 +90,9 @@ export const DEFAULT_CONFIG = {
   sun: "sun.sun",
   openings: "binary_sensor.house_exits_open_status",
   alarm: "alarm_control_panel.vasudha_secure",
-  lights: {},
-  areaNames: { hall: "Hall", bedroom: "Bedroom", office: "Office", laundry: "Laundry" },
-  media: [],
-  mediaNames: {},
   laundry: { Washer: "sensor.washer_status", Dryer: "sensor.dryer_status" },
   guestEntity: null,
 };
-
-const trimmed = (n) => n.split(" ").filter((w) => !/\d/.test(w)).join(" ") || n;
-
-function playerName(hass, c, p) {
-  const e = hass.entities?.[p.entity_id];
-  const area = e && (e.area_id || (e.device_id && hass.devices?.[e.device_id]?.area_id));
-  return c.mediaNames[p.entity_id] || (area && hass.areas?.[area]?.name) || trimmed(p.attributes.friendly_name || p.entity_id);
-}
 
 export function inputFromHass(hass, userId, config = {}) {
   const c = { ...DEFAULT_CONFIG, ...config };
@@ -133,9 +120,6 @@ export function inputFromHass(hass, userId, config = {}) {
   const viewer = Object.keys(c.users).find((k) => c.users[k] === userId) || "guest";
   const open = live(c.openings);
   const alarm = live(c.alarm)?.state ?? null;
-  const lights = Object.entries(c.lights);
-  const pid = c.media.find((e) => st[e]?.state === "playing");
-  const player = pid && { ...st[pid], entity_id: pid };
   const laundry = Object.entries(c.laundry).map(([n, e]) => [n, live(e)]).filter(([, s]) => s);
   return {
     now,
@@ -143,16 +127,8 @@ export function inputFromHass(hass, userId, config = {}) {
     viewer,
     people,
     guestOnly: !!live(c.guestEntity) && st[c.guestEntity].state === "on",
-    lightsOn: lights.length
-      ? lights.filter(([, e]) => st[e] && st[e].state === "on").map(([n]) => n)
-      : hass.areas && Object.keys(hass.areas).length
-        ? Object.entries(hass.areas)
-            .filter(([id]) => roomEntities(hass, id).lights.some((l) => st[l].state === "on"))
-            .map(([id, a]) => c.areaNames[id] || a.name)
-        : null,
     alarm,
     openings: open ? (open.attributes.open_names || "").split(", ").filter(Boolean) : null,
-    media: player ? { name: playerName(hass, c, player), title: player.attributes.media_title || null } : null,
     laundry: laundry.length
       ? { running: laundry.filter(([, s]) => s.state === "Running").map(([n]) => n), done: laundry.filter(([, s]) => s.state === "Done").map(([n]) => n) }
       : null,

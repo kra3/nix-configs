@@ -1,6 +1,6 @@
-import { tokens } from "./tokens.js?v=16";
-import { primitives } from "./primitives.js?v=16";
-import { drill, moreInfo, mount, num, rowButton, rows as own, tween } from "./dom.js?v=16";
+import { tokens } from "./tokens.js?v=19";
+import { primitives } from "./primitives.js?v=19";
+import { drill, moreInfo, mount, num, rowButton, rows as own, tween } from "./dom.js?v=19";
 
 const withUnit = (s, v) => `${v}${s?.attributes?.unit_of_measurement ? " " + s.attributes.unit_of_measurement : ""}`;
 

@@ -19,7 +19,7 @@ sections:
       icon: mdi:heart-pulse
       values:
       - {entity: sensor.office_room_withings_anj_weight, decimals: 1}
-      - {entity: sensor.anjalis_iphone_sleep_duration, decimals: 1, note: " sleep"}
+      - {entity: sensor.anjalis_iphone_sleep_duration, duration: true, note: " sleep"}
       - {entity: sensor.anjalis_iphone_steps, unit: " steps"}
       - {entity: sensor.anjalis_iphone_resting_heart_rate}
   - type: heading
@@ -49,11 +49,11 @@ sections:
       entity: sensor.anjalis_iphone_heart_rate_variability
       good: up
       icon: mdi:pulse
-      name: Heart rate variability
+      name: HRV
       popup: "Heart rate variability (ms)"
       popup_days: 30
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line_delta
     variables:
@@ -68,7 +68,7 @@ sections:
       popup: "VO2 max"
       popup_days: 180
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line_delta
     variables:
@@ -81,7 +81,7 @@ sections:
       popup: "Blood oxygen (%)"
       popup_days: 90
     grid_options:
-      columns: 6
+      columns: 12
 - type: grid
   cards:
   - type: heading
@@ -120,7 +120,7 @@ sections:
       decimals: 0
       entity: sensor.anjalis_iphone_floors_ascended
       icon: mdi:stairs-up
-      name: Floors climbed
+      name: Floors
       per_day: "Floors climbed per day"
     grid_options:
       columns: 6
@@ -148,11 +148,11 @@ sections:
       entity: sensor.anjalis_iphone_resting_heart_rate
       good: down
       icon: mdi:heart-pulse
-      name: Resting heart rate
+      name: Resting HR
       popup: "Resting heart rate (bpm)"
       popup_days: 90
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line
     variables:
@@ -164,7 +164,7 @@ sections:
       popup: "Heart rate (bpm)"
       popup_days: 30
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line_delta
     variables:
@@ -173,11 +173,11 @@ sections:
       entity: sensor.anjalis_iphone_walking_heart_rate_average
       good: down
       icon: mdi:walk
-      name: Walking heart rate
+      name: Walking HR
       popup: "Walking heart rate (bpm)"
       popup_days: 90
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_line
     variables:
@@ -185,8 +185,8 @@ sections:
       days: 30
       entity: sensor.anjalis_iphone_respiratory_rate
       icon: mdi:lungs
-      name: Respiratory rate
+      name: Breathing
       popup: "Respiratory rate (breaths/min)"
       popup_days: 90
     grid_options:
-      columns: 6
+      columns: 12

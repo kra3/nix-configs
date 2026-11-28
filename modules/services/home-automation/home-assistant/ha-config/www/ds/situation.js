@@ -1,17 +1,14 @@
-import { roomEntities } from "./areas.js?v=16";
+import { roomEntities } from "./areas.js?v=19";
+import { hourIn } from "./time.js?v=19";
 
 const HOUR = 36e5;
 
-export function timeOfDay(now, sunElevation, sunsetDate) {
-  const h = now.getHours();
-  if (h < 5) return "night";
+export function timeOfDay(now, sunElevation, sunsetDate, tz, alarm) {
+  const h = hourIn(now, tz);
+  if (h < 5 || h >= 22 || alarm === "armed_night") return "night";
   if (sunsetDate instanceof Date && !isNaN(sunsetDate)) {
-    if (now >= new Date(sunsetDate.getTime() + 2 * HOUR)) return "night";
     if (now >= new Date(sunsetDate.getTime() - HOUR)) return "evening";
-  } else if (h >= 12 && typeof sunElevation === "number") {
-    if (sunElevation < -6) return "night";
-    if (sunElevation < 10) return "evening";
-  }
+  } else if (h >= 12 && typeof sunElevation === "number" && sunElevation < 10) return "evening";
   return h < 10 ? "morning" : "day";
 }
 
@@ -37,70 +34,47 @@ function personClause(k, p) {
   if (typeof p.eta === "number") return `${n} is ≈ ${Math.round(p.eta)} min from home`;
   if (p.arriving) return `${n} is arriving`;
   if (p.justLeft) return `${n} just left`;
-  return `${n} is away`;
+  return null;
 }
 
+const ALARM = { triggered: "Alarm triggered", pending: "Alarm pending", arming: "Alarm arming" };
+
 const clauses = {
+  alarm: (s) => ALARM[s.alarm] || null,
   openings: (s) => {
     const o = arr(s.openings);
-    return o && o.length ? `${list(o)} ${o.length > 1 ? "are" : "is"} open` : null;
+    return o && o.length ? `${list(o.map((n) => n.toLowerCase()))} open` : null;
   },
-  lights: (s) => {
-    const l = arr(s.lightsOn);
-    return l && l.length ? `lights on in ${list(l)}` : null;
-  },
-  media: (s) => (s.media && s.media.name ? (s.media.title ? `${s.media.title} is playing on ${s.media.name}` : `${s.media.name} is playing`) : null),
   laundry: (s) => {
-    const l = s.laundry;
-    if (!l) return null;
-    const run = arr(l.running) || [];
-    const done = arr(l.done) || [];
-    return [...run.map((n) => `${n} is running`), ...done.map((n) => `${n} is done`)].join(", ") || null;
+    const done = (s.laundry && arr(s.laundry.done)) || [];
+    return done.map((n) => `${n} is done`).join(", ") || null;
   },
-  others: (s) => othersOut(s).map((k) => personClause(k, s.people[k])).join(", ") || null,
+  others: (s) => othersOut(s).map((k) => personClause(k, s.people[k])).filter(Boolean).join(", ") || null,
 };
 
-const sentence = (parts) => {
-  const t = parts.filter(Boolean).join(", ");
-  return t ? `${cap(t)}.` : "";
-};
-
-const allOff = (s) => arr(s.lightsOn) && arr(s.openings) && !s.lightsOn.length && !s.openings.length;
+const sentence = (parts) => `${cap(parts.filter(Boolean).join(", ") || "all quiet")}.`;
 
 const HEADLINES = {
-  guest: (s) => sentence(["Make yourself at home", clauses.lights(s)]),
-  "away-empty": (s) =>
-    sentence(["Home is empty", clauses.openings(s), clauses.lights(s), allOff(s) ? "everything is off" : null]),
-  "away-occupied": (s) => {
-    const n = homeNames(s);
-    return sentence([`${list(n)} ${n.length > 1 ? "are" : "is"} home`, clauses.lights(s), clauses.media(s), clauses.openings(s)]);
-  },
+  guest: () => "Make yourself at home.",
+  away: (s) => sentence([clauses.alarm(s), clauses.openings(s)]),
   arriving: (s) => {
     const p = s.people[s.viewer];
-    const n = homeNames(s);
-    return sentence([
-      typeof p.eta === "number" ? `You’re ≈ ${Math.round(p.eta)} min away` : "You’re arriving",
-      n.length ? `${list(n)} ${n.length > 1 ? "are" : "is"} home` : null,
-      clauses.openings(s),
-    ]);
+    return sentence([clauses.alarm(s), typeof p.eta === "number" ? `You’re ≈ ${Math.round(p.eta)} min away` : "You’re arriving", clauses.openings(s)]);
   },
-  leaving: (s) => sentence(["You just left", clauses.openings(s), clauses.lights(s), allOff(s) ? "everything is off" : null]),
+  leaving: (s) => sentence([clauses.alarm(s), "You just left", clauses.openings(s)]),
 };
 
-const general = (s, lead) =>
-  sentence([lead, clauses.others(s), clauses.laundry(s), clauses.media(s), clauses.openings(s), clauses.lights(s)]);
-
-const LEAD = { morning: "Good morning", day: null, evening: "Good evening", night: "All quiet" };
+const general = (s) => sentence([clauses.alarm(s), clauses.others(s), clauses.laundry(s), clauses.openings(s)]);
 
 const RULES = [
   { key: "guest", when: (s) => s.viewer === "guest" || !!s.guestOnly, head: HEADLINES.guest },
-  { key: "away-empty", when: (s) => viewerState(s) === "away" && !anyHome(s), head: HEADLINES["away-empty"] },
-  { key: "away-occupied", when: (s) => viewerState(s) === "away", head: HEADLINES["away-occupied"] },
+  { key: "away-empty", when: (s) => viewerState(s) === "away" && !anyHome(s), head: HEADLINES.away },
+  { key: "away-occupied", when: (s) => viewerState(s) === "away", head: HEADLINES.away },
   { key: "arriving", when: (s) => viewerState(s) === "arriving", head: HEADLINES.arriving },
   { key: "leaving", when: (s) => viewerState(s) === "left", head: HEADLINES.leaving },
-  { key: "night-waiting", when: (s) => s.time === "night" && othersOut(s).length > 0, head: (s) => general(s, null) },
-  { key: "waiting", when: (s) => othersOut(s).length > 0, head: (s) => general(s, null) },
-  { key: (s) => `home-${s.time}`, when: () => true, head: (s) => general(s, LEAD[s.time]) },
+  { key: "night-waiting", when: (s) => s.time === "night" && othersOut(s).length > 0, head: general },
+  { key: "waiting", when: (s) => othersOut(s).length > 0, head: general },
+  { key: (s) => `home-${s.time}`, when: () => true, head: general },
 ];
 
 export function situation(input) {
@@ -116,6 +90,7 @@ export const DEFAULT_CONFIG = {
   },
   sun: "sun.sun",
   openings: "binary_sensor.house_exits_open_status",
+  alarm: "alarm_control_panel.vasudha_secure",
   lights: {},
   areaNames: { hall: "Hall", bedroom: "Bedroom", office: "Office", laundry: "Laundry" },
   media: [],
@@ -139,10 +114,11 @@ export function inputFromHass(hass, userId, config = {}) {
     const s = id && st[id];
     return s && s.state !== "unavailable" && s.state !== "unknown" ? s : null;
   };
+  const tz = hass.config?.time_zone;
   const now = c.now || new Date();
   const sun = live(c.sun);
   let sunset = sun && sun.attributes.next_setting ? new Date(sun.attributes.next_setting) : null;
-  if (sunset && sun.state === "below_horizon" && now.getHours() >= 12) sunset = new Date(sunset.getTime() - 24 * HOUR);
+  if (sunset && sun.state === "below_horizon" && hourIn(now, tz) >= 12) sunset = new Date(sunset.getTime() - 24 * HOUR);
   const people = {};
   for (const [k, e] of Object.entries(c.people)) {
     const eta = live(e.eta);
@@ -156,13 +132,14 @@ export function inputFromHass(hass, userId, config = {}) {
   }
   const viewer = Object.keys(c.users).find((k) => c.users[k] === userId) || "guest";
   const open = live(c.openings);
+  const alarm = live(c.alarm)?.state ?? null;
   const lights = Object.entries(c.lights);
   const pid = c.media.find((e) => st[e]?.state === "playing");
   const player = pid && { ...st[pid], entity_id: pid };
   const laundry = Object.entries(c.laundry).map(([n, e]) => [n, live(e)]).filter(([, s]) => s);
   return {
     now,
-    time: timeOfDay(now, sun ? sun.attributes.elevation : undefined, sunset),
+    time: timeOfDay(now, sun ? sun.attributes.elevation : undefined, sunset, tz, alarm),
     viewer,
     people,
     guestOnly: !!live(c.guestEntity) && st[c.guestEntity].state === "on",
@@ -173,6 +150,7 @@ export function inputFromHass(hass, userId, config = {}) {
             .filter(([id]) => roomEntities(hass, id).lights.some((l) => st[l].state === "on"))
             .map(([id, a]) => c.areaNames[id] || a.name)
         : null,
+    alarm,
     openings: open ? (open.attributes.open_names || "").split(", ").filter(Boolean) : null,
     media: player ? { name: playerName(hass, c, player), title: player.attributes.media_title || null } : null,
     laundry: laundry.length

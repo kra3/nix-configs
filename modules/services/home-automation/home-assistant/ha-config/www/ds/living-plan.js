@@ -1,6 +1,6 @@
-import { sheet } from "./tokens.js?v=16";
-import { esc } from "./dom.js?v=16";
-import { moonIllumination, moonPosition, planAngle } from "./astro.js?v=16";
+import { sheet } from "./tokens.js?v=19";
+import { esc } from "./dom.js?v=19";
+import { moonIllumination, moonPosition, planAngle } from "./astro.js?v=19";
 
 const rad = Math.PI / 180;
 const MX = 44;
@@ -88,7 +88,7 @@ function moonPath(m) {
   return `M0 -17A17 17 0 0 ${lit} 0 17A${(Math.abs(1 - 2 * m.fraction) * 17).toFixed(2)} 17 0 0 ${term} 0 -17Z`;
 }
 
-export function livingHtml(m, cfg, hass, now = new Date()) {
+export function livingHtml(m, cfg, hass, now = new Date(), cams = false) {
   const [W, H] = cfg.size || [730, 620];
   const sw = W + 2 * MX;
   const sh = H + MT + MB;
@@ -140,6 +140,15 @@ export function livingHtml(m, cfg, hass, now = new Date()) {
     ? `<svg class="beams ${color === "--ds-moon-beam" ? "moonlit" : ""}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(${color})" stop-opacity="${peak.toFixed(3)}"/><stop offset="1" style="stop-color:var(${color})" stop-opacity="0"/></linearGradient><filter id="lpf" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="lpc"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#lpc)" filter="url(#lpf)">${beams.map((p) => `<polygon fill="url(#lpb)" points="${p}"/>`).join("")}</g></svg>`
     : "";
   const marks = `<svg class="ops" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${south.map((b) => openingSvg(b, [W, H])).join("")}${openings.filter((b) => b.pos[1] >= 20).map((b) => openingSvg(b, [W, H])).join("")}</svg>`;
+  const cameras = cams
+    ? m.rooms
+        .flatMap((r) => {
+          const c = r.badges.filter((b) => b.kind === "camera" || b.kind === "lock");
+          return c.map((b, i) => ({ b, x: b.pos ? b.pos[0] : r.rect[0] + r.rect[2] / 2 + (i - (c.length - 1) / 2) * 28, y: b.pos ? b.pos[1] : r.rect[1] + 16 }));
+        })
+        .map(({ b, x, y }) => `<button class="b w ${b.tone} ${b.seen ? "seen" : ""} ${b.heard ? "heard" : ""}" title="${esc(b.name + (b.heard ? " · heard " + b.heard : ""))}" aria-label="${esc(b.name)}" data-id="${esc(b.id)}" style="left:${pct(x, W)};top:${pct(y, H)}"><ha-icon icon="${b.icon}"></ha-icon></button>`)
+        .join("")
+    : "";
   const rooms = m.rooms
     .map((r) => {
       const [x, y, w, h] = r.rect;
@@ -150,7 +159,7 @@ export function livingHtml(m, cfg, hass, now = new Date()) {
     })
     .join("");
   const image = cfg.image;
-  return `<div class="stage band-${band}" style="aspect-ratio:${sw}/${sh}"><div class="sky"></div>${parts.join("")}<div class="plan img" style="left:${pct(MX, sw)};top:${pct(MT, sh)};width:${pct(W, sw)};height:${pct(H, sh)};${image ? `--img:url(${esc(image)})` : ""}">${svg}${rooms}${marks}</div></div><div class="legend"><span><i class="k lit"></i>Lights on</span><span><i class="k occ"></i>Occupied</span><span><svg class="lk op door open" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg><svg class="lk op win open" viewBox="0 0 16 16" aria-hidden="true"><path class="halo" d="M1 8H15"/><path class="sash" d="M1 8H4.5M11.5 8H15"/></svg>Open</span><span><svg class="lk op door alert" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Open while armed</span><span><svg class="lk op door ok" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Closed</span><span>Tap a room for details</span></div>`;
+  return `<div class="stage band-${band}" style="aspect-ratio:${sw}/${sh};max-width:calc(55vh * ${sw / sh});margin-inline:auto"><div class="sky"></div>${parts.join("")}<div class="plan img" style="left:${pct(MX, sw)};top:${pct(MT, sh)};width:${pct(W, sw)};height:${pct(H, sh)};${image ? `--img:url(${esc(image)})` : ""}">${svg}${rooms}${marks}${cameras}</div></div><div class="legend"><span><i class="k lit"></i>Lights on</span><span><i class="k occ"></i>Occupied</span><span><svg class="lk op door open" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg><svg class="lk op win open" viewBox="0 0 16 16" aria-hidden="true"><path class="halo" d="M1 8H15"/><path class="sash" d="M1 8H4.5M11.5 8H15"/></svg>Open</span><span><svg class="lk op door alert" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Open while armed</span><span><svg class="lk op door ok" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Closed</span>${cams ? `<span><ha-icon class="k cam" icon="mdi:cctv"></ha-icon>Camera</span>` : ""}<span>${cfg.layer === "lights" ? "Tap a room to toggle, hold for details" : "Tap a room for details"}</span></div>`;
 }
 
 export const livingSheet = sheet(`

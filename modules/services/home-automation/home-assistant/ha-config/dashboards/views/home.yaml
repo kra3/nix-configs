@@ -86,15 +86,36 @@ sections:
           service: script.alarm_force_arm_away
           confirm: Force-arm away, bypassing any open sensors?
       away-occupied:
-      - &act_lights
-        name: Lights
-        icon: mdi:lightbulb-group
-        count:
-          entities: *all_lights
+      - &act_scenes
+        name: Scenes
+        icon: mdi:palette-outline
+        when:
+          entities:
+          - binary_sensor.room_presence_living
+          - binary_sensor.room_presence_office
           state: "on"
-          suffix: " on"
         tap:
-          navigate: /dashboard-home/dash-lights
+          detail:
+            type: vertical-stack
+            cards:
+            - type: conditional
+              conditions:
+              - condition: state
+                entity: binary_sensor.room_presence_living
+                state: "on"
+              card:
+                type: custom:scene-picker-card
+                entity: input_text.living_scene
+                name: Living Room
+            - type: conditional
+              conditions:
+              - condition: state
+                entity: binary_sensor.room_presence_office
+                state: "on"
+              card:
+                type: custom:scene-picker-card
+                entity: input_text.office_scene
+                name: Office
       arriving:
       - &act_disarm
         name: Disarm
@@ -129,44 +150,14 @@ sections:
       - *act_arm_away
       - *act_all_off
       waiting:
-      - *act_lights
-      - &act_scenes
-        name: Scenes
-        icon: mdi:palette-outline
-        when:
-          entities:
-          - binary_sensor.room_presence_living
-          - binary_sensor.room_presence_office
-          state: "on"
-        tap:
-          detail:
-            type: vertical-stack
-            cards:
-            - type: conditional
-              conditions:
-              - condition: state
-                entity: binary_sensor.room_presence_living
-                state: "on"
-              card:
-                type: custom:scene-picker-card
-                entity: input_text.living_scene
-                name: Living Room
-            - type: conditional
-              conditions:
-              - condition: state
-                entity: binary_sensor.room_presence_office
-                state: "on"
-              card:
-                type: custom:scene-picker-card
-                entity: input_text.office_scene
-                name: Office
+      - *act_scenes
       night-waiting:
-      - *act_lights
+      - *act_scenes
       home-morning:
       - *act_disarm
-      - *act_lights
+      - *act_scenes
       home-day:
-      - *act_lights
+      - *act_scenes
       - *act_all_off
       home-evening:
       - *act_scenes
@@ -184,7 +175,7 @@ sections:
       home-night:
       - *act_bedtime
       - *act_all_off
-      - *act_lights
+      - *act_scenes
 - type: grid
   column_span: 3
   cards:
@@ -459,6 +450,25 @@ sections:
         - condition: user
           users:
           - 6edcc5a09c3144d684077ee362e7394a
+    - &room_kitchen_dining
+      type: custom:streamline-card
+      template: home_room
+      grid_options:
+        columns: 6
+      variables:
+        name: Kitchen Dining
+        area: kitchen_dining_room
+        icon: mdi:silverware-fork-knife
+        light: light.kitchen_dining_lights
+      visibility:
+      - condition: or
+        conditions:
+        - condition: state
+          entity: light.kitchen_dining_lights
+          state: "on"
+        - condition: user
+          users:
+          - 6edcc5a09c3144d684077ee362e7394a
     - &room_living_room
       type: custom:streamline-card
       template: home_room
@@ -473,6 +483,9 @@ sections:
         humidity: sensor.living_room_occupancy_humidity
         illuminance: sensor.living_room_occupancy_illuminance
         light: light.living_room_lights
+        extra_light_1: light.tv_backlight
+        extra_light_1_name: TV Backlight
+        extra_light_1_icon: mdi:television-ambient-light
         comfort: sensor.living_room_comfort
         scene: input_text.living_scene
         dew: sensor.living_room_dew_point
@@ -608,6 +621,9 @@ sections:
         icon: mdi:silverware
         presence: binary_sensor.room_presence_dining
         light: light.dining_lights
+        extra_light_1: switch.hue_light_switch_1
+        extra_light_1_name: Focus light
+        extra_light_1_icon: mdi:desk-lamp
       visibility:
       - condition: or
         conditions:
@@ -651,6 +667,7 @@ sections:
         lights: light.kitchen_lights
         temperature: sensor.hue_pir_kitchen_temperature
         presence: binary_sensor.room_presence_kitchen
+        illuminance: sensor.hue_pir_kitchen_illuminance
         pin_users:
         - 6edcc5a09c3144d684077ee362e7394a
         detail:
@@ -664,12 +681,26 @@ sections:
             temperature: sensor.hue_pir_kitchen_temperature
             comfort: sensor.kitchen_comfort
             approx: "true"
+      - name: Kitchen Dining
+        area: kitchen_dining_room
+        lights: light.kitchen_dining_lights
+        pin_users:
+        - 6edcc5a09c3144d684077ee362e7394a
+        detail:
+          type: custom:streamline-card
+          template: room_detail
+          variables:
+            name: Kitchen Dining
+            area: kitchen_dining_room
+            icon: mdi:silverware-fork-knife
+            light: light.kitchen_dining_lights
       - name: Living Room
         area: living_room
         lights: light.living_room_lights
         temperature: sensor.living_room_occupancy_temperature
         humidity: sensor.living_room_occupancy_humidity
         presence: binary_sensor.room_presence_living
+        illuminance: sensor.living_room_occupancy_illuminance
         pin_users:
         - 6edcc5a09c3144d684077ee362e7394a
         also:
@@ -693,6 +724,7 @@ sections:
         lights: light.hallway_hall_lights
         temperature: sensor.hue_pir_hallway_temperature
         presence: binary_sensor.room_presence_hall
+        illuminance: sensor.hue_pir_hallway_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail
@@ -710,6 +742,7 @@ sections:
         temperature: sensor.bedroom_occupancy_temperature
         humidity: sensor.bedroom_occupancy_humidity
         presence: binary_sensor.bedroom_occupancy_presence
+        illuminance: sensor.bedroom_occupancy_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail
@@ -754,6 +787,7 @@ sections:
         temperature: sensor.bathroom_occupancy_temperature
         humidity: sensor.bathroom_occupancy_humidity
         presence: binary_sensor.bathroom_occupancy_presence
+        illuminance: sensor.bathroom_occupancy_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail
@@ -770,6 +804,7 @@ sections:
         temperature: sensor.laundry_occupancy_temperature
         humidity: sensor.laundry_occupancy_humidity
         presence: binary_sensor.laundry_occupancy_presence
+        illuminance: sensor.laundry_occupancy_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail
@@ -786,6 +821,7 @@ sections:
         temperature: sensor.toilet_occupancy_temperature
         humidity: sensor.toilet_occupancy_humidity
         presence: binary_sensor.toilet_occupancy_presence
+        illuminance: sensor.toilet_occupancy_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail
@@ -799,38 +835,17 @@ sections:
             dew: sensor.toilet_dew_point
       grid_options:
         columns: full
-    - &kd_tile
-      type: tile
-      entity: light.kitchen_dining_lights
-      name: Kitchen Dining
-      area: kitchen_dining_room
-      features:
-      - type: light-brightness
-      visibility:
-      - condition: state
-        entity: light.kitchen_dining_lights
-        state: "on"
-    - &tvb_tile
-      type: tile
-      entity: light.tv_backlight
-      name: TV Backlight
-      area: living_room
-      features:
-      - type: light-brightness
-      visibility:
-      - condition: or
-        conditions:
-        - condition: state
-          entity: light.tv_backlight
-          state: "on"
-        - condition: state
-          entity: media_player.lg_webos_tv_oled77c35la
-          state: playing
     - &front_lock
       type: tile
       entity: lock.front_door
       name: Front
       area: front
+      visibility:
+      - condition: state
+        entity: lock.front_door
+        state_not: locked
+      grid_options:
+        columns: full
     - &main_ent
       type: tile
       entity: switch.front_entrance_double_switch_left
@@ -862,6 +877,33 @@ sections:
       tap_action:
         action: navigate
         navigation_path: /dashboard-home/dash-security
+      visibility:
+      - condition: or
+        conditions:
+        - condition: state
+          entity: alarm_control_panel.vasudha_secure
+          state:
+          - armed_away
+          - armed_home
+          - armed_night
+          - armed_vacation
+          - armed_custom_bypass
+          - arming
+          - pending
+          - triggered
+        - condition: and
+          conditions:
+          - condition: state
+            entity: binary_sensor.house_exits_open_status
+            state: "on"
+          - condition: or
+            conditions:
+            - condition: state
+              entity: binary_sensor.arun_just_left
+              state: "on"
+            - condition: state
+              entity: binary_sensor.anjali_just_left
+              state: "on"
       grid_options:
         columns: full
     - &fam_cal
@@ -1088,10 +1130,12 @@ sections:
       - type: custom:mushroom-template-card
         primary: Bedtime
         secondary: >-
-          {% set out = [] %}
-          {% if not is_state('person.arun_karunagath', 'home') %}{% set out = out + ['Arun'] %}{% endif %}
-          {% if not is_state('person.anjalipc', 'home') %}{% set out = out + ['Anjali'] %}{% endif %}
-          Waiting for {{ out | join(' and ') }} to get home
+          {% set ns = namespace(work=[], out=[]) %}
+          {% for name, p, z in [('Arun', 'person.arun_karunagath', 'zone.work'), ('Anjali', 'person.anjalipc', 'zone.work_smil')] if not is_state(p, 'home') %}
+          {% if is_state(p, state_attr(z, 'friendly_name')) %}{% set ns.work = ns.work + [name] %}{% else %}{% set ns.out = ns.out + [name] %}{% endif %}
+          {% endfor %}
+          {% set all = ns.work + ns.out %}
+          Arms night at bedtime{% if ns.work %} · {{ ns.work | join(' and ') }} at work{% endif %} · re-arms 10 min after {{ all | join(' and ') }} {{ 'gets' if all | length == 1 else 'get' }} home
         icon: mdi:shield-moon
         icon_color: disabled
         tap_action:
@@ -1141,10 +1185,12 @@ sections:
       - type: custom:mushroom-template-card
         primary: Bedtime
         secondary: >-
-          {% set out = [] %}
-          {% if not is_state('person.arun_karunagath', 'home') %}{% set out = out + ['Arun'] %}{% endif %}
-          {% if not is_state('person.anjalipc', 'home') %}{% set out = out + ['Anjali'] %}{% endif %}
-          Waiting for {{ out | join(' and ') }} to get home
+          {% set ns = namespace(work=[], out=[]) %}
+          {% for name, p, z in [('Arun', 'person.arun_karunagath', 'zone.work'), ('Anjali', 'person.anjalipc', 'zone.work_smil')] if not is_state(p, 'home') %}
+          {% if is_state(p, state_attr(z, 'friendly_name')) %}{% set ns.work = ns.work + [name] %}{% else %}{% set ns.out = ns.out + [name] %}{% endif %}
+          {% endfor %}
+          {% set all = ns.work + ns.out %}
+          Arms night at bedtime{% if ns.work %} · {{ ns.work | join(' and ') }} at work{% endif %} · re-arms 10 min after {{ all | join(' and ') }} {{ 'gets' if all | length == 1 else 'get' }} home
         icon: mdi:shield-moon
         icon_color: disabled
         tap_action:
@@ -1193,34 +1239,6 @@ sections:
         features:
         - type: light-brightness
       home-morning:
-      - type: custom:trip-card
-        entity: sensor.arun_work_trips
-        person: person.arun_karunagath
-        direction: work
-        title: Arun → work
-        hide_at: zone.work
-        settings:
-        - input_select.transit_max_changes
-        - input_select.transit_modes
-        - input_select.transit_walking
-        visibility:
-        - condition: user
-          users:
-          - a1d4401b8b714ebb83f07c5316ab399c
-      - type: custom:trip-card
-        entity: sensor.anjali_work_trips
-        person: person.anjalipc
-        direction: work
-        title: Anjali → work
-        hide_at: zone.work_smil
-        settings:
-        - input_select.transit_max_changes
-        - input_select.transit_modes
-        - input_select.transit_walking
-        visibility:
-        - condition: user
-          users:
-          - 6edcc5a09c3144d684077ee362e7394a
       - *cal_today
       - *laundry_machines
       - *m_tv
@@ -1253,6 +1271,7 @@ sections:
       - *m_office
       - *laundry_machines
       - *room_kitchen
+      - *room_kitchen_dining
       - *room_living_room
       - *room_hall
       - *room_bedroom
@@ -1262,8 +1281,6 @@ sections:
       - *room_dining_room
       - *room_office
       - *room_rows
-      - *kd_tile
-      - *tvb_tile
       - *front_lock
       - *main_ent
       - *street
@@ -1285,168 +1302,6 @@ sections:
       - *party
       - *manual
       - *nap
-- type: grid
-  column_span: 3
-  visibility:
-  - condition: screen
-    media_query: "(max-width: 819px)"
-  cards:
-  - &glance
-    type: custom:glance-strip-card
-    grid_options:
-      columns: full
-    rows:
-    - name: Electricity
-      icon: mdi:flash
-      values:
-      - {entity: sensor.electricity_price_per_kwh, decimals: 2, unit: " kr/kWh"}
-      - {entity: sensor.energy_cost_today, unit: " kr", note: " today"}
-      - {entity: sensor.home_power_estimate, unit: " W"}
-      detail:
-        type: vertical-stack
-        grid_options:
-          columns: full
-        card_mod:
-          style: |
-            :host {
-              --vertical-stack-card-gap: 0px;
-              --stack-card-gap: 0px;
-            }
-        cards:
-        - type: heading
-          heading: Electricity
-          icon: mdi:flash
-          heading_style: title
-          tap_action:
-            action: navigate
-            navigation_path: /dashboard-home/dash-energy
-        - type: custom:health-metric-card
-          entity: sensor.electricity_price_per_kwh
-          stack: top
-          name: Price per kWh
-          icon: mdi:cash
-          color: "#79c0ff"
-          decimals: 2
-          show_date: false
-          chart:
-            type: line
-            days: 30
-            stat: max
-          delta:
-            mode: range
-            decimals: 2
-            unit: auto
-        - type: custom:health-metric-card
-          entity: sensor.energy_cost_today
-          stack: bot
-          name: Energy today
-          icon: mdi:cash-clock
-          color: "#7fdbca"
-          decimals: 2
-          unit: kr
-          show_date: false
-          chart:
-            type: bar
-            days: 14
-            stat: max
-          secondary:
-            entity: sensor.home_power_estimate
-            prefix: "Now "
-            unit: " W"
-            decimals: 0
-    - name: Climate
-      icon: mdi:home-thermometer
-      values:
-      - {entity: sensor.average_temperature, decimals: 1, unit: " °C"}
-      - {entity: sensor.average_humidity, unit: "%"}
-      detail:
-        type: vertical-stack
-        grid_options:
-          columns: full
-        card_mod:
-          style: |
-            :host {
-              --vertical-stack-card-gap: 0px;
-              --stack-card-gap: 0px;
-            }
-        cards:
-        - type: heading
-          heading: Climate
-          icon: mdi:home-thermometer
-          heading_style: title
-          tap_action:
-            action: navigate
-            navigation_path: /dashboard-home/dash-climate
-        - type: custom:health-metric-card
-          entity: sensor.average_temperature
-          stack: top
-          name: Temperature
-          icon: mdi:thermometer
-          color: "#ff9f6b"
-          decimals: 1
-          show_date: false
-          chart:
-            type: line
-            days: 7
-          delta:
-            mode: range
-            decimals: 1
-            unit: auto
-          popup:
-            graphs:
-            - name: Temperature
-              entities:
-              - sensor.average_temperature
-              days: 7
-        - type: custom:health-metric-card
-          entity: sensor.average_humidity
-          stack: mid
-          name: Humidity
-          icon: mdi:water-percent
-          color: "#6bb6ff"
-          decimals: 0
-          show_date: false
-          chart:
-            type: line
-            days: 7
-          delta:
-            mode: range
-            decimals: 0
-            unit: auto
-          popup:
-            graphs:
-            - name: Humidity
-              entities:
-              - sensor.average_humidity
-              days: 7
-        - type: custom:health-metric-card
-          entity: sensor.average_illuminance
-          stack: bot
-          name: Illuminance
-          icon: mdi:brightness-5
-          color: "#ffd86b"
-          decimals: 0
-          show_date: false
-          chart:
-            type: line
-            days: 7
-          delta:
-            mode: range
-            decimals: 0
-            unit: auto
-          popup:
-            graphs:
-            - name: Illuminance
-              entities:
-              - sensor.average_illuminance
-              days: 7
-- type: grid
-  cc_slot: rail
-  visibility:
-  - condition: screen
-    media_query: "(min-width: 820px)"
-  cards:
-  - *glance
 badges:
 - type: custom:mushroom-template-badge
   entity: person.anjalipc
@@ -1475,19 +1330,4 @@ badges:
   show_icon: true
   entity: sensor.waste_truck_type
   color: ''
-- type: entity
-  show_name: false
-  show_state: true
-  show_icon: true
-  entity: sensor.hue_pir_hallway_temperature
-- type: entity
-  show_name: false
-  show_state: true
-  show_icon: true
-  entity: sensor.sun_next_rising
-  color: ''
-  visibility:
-  - condition: state
-    entity: sun.sun
-    state: below_horizon
 cards: []

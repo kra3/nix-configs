@@ -74,7 +74,6 @@
                   "${../../../services/home-automation/home-assistant/ha-config/www/maintenance-cards.js}:/config/www/maintenance-cards.js:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/www/climate-room-card.js}:/config/www/climate-room-card.js:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/www/security-status-card.js}:/config/www/security-status-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/security-plan-card.js}:/config/www/security-plan-card.js:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/www/tv-icons}:/config/www/tv-icons:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/www/receiver-tint.js}:/config/www/receiver-tint.js:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/www/ds}:/config/www/ds:ro"

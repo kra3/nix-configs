@@ -1,5 +1,6 @@
 // Home hero: presence and time of day, weather, sun and moon, alarm chip and attention pills that appear only when active.
-import { drill, moreInfo } from "./ds/dom.js?v=16";
+import { drill, moreInfo } from "./ds/dom.js?v=19";
+import { clock as clockIn } from "./ds/time.js?v=19";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -78,12 +79,9 @@ const MOON_ICONS = {
   waning_crescent: "mdi:moon-waning-crescent",
 };
 
-const clock = (iso) => {
-  const d = new Date(iso);
-  return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-};
+const clock = (iso, tz) => clockIn(new Date(iso), tz);
 
-function heroModel(states, cfg, userId) {
+function heroModel(states, cfg, userId, tz) {
   const val = (id) => (id && states[id] ? states[id].state : "");
   const presence = val(cfg.presence);
   const period = val(cfg.period);
@@ -117,8 +115,8 @@ function heroModel(states, cfg, userId) {
   let sun = null;
   if (s) {
     const up = s.state === "above_horizon";
-    const at = clock(s.attributes[up ? "next_setting" : "next_rising"]);
-    const dusk = up && clock(s.attributes.next_dusk);
+    const at = clock(s.attributes[up ? "next_setting" : "next_rising"], tz);
+    const dusk = up && clock(s.attributes.next_dusk, tz);
     sun = { icon: up ? "mdi:weather-sunset-down" : "mdi:weather-sunset-up", label: `${up ? "Sunset" : "Sunrise"}${at ? ` ${at}` : ""}`, sub: dusk ? `Dusk ${dusk}` : "" };
   }
   const phase = val(cfg.moon);
@@ -141,7 +139,7 @@ function heroHtml(m) {
     m.moon && `<button class="cell moon" data-act="sky"><ha-icon icon="${m.moon.icon}"></ha-icon><span class="cx"><span class="k">${esc(m.moon.label)}</span><span class="v">Moon</span></span></button>`,
   ].filter(Boolean).join("");
   const alarm = m.alarm
-    ? `<button class="chip ${m.alarm.tone}" data-act="alarm"><ha-icon icon="${m.alarm.icon}"></ha-icon>${esc(m.alarm.label)}</button>`
+    ? `<button class="chip ${m.alarm.tone}" data-act="alarm"><ha-icon icon="${m.alarm.icon}"></ha-icon>${esc(m.alarm.label)}<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`
     : "";
   const pills = m.pills
     .map(
@@ -153,7 +151,7 @@ function heroHtml(m) {
     <div class="top"><span class="badge"><ha-icon icon="${m.icon}"></ha-icon></span><div class="txt"><div class="title">${esc(m.title)}</div><div class="sub">${esc(m.sub)}</div></div>${weather}</div>
     ${sky ? `<div class="sky">${sky}</div>` : ""}
     ${alarm || pills ? `<div class="chips">${alarm}${pills}</div>` : ""}
-  </div>`;
+  </div><div class="gl"></div>`;
 }
 
 const STYLE = `
@@ -181,9 +179,12 @@ const STYLE = `
   .cx { display: flex; flex-direction: column; min-width: 0; }
   .cx .k { font-size: 13px; font-weight: 600; }
   .cx .v { font-size: 12px; color: var(--secondary-text-color); }
+  .gl { margin-top: 4px; }
+  .gl glance-strip-card { margin: 0 -8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .chip { max-width: 100%; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; text-align: left; --c: var(--secondary-text-color); color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
   .chip ha-icon { --mdc-icon-size: 18px; }
+  .chip ha-icon.go { --mdc-icon-size: 16px; margin-left: -2px; }
   .chip.good { --c: var(--success-color, #4caf50); }
   .chip.bad { --c: var(--error-color, #f44336); }
   .chip.warn { --c: #ffb300; }
@@ -194,6 +195,7 @@ const STYLE = `
 class HomeHeroCard extends HTMLElement {
   setConfig(config) {
     this._config = config || {};
+    this._glance = null;
     this._html = "";
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
   }
@@ -211,11 +213,28 @@ class HomeHeroCard extends HTMLElement {
     if (this._config) this._render();
   }
 
+  _glanceCard() {
+    const cfg = this._config;
+    if (!cfg.glance) return null;
+    if (!this._glance) {
+      if (!customElements.get("glance-strip-card")) {
+        customElements.whenDefined("glance-strip-card").then(() => this._config === cfg && this._hass && ((this._html = ""), this._render()));
+        return null;
+      }
+      this._glance = document.createElement("glance-strip-card");
+      this._glance.setConfig(cfg.glance);
+    }
+    this._glance.hass = this._hass;
+    return this._glance;
+  }
+
   _render() {
-    const html = heroHtml(heroModel(this._hass.states, this._config, this._hass.user && this._hass.user.id));
+    const glance = this._glanceCard();
+    const html = heroHtml(heroModel(this._hass.states, this._config, this._hass.user && this._hass.user.id, this._hass.config?.time_zone));
     if (html === this._html) return;
     this._html = html;
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${html}</ha-card>`;
+    if (glance) this.shadowRoot.querySelector(".gl").append(glance);
     for (const el of this.shadowRoot.querySelectorAll("[data-act]")) el.addEventListener("click", () => this._tap(el));
   }
 
@@ -223,24 +242,20 @@ class HomeHeroCard extends HTMLElement {
     moreInfo(this, entityId);
   }
 
+  _go(path) {
+    history.pushState(null, "", path);
+    window.dispatchEvent(new Event("location-changed"));
+  }
+
   _tap(el) {
     const cfg = this._config;
     const act = el.dataset.act;
-    if (act === "alarm") {
-      if (cfg.alarm_detail) {
-        if (drill(this, cfg.alarm_detail)) return;
-      }
-      return this._moreInfo(cfg.alarm);
-    }
+    if (act === "alarm") return this._go("/dashboard-home/dash-security");
     if (act === "weather") return (cfg.weather_detail && drill(this, cfg.weather_detail)) || this._moreInfo(cfg.weather);
     if (act === "sky") return (cfg.sun_detail && drill(this, cfg.sun_detail)) || this._moreInfo(cfg.sun);
     const tap = (cfg.pills[Number(el.dataset.i)] || {}).tap || {};
     if (tap.more_info) return this._moreInfo(tap.more_info);
-    if (tap.navigate) {
-      history.pushState(null, "", tap.navigate);
-      window.dispatchEvent(new Event("location-changed"));
-      return;
-    }
+    if (tap.navigate) return this._go(tap.navigate);
     if (!tap.service) return;
     if (tap.confirm && !window.confirm(tap.confirm)) return;
     const [domain, service] = tap.service.split(".");

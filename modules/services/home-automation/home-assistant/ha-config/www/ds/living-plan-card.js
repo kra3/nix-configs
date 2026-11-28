@@ -1,9 +1,9 @@
-// Floor plan: fixed room rectangles, devices placed by area, so added or removed devices appear without edits.
-import { sheet, tokens } from "./ds/tokens.js?v=16";
-import { primitives } from "./ds/primitives.js?v=16";
-import { cameraMotion } from "./ds/areas.js?v=16";
-import { drill, esc, mount, moreInfo } from "./ds/dom.js?v=16";
-import { livingHtml, livingSheet } from "./ds/living-plan.js?v=16";
+import { sheet, tokens } from "./tokens.js?v=19";
+import { primitives } from "./primitives.js?v=19";
+import { cameraMotion } from "./areas.js?v=19";
+import { drill, esc, mount, moreInfo } from "./dom.js?v=19";
+import { livingHtml, livingSheet } from "./living-plan.js?v=19";
+
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];
@@ -83,37 +83,6 @@ function planModel(states, areaOf, cfg, camMotion = () => false) {
   return { rooms, armed };
 }
 
-function planHtml(m, size, image, layer = "security") {
-  const [W, H] = size;
-  const lay = layer === "lights";
-  const pct = (v, t) => ((v / t) * 100).toFixed(3) + "%";
-  const room = (r) => {
-    const [x, y, w, h] = r.rect;
-    const badges = lay
-      ? r.lights.length
-        ? `<span class="bulb ${r.lit ? "on" : ""}"><ha-icon icon="${r.lit ? "mdi:lightbulb-on" : "mdi:lightbulb-outline"}"></ha-icon></span>`
-        : ""
-      : r.badges
-          .filter((b) => !b.pos)
-          .map((b) => `<button class="b ${b.tone} ${b.seen ? "seen" : ""} ${b.heard ? "heard" : ""}" title="${esc(b.name + (b.heard ? " · heard " + b.heard : ""))}" data-id="${esc(b.id)}"><ha-icon icon="${b.icon}"></ha-icon></button>`)
-          .join("");
-    const glow = lay && r.lit ? `--glow:${Math.round(10 + 22 * r.glow)}%;` : "";
-    return `<div class="room ${r.status} ${r.outdoor ? "out" : ""} ${r.occupied ? "occ" : ""} ${lay && r.lit ? "lit" : ""} ${lay && r.lights.length ? "tog" : ""}" data-lights="${esc(r.lights.join(","))}" style="${glow}left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}">
-      <div class="nm">${esc(r.name)}${r.occupied ? '<span class="dot"></span>' : ""}</div><div class="bs">${badges}</div></div>`;
-  };
-  const walls = (lay ? [] : m.rooms)
-    .flatMap((r) => r.badges.filter((b) => b.pos))
-    .map(
-      (b) =>
-        `<button class="b w ${b.tone} ${b.heard ? "heard" : ""}" title="${esc(b.name + (b.heard ? " · heard " + b.heard : ""))}" data-id="${esc(b.id)}" style="left:${pct(b.pos[0], W)};top:${pct(b.pos[1], H)}"><ha-icon icon="${b.icon}"></ha-icon></button>`
-    )
-    .join("");
-  const legend = lay
-    ? `<div class="legend"><span><i class="k lit"></i>Lights on</span><span><i class="k occ"></i>Occupied</span><span>Tap a room to toggle, hold for details</span></div>`
-    : `<div class="legend"><span><i class="k occ"></i>Occupied</span><span><i class="k open"></i>Open</span><span><i class="k alert"></i>Open while armed</span><span><i class="k cam"></i>Camera</span><span><i class="k heard"></i>Sound alert</span></div>`;
-  const sw = `<div class="sw"><button data-layer="security" class="${lay ? "" : "on"}"><ha-icon icon="mdi:shield-home-outline"></ha-icon>Security</button><button data-layer="lights" class="${lay ? "on" : ""}"><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>Lights</button></div>`;
-  return `${sw}<div class="plan ${image ? "img" : ""}" style="aspect-ratio:${W}/${H};${image ? `--img:url(${esc(image)})` : ""}">${m.rooms.map(room).join("")}${walls}</div>${legend}`;
-}
 
 const STYLE = `
   :host { display: block; }
@@ -125,19 +94,10 @@ const STYLE = `
   .plan.img .room.lit { background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--state-light-active-color) calc(var(--glow) + 8%), transparent), color-mix(in srgb, var(--state-light-active-color) var(--glow), transparent)); }
   .plan.img .room.tog { cursor: pointer; }
   .plan.img .room.occ .nm { color: var(--primary-color); }
-  .bulb { line-height: 0; color: var(--secondary-text-color); }
-  .bulb.on { color: var(--warning-color); }
-  .bulb ha-icon { --mdc-icon-size: 18px; }
-  .sw { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 8px; border-radius: 999px; background: var(--secondary-background-color); }
-  .sw button { display: inline-flex; align-items: center; gap: 4px; border: 0; min-height: var(--ds-touch); padding: 4px var(--ds-space-4); touch-action: manipulation; border-radius: 999px; font-size: 12px; cursor: pointer; background: transparent; color: var(--secondary-text-color); }
-  .sw button.on { background: var(--primary-color); color: var(--text-primary-color); }
-  .sw ha-icon { --mdc-icon-size: 16px; }
   .room.out { background: transparent; border-style: dashed; opacity: 0.8; }
   .room.occ { background: color-mix(in srgb, var(--primary-color) 20%, var(--secondary-background-color)); }
   .room.open { border-color: var(--warning-color); }
   .room.alert { border-color: var(--error-color); background: color-mix(in srgb, var(--error-color) 14%, var(--secondary-background-color)); }
-  .b.seen { box-shadow: 0 0 0 2px var(--error-color); border-radius: 50%; animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--error-color) 40%, transparent); } }
   .nm { font-size: 11px; font-weight: 600; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dot { display: inline-block; width: 9px; height: 9px; margin-left: 5px; border-radius: 50%; background: var(--primary-color); animation: beat 2s ease-in-out infinite; }
   @keyframes beat { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-color) 30%, transparent); } }
@@ -151,17 +111,19 @@ const STYLE = `
   .b.cam { color: var(--primary-color); }
   .b.heard { outline: 2px dashed var(--error-color); outline-offset: 1px; border-radius: 50%; }
   .b.dead { opacity: 0.45; }
-  .b.w { position: absolute; transform: translate(-50%, -50%); z-index: 1; background: var(--card-background-color); border-radius: 50%; }
-  .b.w.ok { opacity: 0.6; }
-  .b.w.open { background: var(--warning-color); color: var(--card-background-color); }
-  .b.w.alert { background: var(--error-color); color: var(--text-primary-color); }
+  .b.w { position: absolute; transform: translate(-50%, -50%); z-index: 1; padding: 0; background: none; color: var(--secondary-text-color); opacity: 0.6; border-radius: 50%; }
+  .b.w ha-icon { --mdc-icon-size: 15px; }
+  .b.w.open { opacity: 1; color: var(--warning-color); background: none; }
+  .b.w.alert { opacity: 1; color: var(--error-color); background: none; }
+  .b.w.dead { opacity: 0.3; }
+  .b.w.seen { opacity: 1; color: var(--error-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--error-color) 22%, transparent); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 11px; color: var(--secondary-text-color); }
   .legend .k { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }
   .k.occ { background: var(--primary-color); border-radius: 50%; width: 7px; height: 7px; margin: 0 7px 0 1.5px; }
   .k.open { background: var(--warning-color); border-radius: 50%; }
   .k.alert { background: var(--error-color); border-radius: 50%; }
   .k.lit { background: color-mix(in srgb, var(--state-light-active-color) 45%, transparent); }
-  .k.cam { background: var(--primary-color); border-radius: 50%; }
+  .legend .k.cam { --mdc-icon-size: 15px; width: 15px; height: 15px; margin-right: 4px; vertical-align: -3px; background: none; color: var(--secondary-text-color); opacity: 0.6; }
   .k.heard { border: 2px dashed var(--error-color); border-radius: 50%; width: 6px; height: 6px; }
   @container plan (max-width: 560px) {
     .nm { font-size: 9px; }
@@ -173,9 +135,10 @@ const STYLE = `
   @container room (max-width: 34px) { .nm { display: none; } .b ha-icon { --mdc-icon-size: 14px; } }
 `;
 
+
 const own = sheet(STYLE);
 
-class SecurityPlanCard extends HTMLElement {
+class LivingPlanCard extends HTMLElement {
   setConfig(config) {
     this._config = config || {};
     this._html = "";
@@ -240,10 +203,8 @@ class SecurityPlanCard extends HTMLElement {
 
   _render() {
     const cfg = this._config;
-    const layer = this._layer || cfg.layer || "security";
     const model = planModel(this._hass.states, (id) => areaFor(this._hass, id, cfg), cfg, (id) => cameraMotion(this._hass, id));
-    const living = layer === "living";
-    const html = living ? livingHtml(model, cfg, this._hass) : planHtml(model, cfg.size || [730, 620], cfg.image, layer);
+    const html = livingHtml(model, cfg, this._hass, new Date(), cfg.layer !== "lights");
     if (html === this._html) return;
     this._html = html;
     const was = new Map([...this.shadowRoot.querySelectorAll(".room[data-room]")].map((el) => [el.dataset.room, el.classList.contains("lit")]));
@@ -256,10 +217,14 @@ class SecurityPlanCard extends HTMLElement {
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.toggle("lit", !flip)));
       }
     }
-    const open = (el) => {
-      const r = model.rooms.find((x) => x.name === el.dataset.room);
+    const detail = (r) => {
       const variables = { name: r.name, ...(r.lights[0] ? { light: r.lights[0] } : {}) };
       if (!drill(this, { type: "custom:streamline-card", template: "room_detail", variables }) && r.lights[0]) moreInfo(this, r.lights[0]);
+    };
+    const open = (el) => {
+      const r = model.rooms.find((x) => x.name === el.dataset.room);
+      if (cfg.layer === "lights" && r.lights.length) return this._hass.callService("light", "toggle", { entity_id: r.lights });
+      detail(r);
     };
     const touch = parseFloat(getComputedStyle(this).getPropertyValue("--ds-touch")) || 44;
     const near = (e, el) => {
@@ -271,41 +236,31 @@ class SecurityPlanCard extends HTMLElement {
       const hit = box.filter(([, b]) => Math.abs(e.clientX - (b.left + b.right) / 2) <= Math.max(b.width, touch) / 2 && Math.abs(e.clientY - (b.top + b.bottom) / 2) <= Math.max(b.height, touch) / 2);
       return hit.length ? hit.sort((a, b) => dist(a) - dist(b))[0][0] : el;
     };
-    for (const el of rooms) el.addEventListener("click", (e) => open(near(e, el)));
+    for (const el of rooms) {
+      let held = false;
+      let timer;
+      const cancel = () => clearTimeout(timer);
+      if (cfg.layer === "lights") {
+        el.addEventListener("pointerdown", (e) => {
+          held = false;
+          const target = near(e, el);
+          timer = setTimeout(() => {
+            held = true;
+            detail(model.rooms.find((x) => x.name === target.dataset.room));
+          }, 500);
+        });
+        for (const ev of ["pointerup", "pointerleave", "pointercancel"]) el.addEventListener(ev, cancel);
+        el.addEventListener("contextmenu", (e) => e.preventDefault());
+      }
+      el.addEventListener("click", (e) => (held ? (held = false) : open(near(e, el))));
+    }
     const more = (entityId) => moreInfo(this, entityId);
     for (const el of this.shadowRoot.querySelectorAll(".b")) el.addEventListener("click", () => (el.dataset.id.startsWith("camera.") && cfg.camera_card ? this._openCamera(el.dataset.id) : more(el.dataset.id)));
-    for (const el of this.shadowRoot.querySelectorAll(".sw button")) {
-      el.addEventListener("click", () => {
-        this._layer = el.dataset.layer;
-        this._html = "";
-        this._render();
-      });
-    }
-    for (const el of this.shadowRoot.querySelectorAll(".room.tog")) {
-      const ids = el.dataset.lights.split(",");
-      let timer = null;
-      let held = false;
-      el.addEventListener("pointerdown", () => {
-        held = false;
-        timer = setTimeout(() => {
-          held = true;
-          more(ids[0]);
-        }, 500);
-      });
-      for (const ev of ["pointerup", "pointerleave", "pointercancel"]) el.addEventListener(ev, () => clearTimeout(timer));
-      el.addEventListener("click", () => {
-        if (!held) this._hass.callService("light", "toggle", { entity_id: ids });
-      });
-    }
   }
 }
 
-if (typeof customElements !== "undefined" && !customElements.get("security-plan-card")) {
-  customElements.define("security-plan-card", SecurityPlanCard);
+if (!customElements.get("living-plan-card")) {
+  customElements.define("living-plan-card", LivingPlanCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "security-plan-card", name: "Security floor plan", description: "Floor plan with doors, windows, locks, cameras, presence and lights placed by area." });
-}
-
-if (typeof module !== "undefined") {
-  module.exports = { planModel, planHtml, badgeFor };
+  window.customCards.push({ type: "living-plan-card", name: "Living plan", description: "Floor plan with sun, rooms, openings, and with security: cameras, locks and armed state." });
 }

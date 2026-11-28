@@ -24,7 +24,7 @@ const live = (l, quiet) =>
 const countdown = (t) => {
   if (transit(t).some((l) => l.cancel)) return chip("cancelled", "bad");
   const m = minsTo(t.dep);
-  return chip(m <= 0 ? "now" : `in ${m} min`, m < 5 ? "warn" : m <= 15 ? "soon" : "");
+  return chip(m <= 0 ? "now" : m >= 120 ? `in ${Math.round(m / 60)} h` : `in ${m} min`, m < 5 ? "warn" : m <= 15 ? "soon" : "");
 };
 const tripKey = (t) => t.dep + transit(t).map((l) => l.n).join("-");
 const short = (o) => o.replace(/^Up to /, "").replace(/^At most /, "≤ ").replace(/ and trams$/, "");
@@ -162,12 +162,13 @@ class TripCard extends HTMLElement {
     const all = (a.trips || []).filter((t) => minsTo(t.dep) >= 0);
     const best = all.filter((t) => t.best);
     const showAll = this._hass.states[c.hide_slower]?.state !== "on";
-    const d = { a, ev, shown: showAll ? all : best, hidden: showAll ? 0 : all.length - best.length, updated: new Date(s.state) };
+    const shown = showAll || !best.length ? all : best;
+    const d = { a, ev, shown, hidden: all.length - shown.length, updated: new Date(s.state) };
     d.hero = d.shown.find((t) => t.best) || d.shown[0];
     if (ev && a.event !== ev.key) d.need = "Not checked yet";
     else if (a.from_state !== this._hass.states[c.person]?.state) d.need = a.from_state ? `You're now at ${this._here()}` : "Not checked yet";
     else if (!a.ok) d.need = "No trips found";
-    else if (!d.shown.length) d.need = "Those trips have left";
+    else if (!d.shown.length) d.need = "No departures listed";
     return d;
   }
 
@@ -185,7 +186,7 @@ class TripCard extends HTMLElement {
       const first = transit(h)[0] || {};
       const extra = [lines(h), pos(first), `→ ${esc(h.arr)}`, live(first, true)];
       html = `<ha-icon class="icon" style="${tone(first)}" icon="${esc(first.i || "mdi:train-bus")}"></ha-icon>
-        <div class="txt"><div class="title">${esc(d.a.destination)} · Leave ${esc(h.dep.slice(11, 16))}</div>
+        <div class="txt"><div class="title">${esc(d.a.destination)} · Leave ${h.dep.slice(0, 10) === new Date(wallNow()).toISOString().slice(0, 10) ? "" : "tomorrow "}${esc(h.dep.slice(11, 16))}</div>
         <div class="sub">${extra.filter(Boolean).map((x) => `<span class="route">${x}</span>`).join(" · ")}</div></div>${countdown(h)}`;
     } else {
       html = `<ha-icon class="icon" icon="${d.ev ? "mdi:calendar-clock" : "mdi:train-bus"}"></ha-icon>

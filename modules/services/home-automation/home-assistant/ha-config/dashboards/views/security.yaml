@@ -1,8 +1,6 @@
 type: custom:command-centre
 title: Security
 path: dash-security
-subview: true
-back_path: /dashboard-home/home
 icon: mdi:shield-home
 max_columns: 4
 cc_rail: collapsed
@@ -165,19 +163,6 @@ sections:
         camera_select: current
       status_bar:
         style: overlay
-    grid_options:
-      columns: full
-- type: grid
-  column_span: 2
-  cards:
-  - type: heading
-    heading: Floor plan
-    icon: mdi:floor-plan
-    heading_style: title
-  - type: custom:streamline-card
-    template: floor_plan
-    variables:
-      layer: security
     grid_options:
       columns: full
 - type: grid

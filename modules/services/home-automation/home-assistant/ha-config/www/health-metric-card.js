@@ -1,5 +1,5 @@
 // Compact health metric card: headline value, delta chip, sparkline and optional sub-metrics.
-import { drill, moreInfo } from "./ds/dom.js?v=16";
+import { drill, moreInfo } from "./ds/dom.js?v=19";
 
 const MINUS = "−";
 
@@ -513,16 +513,16 @@ const STYLE = `
   .card:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); }
   .head { display: flex; align-items: center; gap: 8px; }
   .head ha-icon { --mdc-icon-size: 20px; color: var(--accent); }
-  .title { font-size: 15px; font-weight: 600; color: var(--primary-text-color); flex: 1; }
+  .title { font-size: 15px; font-weight: 600; color: var(--primary-text-color); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { font-size: 12px; color: var(--secondary-text-color); display: flex; align-items: center; gap: 2px; }
   .meta svg { width: 14px; height: 14px; }
-  .body { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
-  .left { min-width: 0; }
+  .body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 6px; }
+  .left { flex: 0 0 auto; max-width: 100%; }
   .hero { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
   .value { font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5px; color: var(--primary-text-color); }
   .unit { font-size: 14px; font-weight: 600; color: var(--secondary-text-color); }
   .sub { margin-top: 4px; font-size: 13px; color: var(--secondary-text-color); }
-  .spark { flex: 0 1 46%; min-width: 90px; max-width: 200px; }
+  .spark { flex: 1 1 90px; min-width: 90px; max-width: 200px; }
   .spark svg { width: 100%; height: 56px; display: block; }
   .chip { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 2px 10px 2px 6px; border-radius: 999px; font-size: 13px; font-weight: 600; }
   .chip.good { color: var(--success-color, #4caf50); background: color-mix(in srgb, var(--success-color, #4caf50) 16%, transparent); }

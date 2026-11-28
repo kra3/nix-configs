@@ -15,6 +15,7 @@ sections:
     rows:
     - name: Electricity
       icon: mdi:flash
+      pairs: true
       values:
       - {entity: sensor.electricity_price_per_kwh, decimals: 2, unit: " kr/kWh"}
       - {entity: sensor.energy_cost_today, unit: " kr", note: " today"}
@@ -26,7 +27,7 @@ sections:
     heading_style: title
   - type: custom:mushroom-template-card
     primary: Laundry
-    secondary: "{{ states('sensor.washer_status') }} · {{ states('sensor.dryer_status') }}"
+    secondary: "{% set w = states('sensor.washer_status') %}{% set d = states('sensor.dryer_status') %}{{ w if w == d else 'Washer ' ~ w ~ ' · Dryer ' ~ d }}"
     icon: mdi:washing-machine
     tap_action:
       action: navigate

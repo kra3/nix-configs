@@ -450,6 +450,25 @@ sections:
         - condition: user
           users:
           - 6edcc5a09c3144d684077ee362e7394a
+    - &room_kitchen_dining
+      type: custom:streamline-card
+      template: home_room
+      grid_options:
+        columns: 6
+      variables:
+        name: Kitchen Dining
+        area: kitchen_dining_room
+        icon: mdi:silverware-fork-knife
+        light: light.kitchen_dining_lights
+      visibility:
+      - condition: or
+        conditions:
+        - condition: state
+          entity: light.kitchen_dining_lights
+          state: "on"
+        - condition: user
+          users:
+          - 6edcc5a09c3144d684077ee362e7394a
     - &room_living_room
       type: custom:streamline-card
       template: home_room
@@ -656,6 +675,19 @@ sections:
             temperature: sensor.hue_pir_kitchen_temperature
             comfort: sensor.kitchen_comfort
             approx: "true"
+      - name: Kitchen Dining
+        area: kitchen_dining_room
+        lights: light.kitchen_dining_lights
+        pin_users:
+        - 6edcc5a09c3144d684077ee362e7394a
+        detail:
+          type: custom:streamline-card
+          template: room_detail
+          variables:
+            name: Kitchen Dining
+            area: kitchen_dining_room
+            icon: mdi:silverware-fork-knife
+            light: light.kitchen_dining_lights
       - name: Living Room
         area: living_room
         lights: light.living_room_lights
@@ -1256,6 +1288,7 @@ sections:
       - *m_office
       - *laundry_machines
       - *room_kitchen
+      - *room_kitchen_dining
       - *room_living_room
       - *room_hall
       - *room_bedroom

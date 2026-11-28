@@ -4,8 +4,9 @@ import { drillOr, mount, num, rowButton, rows as own } from "./dom.js?v=16";
 import { roomEntities } from "./areas.js?v=16";
 
 const extra = sheet(`
-.row__v { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--ds-space-1) var(--ds-space-3); }
-.val { display: inline-flex; align-items: center; gap: var(--ds-space-1); font-variant-numeric: tabular-nums; }
+.row__v { display: grid; grid-template-columns: 3.2em 4.8em 4em 3.6em; justify-content: end; align-items: center; gap: 0 var(--ds-space-1); }
+.val { display: inline-flex; align-items: center; justify-content: flex-start; gap: var(--ds-space-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.val.na { opacity: 0.4; }
 .val ha-icon { --mdc-icon-size: 16px; color: var(--secondary-text-color); }
 .val.on ha-icon { color: var(--state-light-active-color, var(--warning-color)); }
 `);
@@ -40,25 +41,29 @@ class RoomRowsCard extends HTMLElement {
   }
 
   _text(h, r) {
-    const parts = [];
     const a = r.area ? roomEntities(h, r.area) : null;
     const ids = (k) => (r[k] ? [r[k]] : a && a[k].length === 1 ? a[k] : []);
-    const lit = !r.lights && a && a.lights.length ? (a.lights.some((id) => h.states[id].state === "on") ? "on" : "off") : null;
-    if (lit) parts.push(lit === "on" ? ["mdi:lightbulb-on", "on", "Lights on", "on"] : ["mdi:lightbulb-outline", "off", "Lights off"]);
-    if (r.lights) {
-      const s = h.states[r.lights]?.state;
-      parts.push(s === "on" ? ["mdi:lightbulb-on", "on", "Lights on", "on"] : s === "off" ? ["mdi:lightbulb-outline", "off", "Lights off"] : ["mdi:lightbulb-question-outline", "unavailable", "Lights unavailable"]);
-    }
+    // Relay-switched rooms (bath, toilet) have no light entity, so a switch named "light" in the area stands in, read-only.
+    const lightIds = r.lights ? [r.lights] : a ? (a.lights.length ? a.lights : a.switches.filter((id) => /light/i.test(h.states[id].attributes.friendly_name || id))) : [];
+    const ls = lightIds.map((id) => h.states[id]?.state);
+    const NA = (icon, label) => [icon, "—", label, "na"];
+    const parts = [];
+    parts.push(!ls.length ? NA("mdi:lightbulb-outline", "No light")
+      : ls.includes("on") ? ["mdi:lightbulb-on", "on", "Lights on", "on"]
+      : ls.includes("off") ? ["mdi:lightbulb-outline", "off", "Lights off"]
+      : ["mdi:lightbulb-question-outline", "unavailable", "Lights unavailable"]);
+    const lx = num(h.states[ids("illuminance")[0]]);
+    parts.push(lx !== null ? ["mdi:brightness-5", Math.round(lx) + " lx", "Illuminance"] : NA("mdi:brightness-5", "No illuminance"));
     const t = num(h.states[ids("temperature")[0]]);
-    if (t !== null) parts.push(["mdi:thermometer", t.toFixed(1) + "°", "Temperature"]);
+    parts.push(t !== null ? ["mdi:thermometer", t.toFixed(1) + "°", "Temperature"] : NA("mdi:thermometer", "No temperature"));
     const hum = num(h.states[ids("humidity")[0]]);
-    if (hum !== null) parts.push(["mdi:water-percent", Math.round(hum) + "%", "Humidity"]);
+    parts.push(hum !== null ? ["mdi:water-percent", Math.round(hum) + "%", "Humidity"] : NA("mdi:water-percent", "No humidity"));
     return parts;
   }
 
   _row(r, parts) {
     const b = rowButton(r.name, "");
-    b.setAttribute("aria-label", [r.name, ...parts.map(([, v, l]) => (l.startsWith("Lights") ? l : `${l} ${v}`))].join(", "));
+    b.setAttribute("aria-label", [r.name, ...parts.filter((p) => p[3] !== "na").map(([, v, l]) => (l.startsWith("Lights") ? l : `${l} ${v}`))].join(", "));
     b.lastChild.replaceChildren(...parts.map(([icon, v, , cls]) => {
       const e = document.createElement("span");
       e.className = "val " + (cls || "");

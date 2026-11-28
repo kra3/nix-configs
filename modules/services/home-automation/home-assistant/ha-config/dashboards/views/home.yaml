@@ -642,6 +642,7 @@ sections:
         lights: light.kitchen_lights
         temperature: sensor.hue_pir_kitchen_temperature
         presence: binary_sensor.room_presence_kitchen
+        illuminance: sensor.hue_pir_kitchen_illuminance
         pin_users:
         - 6edcc5a09c3144d684077ee362e7394a
         detail:
@@ -661,6 +662,7 @@ sections:
         temperature: sensor.living_room_occupancy_temperature
         humidity: sensor.living_room_occupancy_humidity
         presence: binary_sensor.room_presence_living
+        illuminance: sensor.living_room_occupancy_illuminance
         pin_users:
         - 6edcc5a09c3144d684077ee362e7394a
         also:
@@ -684,6 +686,7 @@ sections:
         lights: light.hallway_hall_lights
         temperature: sensor.hue_pir_hallway_temperature
         presence: binary_sensor.room_presence_hall
+        illuminance: sensor.hue_pir_hallway_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail
@@ -701,6 +704,7 @@ sections:
         temperature: sensor.bedroom_occupancy_temperature
         humidity: sensor.bedroom_occupancy_humidity
         presence: binary_sensor.bedroom_occupancy_presence
+        illuminance: sensor.bedroom_occupancy_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail
@@ -745,6 +749,7 @@ sections:
         temperature: sensor.bathroom_occupancy_temperature
         humidity: sensor.bathroom_occupancy_humidity
         presence: binary_sensor.bathroom_occupancy_presence
+        illuminance: sensor.bathroom_occupancy_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail
@@ -761,6 +766,7 @@ sections:
         temperature: sensor.laundry_occupancy_temperature
         humidity: sensor.laundry_occupancy_humidity
         presence: binary_sensor.laundry_occupancy_presence
+        illuminance: sensor.laundry_occupancy_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail
@@ -777,6 +783,7 @@ sections:
         temperature: sensor.toilet_occupancy_temperature
         humidity: sensor.toilet_occupancy_humidity
         presence: binary_sensor.toilet_occupancy_presence
+        illuminance: sensor.toilet_occupancy_illuminance
         detail:
           type: custom:streamline-card
           template: room_detail

@@ -1,5 +1,5 @@
-import { roomEntities } from "./areas.js?v=16";
-import { hourIn } from "./time.js?v=16";
+import { roomEntities } from "./areas.js?v=17";
+import { hourIn } from "./time.js?v=17";
 
 const HOUR = 36e5;
 

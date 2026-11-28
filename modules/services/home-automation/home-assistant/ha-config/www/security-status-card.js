@@ -1,7 +1,7 @@
 // Security status: one sentence for the state of the house, what is open and for how long, and arm controls.
-import { sheet, tokens } from "./ds/tokens.js?v=16";
-import { primitives } from "./ds/primitives.js?v=16";
-import { esc, mount, moreInfo } from "./ds/dom.js?v=16";
+import { sheet, tokens } from "./ds/tokens.js?v=17";
+import { primitives } from "./ds/primitives.js?v=17";
+import { esc, mount, moreInfo } from "./ds/dom.js?v=17";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];

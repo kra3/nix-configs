@@ -3,6 +3,7 @@
 import { sheet, tokens } from "/local/ds/tokens.js?v=19";
 import { primitives } from "/local/ds/primitives.js?v=19";
 import { esc, mount } from "/local/ds/dom.js?v=19";
+import { clock } from "/local/ds/time.js?v=19";
 
 const own = sheet(`
   :host { display: block; }
@@ -315,7 +316,7 @@ class LightLogicCard extends HTMLElement {
     if (dark === null) t = "no data";
     else if (dark === "on") {
       const lc = this._hass.states[r.dark].last_changed;
-      t = `Dark since ${new Date(lc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · until it's light outside (&gt;${fmt(c)} %)`;
+      t = `Dark since ${clock(new Date(lc), this._hass.config?.time_zone)} · until it's light outside (&gt;${fmt(c)} %)`;
     } else if (!r.lux) t = gl === "on" ? "· dark any moment" : `· waiting for gloomy outside (&lt;${fmt(g)} %)`;
     else if (dim === null) t = "· room lux no data";
     else if (gl === "on") t = dim ? "· dark in ≤2 min" : `· needs below ${fmt(T)} lx`;

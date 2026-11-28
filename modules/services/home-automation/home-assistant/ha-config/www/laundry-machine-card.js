@@ -2,6 +2,7 @@
 import { sheet, tokens } from "/local/ds/tokens.js?v=19";
 import { primitives } from "/local/ds/primitives.js?v=19";
 import { drill, drillOr, esc, mount, moreInfo } from "/local/ds/dom.js?v=19";
+import { clock as clockIn, dayIn } from "/local/ds/time.js?v=19";
 
 const STYLE = sheet(`
   :host { display: block; }
@@ -49,7 +50,7 @@ const median = (xs) => {
   const h = Math.floor(v.length / 2);
   return v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2;
 };
-const clock = (ms) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const clock = (ms, tz) => clockIn(new Date(ms), tz);
 
 class LaundryMachineCard extends HTMLElement {
   setConfig(config) {
@@ -128,7 +129,7 @@ class LaundryMachineCard extends HTMLElement {
         let sub;
         let bar = "";
         if (key === "running" && !isNaN(runStart) && !isNaN(typical)) {
-          sub = elapsed < typical ? `Done about ${clock(runStart + typical * 60000)} · ${span(elapsed)} in` : `${span(elapsed)} in, longer than usual`;
+          sub = elapsed < typical ? `Done about ${clock(runStart + typical * 60000, hass.config?.time_zone)} · ${span(elapsed)} in` : `${span(elapsed)} in, longer than usual`;
           bar = `<div class="pg"><i style="width:${Math.min(100, (elapsed / typical) * 100).toFixed(0)}%"></i></div>`;
         } else if (key === "running") sub = isNaN(runStart) ? "Cycle in progress" : `For ${span(elapsed)}`;
         else if (key === "done") sub = isNaN(lastEnd) ? "Finished, waiting to be emptied" : `Finished ${span(minutes(now - lastEnd))} ago`;
@@ -394,10 +395,10 @@ class LaundryRunsCard extends HTMLElement {
 
   _detail(l) {
     const first = l.wash || l.dry;
-    const day = new Date(first.at).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    const day = dayIn(new Date(first.at), this._hass.config?.time_zone, { weekday: "long", day: "numeric", month: "long" });
     const part = (r, name) => {
       const phases = (r.phases || []).filter((p) => p[1] > 0).map((p) => `- ${p[0]}: ${Math.round(p[1])} min`);
-      return [`**${name}** ${clock(r.at)} · ${r.minutes} min · ${num(r.kwh)} kWh · ${num(r.cost)} kr`, ...phases].join("\n");
+      return [`**${name}** ${clock(r.at, this._hass.config?.time_zone)} · ${r.minutes} min · ${num(r.kwh)} kWh · ${num(r.cost)} kr`, ...phases].join("\n");
     };
     const wait = l.wash && l.dry ? `Wait between wash and dry: ${span(Math.max(0, Math.round((l.dry.at - l.wash.at) / 60000 - l.wash.minutes)))}` : "";
     return { type: "markdown", title: day, content: [l.wash && part(l.wash, "Wash"), wait, l.dry && part(l.dry, "Dry")].filter(Boolean).join("\n\n") };
@@ -446,12 +447,12 @@ class LaundryRunsCard extends HTMLElement {
       const t = typical[r.machine];
       const off = !isNaN(t) && (r.minutes > t * 1.3 || r.minutes < t * 0.7);
       const name = r.machine === "washer" ? "Wash" : "Dry";
-      return `<span>${name} ${esc(clock(r.at))} · <b${off ? ' class="off"' : ""}>${r.minutes} min</b> · <b>${num(r.kwh)} kWh</b> · <b>${num(r.cost)} kr</b></span>`;
+      return `<span>${name} ${esc(clock(r.at, this._hass.config?.time_zone))} · <b${off ? ' class="off"' : ""}>${r.minutes} min</b> · <b>${num(r.kwh)} kWh</b> · <b>${num(r.cost)} kr</b></span>`;
     };
     const rows = shown
       .map((l, i) => {
         const first = l.wash || l.dry;
-        const day = new Date(first.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+        const day = dayIn(new Date(first.at), this._hass.config?.time_zone, { weekday: "short", day: "numeric", month: "short" });
         let track = "";
         let x = 0;
         if (l.wash) {

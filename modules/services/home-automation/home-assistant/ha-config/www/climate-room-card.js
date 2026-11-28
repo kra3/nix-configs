@@ -3,6 +3,7 @@
 import { tokens } from "/local/ds/tokens.js?v=19";
 import { primitives } from "/local/ds/primitives.js?v=19";
 import { drill, esc, moreInfo, mount } from "/local/ds/dom.js?v=19";
+import { clock, dayIn } from "/local/ds/time.js?v=19";
 
 const STYLE = `
   :host { display: block; }
@@ -52,7 +53,7 @@ const TONES = {
 const INACTIVE = "var(--state-inactive-color, var(--secondary-text-color))";
 
 
-function chartSvg(series, start, end, unit, hours, lang) {
+function chartSvg(series, start, end, unit, hours, tz) {
   const W = 480, H = 130, L = 40, R = 8, T = 8, B = 22;
   const vals = series.flatMap((s) => s.pts.map((p) => p.v));
   if (!vals.length) return "";
@@ -77,7 +78,7 @@ function chartSvg(series, start, end, unit, hours, lang) {
       return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
     })
     .join("");
-  const fmtT = (t) => (hours <= 24 ? new Date(t).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : new Date(t).toLocaleDateString(lang, { weekday: "short", day: "numeric" }));
+  const fmtT = (t) => (hours <= 24 ? clock(new Date(t), tz) : dayIn(new Date(t), tz, { weekday: "short", day: "numeric" }));
   const lab = (tx, ty, anchor, text) => `<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="11" fill="var(--secondary-text-color)">${esc(text)}</text>`;
   const grid = [hi, lo].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--divider-color)" stroke-width="1"/>${lab(L - 4, y(v) + 4, "end", v.toFixed(dec))}`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(unit)} history">${grid}${paths}${lab(L, H - 6, "start", fmtT(start))}${lab(W - R, H - 6, "end", "now")}</svg>`;
@@ -255,13 +256,12 @@ class ClimateRoomCard extends HTMLElement {
       const live = parseFloat(this._hass.states[x.id].state);
       if (isFinite(live)) x.pts.push({ t: end, v: live });
     });
-    const lang = this._hass.language;
-    const panels = ["°C", "%"]
+        const panels = ["°C", "%"]
       .map((u) => ({ u, list: series.filter((x) => x.panel === u) }))
       .filter((p) => p.list.length);
     g.innerHTML = panels
       .map((p) => {
-        const svg = chartSvg(p.list, start, end, p.u, hours, lang);
+        const svg = chartSvg(p.list, start, end, p.u, hours, this._hass.config?.time_zone);
         const legend = `<div class="crc-leg">${p.list.map((x) => `<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join("")}</div>`;
         return `${legend}${svg || `<div class="crc-note">No history recorded yet for this period.</div>`}`;
       })

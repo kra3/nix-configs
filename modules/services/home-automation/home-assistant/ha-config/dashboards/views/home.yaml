@@ -1392,6 +1392,7 @@ sections:
       values:
       - {entity: sensor.average_temperature, decimals: 1, unit: " °C"}
       - {entity: sensor.average_humidity, unit: "%"}
+      - {entity: sensor.average_illuminance, unit: " lx"}
       detail:
         type: vertical-stack
         grid_options:

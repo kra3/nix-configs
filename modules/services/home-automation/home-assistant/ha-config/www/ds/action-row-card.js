@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=19";
-import { primitives } from "./primitives.js?v=19";
-import { drill, mount } from "./dom.js?v=19";
-import { pickSet } from "./layout.js?v=19";
-import { situation, inputFromHass, DEFAULT_CONFIG } from "./situation.js?v=19";
+import { sheet, tokens } from "./tokens.js?v=20";
+import { primitives } from "./primitives.js?v=20";
+import { drill, mount } from "./dom.js?v=20";
+import { pickSet } from "./layout.js?v=20";
+import { situation, inputFromHass, DEFAULT_CONFIG } from "./situation.js?v=20";
 
 const own = sheet(`
 :host { display: block; }
@@ -35,11 +35,11 @@ class ActionRowCard extends HTMLElement {
     this._sit = c.situation_config;
     const s = { ...DEFAULT_CONFIG, ...this._sit };
     this._ids = [
-      s.sun, s.openings, s.guestEntity, ...s.media, ...Object.values(s.lights), ...Object.values(s.laundry),
+      s.sun, s.openings, s.alarm, s.guestEntity, ...Object.values(s.laundry),
       ...Object.values(s.people).flatMap((p) => [p.person, p.eta, p.arriving, p.justLeft]),
       ...Object.values(c.situations || {}).concat(c.default || []).flat().flatMap((a) => [...(a.when?.entities || []), ...(a.count?.entities || [])]),
     ].filter(Boolean);
-    this._key = null;
+    this._sig = null;
   }
 
   getCardSize() { return 1; }
@@ -77,15 +77,10 @@ class ActionRowCard extends HTMLElement {
   }
 
   _run(tap) {
-    if (tap.navigate) {
-      history.pushState(null, "", tap.navigate);
-      window.dispatchEvent(new Event("location-changed"));
-      return;
-    }
     if (tap.detail) { drill(this, tap.detail); return; }
     if (tap.confirm && !window.confirm(tap.confirm)) return;
     const [domain, service] = tap.service.split(".");
-    this._hass.callService(domain, service, tap.data || {}, tap.target);
+    this._hass.callService(domain, service, {}, tap.target);
   }
 }
 

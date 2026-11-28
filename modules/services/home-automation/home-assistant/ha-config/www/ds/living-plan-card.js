@@ -1,9 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=19";
-import { primitives } from "./primitives.js?v=19";
-import { cameraMotion } from "./areas.js?v=19";
-import { drill, esc, mount, moreInfo } from "./dom.js?v=19";
-import { livingHtml, livingSheet } from "./living-plan.js?v=19";
-
+import { sheet, tokens } from "./tokens.js?v=20";
+import { primitives } from "./primitives.js?v=20";
+import { cameraMotion } from "./areas.js?v=20";
+import { drill, mount, moreInfo } from "./dom.js?v=20";
+import { livingHtml, livingSheet } from "./living-plan.js?v=20";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];
@@ -83,7 +82,6 @@ function planModel(states, areaOf, cfg, camMotion = () => false) {
   return { rooms, armed };
 }
 
-
 const STYLE = `
   :host { display: block; }
   ha-card { padding: 10px; }
@@ -134,7 +132,6 @@ const STYLE = `
   @container room (max-width: 64px) { .nm { font-size: 8px; } }
   @container room (max-width: 34px) { .nm { display: none; } .b ha-icon { --mdc-icon-size: 14px; } }
 `;
-
 
 const own = sheet(STYLE);
 

@@ -1,4 +1,4 @@
-import { sheet } from "./tokens.js?v=19";
+import { sheet } from "./tokens.js?v=20";
 
 export const tween = (el, from, to, fmt, ms = 400) => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -26,7 +26,7 @@ export function formatValue(s, spec = {}) {
   const u = spec.unit ?? (attr ? (attr === "%" ? "%" : ` ${attr}`) : "");
   return { text: `${n.toFixed(spec.decimals ?? 0)}${u}`, note: spec.note || "" };
 }
-export const mount =(el, ...sheets) => { const r = el.attachShadow({ mode: "open" }); r.adoptedStyleSheets = sheets; return r; };
+export const mount = (el, ...sheets) => { const r = el.attachShadow({ mode: "open" }); r.adoptedStyleSheets = sheets; return r; };
 // Returns true when a handler (the command-centre pane) consumed the drill.
 export const drill = (el, cc_detail) => !el.dispatchEvent(new CustomEvent("ll-custom", { detail: { action: "fire-dom-event", cc_detail }, bubbles: true, composed: true, cancelable: true }));
 export const moreInfo = (el, entityId) => el.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));

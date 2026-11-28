@@ -1,6 +1,6 @@
 // Home hero: presence and time of day, weather, sun and moon, alarm chip and attention pills that appear only when active.
-import { drill, moreInfo } from "./ds/dom.js?v=19";
-import { clock as clockIn } from "./ds/time.js?v=19";
+import { drill, moreInfo } from "./ds/dom.js?v=20";
+import { clock as clockIn } from "./ds/time.js?v=20";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -179,8 +179,7 @@ const STYLE = `
   .cx { display: flex; flex-direction: column; min-width: 0; }
   .cx .k { font-size: 13px; font-weight: 600; }
   .cx .v { font-size: 12px; color: var(--secondary-text-color); }
-  .gl { margin-top: 4px; }
-  .gl glance-strip-card { margin: 0 -8px; }
+  .gl { margin-top: 4px; padding: 0 8px 8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .chip { max-width: 100%; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; text-align: left; --c: var(--secondary-text-color); color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
   .chip ha-icon { --mdc-icon-size: 18px; }

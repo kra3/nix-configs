@@ -217,11 +217,14 @@ class LivingPlanCard extends HTMLElement {
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.toggle("lit", !flip)));
       }
     }
+    const detail = (r) => {
+      const variables = { name: r.name, ...(r.lights[0] ? { light: r.lights[0] } : {}) };
+      if (!drill(this, { type: "custom:streamline-card", template: "room_detail", variables }) && r.lights[0]) moreInfo(this, r.lights[0]);
+    };
     const open = (el) => {
       const r = model.rooms.find((x) => x.name === el.dataset.room);
-      const variables = { name: r.name, ...(r.lights[0] ? { light: r.lights[0] } : {}) };
       if (cfg.layer === "lights" && r.lights.length) return this._hass.callService("light", "toggle", { entity_id: r.lights });
-      if (!drill(this, { type: "custom:streamline-card", template: "room_detail", variables }) && r.lights[0]) moreInfo(this, r.lights[0]);
+      detail(r);
     };
     const touch = parseFloat(getComputedStyle(this).getPropertyValue("--ds-touch")) || 44;
     const near = (e, el) => {
@@ -233,7 +236,24 @@ class LivingPlanCard extends HTMLElement {
       const hit = box.filter(([, b]) => Math.abs(e.clientX - (b.left + b.right) / 2) <= Math.max(b.width, touch) / 2 && Math.abs(e.clientY - (b.top + b.bottom) / 2) <= Math.max(b.height, touch) / 2);
       return hit.length ? hit.sort((a, b) => dist(a) - dist(b))[0][0] : el;
     };
-    for (const el of rooms) el.addEventListener("click", (e) => open(near(e, el)));
+    for (const el of rooms) {
+      let held = false;
+      let timer;
+      const cancel = () => clearTimeout(timer);
+      if (cfg.layer === "lights") {
+        el.addEventListener("pointerdown", (e) => {
+          held = false;
+          const target = near(e, el);
+          timer = setTimeout(() => {
+            held = true;
+            detail(model.rooms.find((x) => x.name === target.dataset.room));
+          }, 500);
+        });
+        for (const ev of ["pointerup", "pointerleave", "pointercancel"]) el.addEventListener(ev, cancel);
+        el.addEventListener("contextmenu", (e) => e.preventDefault());
+      }
+      el.addEventListener("click", (e) => (held ? (held = false) : open(near(e, el))));
+    }
     const more = (entityId) => moreInfo(this, entityId);
     for (const el of this.shadowRoot.querySelectorAll(".b")) el.addEventListener("click", () => (el.dataset.id.startsWith("camera.") && cfg.camera_card ? this._openCamera(el.dataset.id) : more(el.dataset.id)));
   }

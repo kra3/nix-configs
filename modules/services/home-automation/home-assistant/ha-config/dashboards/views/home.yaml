@@ -835,33 +835,6 @@ sections:
             dew: sensor.toilet_dew_point
       grid_options:
         columns: full
-    - &kd_tile
-      type: tile
-      entity: light.kitchen_dining_lights
-      name: Kitchen Dining
-      area: kitchen_dining_room
-      features:
-      - type: light-brightness
-      visibility:
-      - condition: state
-        entity: light.kitchen_dining_lights
-        state: "on"
-    - &tvb_tile
-      type: tile
-      entity: light.tv_backlight
-      name: TV Backlight
-      area: living_room
-      features:
-      - type: light-brightness
-      visibility:
-      - condition: or
-        conditions:
-        - condition: state
-          entity: light.tv_backlight
-          state: "on"
-        - condition: state
-          entity: media_player.lg_webos_tv_oled77c35la
-          state: playing
     - &front_lock
       type: tile
       entity: lock.front_door
@@ -1304,8 +1277,6 @@ sections:
       - *room_dining_room
       - *room_office
       - *room_rows
-      - *kd_tile
-      - *tvb_tile
       - *front_lock
       - *main_ent
       - *street

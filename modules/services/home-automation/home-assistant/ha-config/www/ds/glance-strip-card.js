@@ -18,6 +18,10 @@ button.g:focus-visible { outline: 2px solid var(--primary-color); outline-offset
 .chev { --mdc-icon-size: 20px; flex: none; color: var(--secondary-text-color); }
 `);
 
+const glanceValue = (h, v) => v.entities
+  ? { text: `${v.entities.filter((id) => h.states[id]?.state === (v.state || "on")).length}${v.suffix || ""}`, note: "" }
+  : v.labels ? { text: v.labels[h.states[v.entity]?.state] ?? "–", note: "" } : formatValue(h.states[v.entity], v);
+
 class GlanceStripCard extends HTMLElement {
   constructor() {
     super();
@@ -34,7 +38,7 @@ class GlanceStripCard extends HTMLElement {
   getGridOptions() { return { columns: "full", min_columns: 3 }; }
 
   set hass(h) {
-    const rows = this._config.rows.map((r) => r.values.map((v) => formatValue(h.states[v.entity], v)));
+    const rows = this._config.rows.map((r) => r.values.map((v) => glanceValue(h, v)));
     const key = JSON.stringify(rows);
     if (key === this._key) return;
     this._key = key;
@@ -64,7 +68,11 @@ class GlanceStripCard extends HTMLElement {
     chev.setAttribute("icon", "mdi:chevron-right");
     chev.setAttribute("aria-hidden", "true");
     b.append(icon, box, chev);
-    b.addEventListener("click", () => drillOr(this, r.detail, r.values[0].entity));
+    b.addEventListener("click", () => {
+      if (!r.navigate) return drillOr(this, r.detail, r.values[0].entity);
+      history.pushState(null, "", r.navigate);
+      window.dispatchEvent(new Event("location-changed"));
+    });
     return b;
   }
 }

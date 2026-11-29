@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { brightnessPct, glowAlpha, lightColor, climateParts, comfortPill, lightLabel, sinceText, cropGeometry } from "./room-tile.js";
+import { brightnessPct, glowAlpha, lightColor, climateParts, comfortPill, lightLabel, sinceText, cropGeometry, sliderCall } from "./room-tile.js";
 
 const L = (state, attributes = {}) => ({ state, attributes });
 
@@ -66,4 +66,11 @@ test("thin rects are padded to the max aspect and stay inside the image", () => 
   assert.ok(parseFloat(g.pos.split(" ")[1]) <= 0);
   const edge = cropGeometry({ x: 0, y: 0, w: 400, h: 20 }, { w: 736, h: 374 }, { w: 100, h: 100 });
   assert.equal(edge.pos.split(" ")[1], "0px");
+});
+
+test("slider maps percent to turn_on brightness_pct and 0 to turn_off", () => {
+  assert.deepEqual(sliderCall("light.a", 40), ["light", "turn_on", { entity_id: "light.a", brightness_pct: 40 }]);
+  assert.deepEqual(sliderCall("light.a", "0"), ["light", "turn_off", { entity_id: "light.a" }]);
+  assert.equal(sliderCall("light.a", 140)[2].brightness_pct, 100);
+  assert.equal(sliderCall("light.a", -5)[1], "turn_off");
 });

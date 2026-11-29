@@ -14,6 +14,11 @@ export const glowAlpha = (pct, lightTheme = false) => {
   return +(lightTheme ? 0.07 + 0.13 * f : 0.1 + 0.18 * f).toFixed(3);
 };
 
+export const sliderCall = (id, pct) => {
+  const p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+  return p === 0 ? ["light", "turn_off", { entity_id: id }] : ["light", "turn_on", { entity_id: id, brightness_pct: p }];
+};
+
 export const lightColor = (s) => {
   const c = s?.attributes?.rgb_color;
   return isOn(s) && Array.isArray(c) && c.length === 3 ? `rgb(${c.map(Math.round).join(",")})` : "var(--state-light-active-color)";

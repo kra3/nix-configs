@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=32";
-import { primitives } from "./primitives.js?v=32";
-import { cameraMotion } from "./areas.js?v=32";
-import { drill, mount, moreInfo } from "./dom.js?v=32";
-import { livingHtml, livingSheet } from "./living-plan.js?v=32";
+import { sheet, tokens } from "./tokens.js?v=33";
+import { primitives } from "./primitives.js?v=33";
+import { cameraMotion } from "./areas.js?v=33";
+import { drill, mount, moreInfo } from "./dom.js?v=33";
+import { livingHtml, livingSheet } from "./living-plan.js?v=33";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];

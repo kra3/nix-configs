@@ -195,6 +195,7 @@ test("session pick matches client and device, needs newer activity than the base
   assert.equal(pickSession(s, "T", "TV", Date.parse("2026-01-01T10:05:00Z")), null);
   assert.equal(pickSession(s, "Q", "TV"), null);
   assert.equal(pickSession(null, "T", "TV"), null);
+  assert.equal(pickSession([{ Client: "T", DeviceName: "LG TV", Id: "lg", LastActivityDate: "2026-01-01T10:00:00Z" }], "T", "TV").Id, "lg");
 });
 
 test("ids must be 32 hex", () => {

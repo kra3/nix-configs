@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=32";
-import { primitives } from "./primitives.js?v=32";
-import { drillOr, mount, num, rowButton, rows as own } from "./dom.js?v=32";
-import { roomEntities } from "./areas.js?v=32";
+import { sheet, tokens } from "./tokens.js?v=33";
+import { primitives } from "./primitives.js?v=33";
+import { drillOr, mount, num, rowButton, rows as own } from "./dom.js?v=33";
+import { roomEntities } from "./areas.js?v=33";
 
 const extra = sheet(`
 .row__v { display: grid; grid-template-columns: 3.2em 4.8em 4em 3.6em; justify-content: end; align-items: center; gap: 0 var(--ds-space-1); }

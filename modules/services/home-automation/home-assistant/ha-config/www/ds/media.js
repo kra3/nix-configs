@@ -56,7 +56,7 @@ export const isId = (x) => typeof x === "string" && /^[0-9a-f]{32}$/i.test(x);
 
 export const pickSession = (sessions, client, device, after = 0) => {
   const t = (x) => Date.parse(x.LastActivityDate) || 0;
-  const mine = (Array.isArray(sessions) ? sessions : []).filter((x) => x.Client === client && x.DeviceName === device).sort((a, b) => t(b) - t(a));
+  const mine = (Array.isArray(sessions) ? sessions : []).filter((x) => x.Client === client && String(x.DeviceName).includes(device)).sort((a, b) => t(b) - t(a));
   return mine.length && t(mine[0]) > after ? mine[0] : null;
 };
 

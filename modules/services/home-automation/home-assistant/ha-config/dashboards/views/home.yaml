@@ -234,6 +234,19 @@ sections:
       - entity: media_player.lg_webos_tv_oled77c35la
         name: TV
         icon: mdi:television
+        apps:
+        - source: YouTube AdFree
+          image: /local/tv-icons/youtube-adfree.png
+        - source: Litefin
+          image: /local/tv-icons/litefin.png
+        - source: SVT Play
+          image: /local/tv-icons/svt-play.png
+        - source: Moonfin
+          image: /local/tv-icons/moonfin.png
+        - source: AIOStreams
+          image: /local/tv-icons/aiostreams.png
+        - source: PlayStation 5
+          icon: mdi:sony-playstation
       - entity: media_player.ma_home_theater
         name: Living room
         icon: mdi:theater

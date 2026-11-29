@@ -2,7 +2,7 @@ import { sheet, tokens } from "./tokens.js?v=35";
 import { primitives } from "./primitives.js?v=35";
 import { mount } from "./dom.js?v=35";
 import { clock, dayIn } from "./time.js?v=35";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=35";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, nowPlaying, progress } from "./media.js?v=35";
 
 const own = sheet(`
 :host { display: block; }
@@ -90,6 +90,26 @@ button.un .meta { min-width: 0; }
 .srow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--ds-space-1) var(--ds-space-2); padding: var(--ds-space-1) 0; border-top: 1px solid var(--divider-color); }
 .srow > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .srow .vs { grid-column: 1 / -1; padding-left: var(--ds-space-4); }
+.npl { display: flex; flex-direction: column; gap: var(--ds-gap); }
+.npt { position: relative; overflow: hidden; isolation: isolate; border-radius: var(--ds-radius-tile, 20px); background: var(--card-background-color); }
+.npt .bd { position: absolute; inset: 0; z-index: -2; background: center / cover; filter: blur(28px) saturate(1.4); transform: scale(1.3); }
+.npt::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--card-background-color) 55%, transparent), color-mix(in srgb, var(--card-background-color) 78%, transparent)); }
+.npt.glow::before { background: radial-gradient(circle at 0% 50%, color-mix(in srgb, var(--brand) 32%, transparent), transparent 70%); }
+.npt .r { display: flex; align-items: center; gap: 14px; padding: 14px; }
+.npt .open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; min-height: 64px; }
+.npt .pic { flex: none; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--secondary-text-color) 14%, var(--card-background-color)); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); --mdc-icon-size: 32px; }
+.npt .pic.ap { background: var(--brand); color: #fff; }
+.npt .pic img { width: 100%; height: 100%; object-fit: cover; }
+.npt .tx { min-width: 0; flex: 1; }
+.npt .tx > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.npt .l1 { font: var(--ds-title); }
+.npt .l2 { color: var(--secondary-text-color); margin-top: 1px; }
+.npt .l3 { display: flex; align-items: center; gap: 7px; margin-top: 5px; font: 400 12px/1.3 var(--ds-font); color: var(--secondary-text-color); }
+.npt .l3 .eq { height: 11px; flex: none; }
+.npt.paused .eq i { animation: none; transform: scaleY(0.35); }
+.npt .ib.main { width: 52px; height: 52px; }
+.npt .pg { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--primary-color); }
+@media (prefers-reduced-motion: reduce) { .npt .eq i { transform: scaleY(0.6); } }
 .tile.cpt { padding: var(--ds-space-1) var(--ds-space-3); gap: var(--ds-space-1); }
 .cpt .top .art { width: 56px; height: 56px; --mdc-icon-size: 28px; }
 .cpt .ctl, .cpt .apps { flex-wrap: nowrap; gap: var(--ds-space-1); }
@@ -114,7 +134,7 @@ button.un .meta { min-width: 0; }
 const ICON = { radio: "mdi:radio", playlist: "mdi:playlist-music", audiobook: "mdi:book-music", podcast: "mdi:podcast" };
 const TABS = [["radio", "Radio"], ["playlist", "Playlists"], ["audiobook", "Audiobooks"], ["podcast", "Podcasts"], ["recent", "Recent"]];
 const TTL = 5 * 60 * 1000;
-const VIEW = ["media_title", "media_artist", "app_name", "source", "volume_level", "is_volume_muted", "group_members", "entity_picture", "sound_mode"];
+const VIEW = ["media_title", "media_artist", "app_name", "source", "volume_level", "is_volume_muted", "group_members", "entity_picture", "sound_mode", "media_series_title", "media_season", "media_episode", "media_duration", "supported_features"];
 const view = (s) => s && [s.state, ...VIEW.map((k) => s.attributes?.[k])];
 const CAL_ICON = { radarr: "mdi:movie-open", sonarr: "mdi:television-classic" };
 const cap = (x) => (x ? x[0].toUpperCase() + x.slice(1) : "");
@@ -144,11 +164,13 @@ class MediaCard extends HTMLElement {
     this._ro = new ResizeObserver(() => this._measure());
     this._ro.observe(this);
     this._measure();
+    this._bt = setInterval(() => { if (this._config?.mode === "compact" && this._hass) this._tickBars(); }, 5000);
   }
 
   disconnectedCallback() {
     window.removeEventListener("media-target", this._onTarget);
     this._ro?.disconnect();
+    clearInterval(this._bt);
   }
 
   _measure() {
@@ -254,23 +276,45 @@ class MediaCard extends HTMLElement {
   }
 
   _compactTile(act) {
-    const t = h("div", "tile");
+    const box = h("div", "npl");
     for (const p of act) {
       const s = this._s(p.entity);
-      const row = h("div", "cmp");
+      const np = nowPlaying(p, s);
       const art = this._art(s);
-      const a = h("div", "art sm");
-      if (art) { const i = h("img"); i.src = art; i.alt = ""; i.style.cssText = "width:100%;height:100%;object-fit:cover"; a.append(i); } else a.append(icon(p.icon || "mdi:speaker"));
-      const m = h("div", "meta");
-      m.append(h("div", "tile__title", s.attributes.media_title || p.name), h("div", "tile__sub", [p.name, s.attributes.media_artist].filter(Boolean).join(" · ")));
-      const open = h("button", "cmp"); open.style.cssText = "flex:1;min-width:0;border:0;padding:0";
+      const ap = (p.apps || []).find((x) => x.source === np.app);
+      const t = h("div", `npt${art ? "" : " glow"}${s.state === "paused" ? " paused" : ""}`);
+      t.style.setProperty("--brand", np.brand);
+      if (art) { const bd = h("div", "bd"); bd.style.backgroundImage = `url("${art}")`; t.append(bd); }
+      const pic = h("div", `pic${art ? "" : " ap"}`);
+      if (art) { const i = h("img"); i.src = art; i.alt = ""; pic.append(i); }
+      else if (ap?.image) { const i = h("img"); i.src = ap.image; i.alt = ""; pic.append(i); pic.classList.remove("ap"); }
+      else pic.append(icon(ap?.icon || p.icon || "mdi:speaker"));
+      const eq = this._eq(); eq.style.height = "11px";
+      const l3 = h("div", "l3"); l3.append(eq, h("span", "", np.where + (np.group ? ` +${np.group}` : "")));
+      const tx = h("div", "tx"); tx.append(h("div", "l1", np.title), h("div", "l2", np.sub), l3);
+      if (!np.sub) tx.children[1].hidden = true;
+      const open = h("button", "open");
+      open.type = "button";
       open.setAttribute("aria-label", `${p.name}: open Media`);
-      open.append(a, m);
+      open.append(pic, tx);
       open.addEventListener("click", () => this._go(this._config.path || "/dashboard-home/media"));
-      row.append(open, ibtn(s.state === "playing" ? "mdi:pause" : "mdi:play", `${s.state === "playing" ? "Pause" : "Play"} ${p.name}`, () => this._call("media_player", "media_play_pause", { entity_id: p.entity }), "main"));
-      t.append(row);
+      const r = h("div", "r");
+      r.append(open);
+      if (np.next) r.append(ibtn("mdi:skip-next", `Next track on ${p.name}`, () => this._call("media_player", "media_next_track", { entity_id: p.entity })));
+      r.append(ibtn(s.state === "playing" ? "mdi:pause" : "mdi:play", `${s.state === "playing" ? "Pause" : "Play"} ${p.name}`, () => this._call("media_player", "media_play_pause", { entity_id: p.entity }), "main"));
+      t.append(r);
+      if (np.progress != null) { const pg = h("div", "pg"); pg.dataset.e = p.entity; pg.style.width = `${np.progress * 100}%`; t.append(pg); }
+      box.append(t);
     }
-    return t;
+    return box;
+  }
+
+  _tickBars() {
+    for (const pg of this.shadowRoot.querySelectorAll(".pg[data-e]")) {
+      const s = this._s(pg.dataset.e);
+      const f = s && progress(s.attributes, s.state);
+      if (f != null) pg.style.width = `${f * 100}%`;
+    }
   }
 
   _hold(el, onHold, ms = 500) {

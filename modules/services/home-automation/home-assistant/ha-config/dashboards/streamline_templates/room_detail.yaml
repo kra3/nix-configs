@@ -20,6 +20,23 @@ card:
     conditions:
     - condition: state
       entity: "[[light]]"
+      state: "on"
+    card:
+      type: tile
+      entity: "[[light]]"
+      name: Room off
+      icon: mdi:lightbulb-group-off-outline
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: "[[light]]"
+          area_id: "[[area]]"
+  - type: conditional
+    conditions:
+    - condition: state
+      entity: "[[light]]"
       state_not: unavailable
     card:
       type: custom:mushroom-light-card

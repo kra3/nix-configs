@@ -31,7 +31,7 @@ sections:
       - &act_all_off
         name: All off
         icon: mdi:lightbulb-off-outline
-        when:
+        when: &lights_on
           entities: &all_lights
           - light.kitchen_lights
           - light.living_room_lights
@@ -61,6 +61,22 @@ sections:
           service: script.alarm_force_arm_away
           confirm: Force-arm away, bypassing any open sensors?
       away-occupied:
+      - &act_all_off_sleep
+        name: All off
+        icon: mdi:lightbulb-off-outline
+        when:
+        - entities:
+          - schedule.sleep
+          state: "on"
+        - *lights_on
+        count:
+          entities: *all_lights
+          state: "on"
+          suffix: " on"
+        tap:
+          service: light.turn_off
+          target:
+            entity_id: *all_lights
       - &act_scenes
         name: Scenes
         icon: mdi:palette-outline
@@ -121,16 +137,20 @@ sections:
           service: light.turn_on
           target:
             entity_id: light.hallway_hall_lights
+      - *act_all_off_sleep
       leaving:
       - *act_arm_away
       - *act_all_off
       waiting:
       - *act_scenes
+      - *act_all_off_sleep
       night-waiting:
       - *act_scenes
+      - *act_all_off_sleep
       home-morning:
       - *act_disarm
       - *act_scenes
+      - *act_all_off_sleep
       home-day:
       - *act_scenes
       - *act_all_off
@@ -1030,6 +1050,10 @@ sections:
           action: none
         grid_options:
           columns: full
+        visibility:
+        - condition: state
+          entity: binary_sensor.bedtime_window
+          state: "on"
       - *laundry_machines
       - *m_now
       - *shop_full
@@ -1082,6 +1106,10 @@ sections:
           action: none
         grid_options:
           columns: full
+        visibility:
+        - condition: state
+          entity: binary_sensor.bedtime_window
+          state: "on"
       - *sec_tile
       - *front_lock
       - *laundry_machines
@@ -1184,14 +1212,14 @@ badges:
   - condition: screen
     media_query: "(max-width: 819px)"
   content: >-
-    {% set e = states('sensor.anjali_eta_home') %}{% set s = states('person.anjalipc') %}{{ '≈ ' ~ (e | int) ~ ' min' if s != 'home' and e | is_number else ('Away' if s == 'not_home' else s | title) }}
+    {% from 'presence.jinja' import status %}{{ status('anjali', 'person.anjalipc') }}
 - type: custom:mushroom-template-badge
   entity: person.arun_karunagath
   picture: "{{ state_attr('person.arun_karunagath', 'entity_picture') }}"
   label: Arun
   visibility: *phone_only
   content: >-
-    {% set e = states('sensor.arun_eta_home') %}{% set s = states('person.arun_karunagath') %}{{ '≈ ' ~ (e | int) ~ ' min' if s != 'home' and e | is_number else ('Away' if s == 'not_home' else s | title) }}
+    {% from 'presence.jinja' import status %}{{ status('arun', 'person.arun_karunagath') }}
 - type: entity
   show_name: false
   show_state: true

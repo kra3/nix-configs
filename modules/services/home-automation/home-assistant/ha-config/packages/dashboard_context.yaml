@@ -68,6 +68,12 @@ template:
           {{ playing[0] if playing else players[0] }}
 
   - binary_sensor:
+      - name: "Bedtime Window"
+        unique_id: bedtime_window
+        state: >-
+          {%- set n = state_attr('schedule.sleep', 'next_event') -%}
+          {{ is_state('schedule.sleep', 'on') or (n is not none and (n - now()).total_seconds() <= 1800) }}
+
       - name: "Dashboard Alert: Security"
         unique_id: dashboard_alert_security
         device_class: safety

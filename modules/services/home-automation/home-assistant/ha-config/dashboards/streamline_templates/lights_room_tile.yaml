@@ -29,7 +29,6 @@ card:
       light: "[[light]]"
       scene: "[[scene]]"
       comfort: "[[comfort]]"
-  plan_rect: "[[plan_rect]]"
       temperature: "[[temperature]]"
       humidity: "[[humidity]]"
       dew: "[[dew]]"

@@ -172,7 +172,9 @@
           sonarr_api_key: ${config.sops.placeholder."media.sonarr.api_key"}
         ''
         + lib.optionalString (config.virtualisation.quadlet.containers ? aiostreams) ''
-          aiostreams_auth_header: 'MediaBrowser Token="${config.sops.placeholder."media.aiostreams.jellyfin_api_key"}"'
+          aiostreams_auth_header: 'MediaBrowser Token="${
+            config.sops.placeholder."media.aiostreams.jellyfin_api_key"
+          }"'
         ''
         +
           lib.optionalString

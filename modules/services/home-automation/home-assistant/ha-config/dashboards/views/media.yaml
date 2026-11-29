@@ -33,6 +33,7 @@ sections:
         image: /local/tv-icons/aiostreams.png
       - source: PlayStation 5
         icon: mdi:sony-playstation
+        console: true
     grid_options:
       columns: full
   - type: custom:media-card

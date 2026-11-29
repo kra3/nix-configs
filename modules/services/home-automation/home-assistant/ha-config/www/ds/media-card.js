@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=30";
-import { primitives } from "./primitives.js?v=30";
-import { mount } from "./dom.js?v=30";
-import { clock, dayIn } from "./time.js?v=30";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=30";
+import { sheet, tokens } from "./tokens.js?v=31";
+import { primitives } from "./primitives.js?v=31";
+import { mount } from "./dom.js?v=31";
+import { clock, dayIn } from "./time.js?v=31";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=31";
 
 const own = sheet(`
 :host { display: block; }
@@ -374,7 +374,7 @@ class MediaCard extends HTMLElement {
       ibtn("mdi:skip-next", "Next", () => this._call("media_player", "media_next_track", { entity_id: p.entity })),
     );
     if (!off && a.volume_level != null) ctl.append(...this._stepper(p, a, t));
-    if (p.apps) ctl.append(this._power(p.entity, p.name));
+    if (p.apps) ctl.append(this._power(p.entity, p.name, p.apps));
     if (spk && !this._compact && p.ma && !off && this._players.some((x) => x.ma && x.entity !== p.entity)) {
       const b = h("button", "chip", "Speakers ▾"); b.type = "button"; b.setAttribute("aria-haspopup", "dialog");
       b.addEventListener("click", () => this._speakersSheet(p, b));
@@ -466,9 +466,14 @@ class MediaCard extends HTMLElement {
     } catch (x) { this._toast(`Could not do that: ${x?.message || x}`); }
   }
 
-  _power(e, name) {
+  _power(e, name, apps) {
     const on = this._s(e)?.state !== "off";
-    return ibtn("mdi:power", `${name} power ${on ? "off" : "on"}`, () => this._call("media_player", on ? "turn_off" : "turn_on", { entity_id: e }), on ? "pw on" : "pw");
+    const wake = () => this._whenOn(e, 20000, () => {
+      const s = this._s(e)?.attributes.source;
+      const def = (apps.find((x) => x.default) || apps.find((x) => x.source === "Litefin") || apps[0]).source;
+      if (!apps.some((x) => x.source === s && !x.console)) return this._call("media_player", "select_source", { entity_id: e, source: def });
+    });
+    return ibtn("mdi:power", `${name} power ${on ? "off" : "on"}`, () => (on || !apps?.length ? this._call("media_player", on ? "turn_off" : "turn_on", { entity_id: e }) : wake()), on ? "pw on" : "pw");
   }
 
   _lists(r, a) {

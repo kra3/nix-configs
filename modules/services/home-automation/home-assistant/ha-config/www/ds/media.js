@@ -42,3 +42,29 @@ export const mergeResume = (lists, limit = 10) => {
   }
   return [...seen.values()].sort((a, b) => t(b) - t(a)).slice(0, limit);
 };
+
+export const stepVolume = (v, dir, step = 0.02) => Math.min(1, Math.max(0, Math.round(((v ?? 0) + dir * step) * 100) / 100));
+
+export const volFromY = (y, top, height) => Math.min(1, Math.max(0, Math.round((1 - (y - top) / height) * 100) / 100));
+
+export const swipeDir = (dx, dy, th = 50) => (Math.abs(dx) >= th && Math.abs(dx) > Math.abs(dy) * 1.5 ? (dx < 0 ? "next" : "prev") : null);
+
+export const supports = (attrs, bit) => attrs?.supported_features == null || (attrs.supported_features & bit) !== 0;
+
+export const letterIndex = (list) => {
+  const m = {};
+  list.forEach((x, i) => { const c = (String(x)[0] || "#").toUpperCase(); const k = /[A-Z]/.test(c) ? c : "#"; if (!(k in m)) m[k] = i; });
+  return m;
+};
+
+const SKIP = ["media_player.ma_lg_webos_tv_oled77c35la", "media_player.home_theater_2"];
+const twin = (e) => (e.startsWith("media_player.ma_") ? `media_player.${e.slice(16)}` : `media_player.ma_${e.slice(13)}`);
+
+export const extraPlayers = (states, players, now = Date.now()) => {
+  const shown = new Set(players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)));
+  return Object.entries(states)
+    .filter(([e, s]) => e.startsWith("media_player.") && !shown.has(e) && !shown.has(twin(e)) && !SKIP.includes(e)
+      && !s.attributes?.hidden && !s.attributes?.entity_category
+      && (s.state === "playing" || (s.state === "paused" && now - Date.parse(s.last_changed) < 600000)))
+    .map(([e, s]) => ({ entity: e, name: s.attributes?.friendly_name || e, icon: s.attributes?.icon, ma: e.startsWith("media_player.ma_") }));
+};

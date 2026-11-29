@@ -1,6 +1,6 @@
 // Home hero: presence and time of day, weather, sun and moon, alarm chip and attention pills that appear only when active.
-import { drill, moreInfo } from "./ds/dom.js?v=22";
-import { clock as clockIn } from "./ds/time.js?v=22";
+import { drill, moreInfo } from "./ds/dom.js?v=23";
+import { clock as clockIn } from "./ds/time.js?v=23";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -43,4 +43,53 @@ test("all-day events parse in the given zone, not UTC", () => {
   const r = { c: { events: [{ start: "2026-12-05", summary: "a" }, { start: "2026-12-04T23:30:00Z", summary: "b" }] } };
   assert.deepEqual(mergeEvents(r, 5, "Europe/Stockholm").map((e) => e.summary), ["a", "b"]);
   assert.equal(ymdIn(new Date("2026-12-04T23:30:00Z"), "Europe/Stockholm"), "2026-12-05");
+});
+
+test("volume step clamps and rounds to 2 dp", () => {
+  assert.equal(stepVolume(0.3, 1), 0.32);
+  assert.equal(stepVolume(0.01, -1), 0);
+  assert.equal(stepVolume(0.99, 1), 1);
+  assert.equal(stepVolume(undefined, 1), 0.02);
+});
+
+test("volume from drag y: top is loud, bottom is silent", () => {
+  assert.equal(volFromY(100, 100, 200), 1);
+  assert.equal(volFromY(200, 100, 200), 0.5);
+  assert.equal(volFromY(500, 100, 200), 0);
+});
+
+test("swipe needs 50px and mostly horizontal", () => {
+  assert.equal(swipeDir(-60, 5), "next");
+  assert.equal(swipeDir(60, 5), "prev");
+  assert.equal(swipeDir(40, 0), null);
+  assert.equal(swipeDir(60, 60), null);
+});
+
+test("supports checks feature bits, permissive when unknown", () => {
+  assert.equal(supports({ supported_features: 4 }, 4), true);
+  assert.equal(supports({ supported_features: 16 }, 4), false);
+  assert.equal(supports({}, 4), true);
+});
+
+test("letter index maps first occurrence, non-letters to #", () => {
+  assert.deepEqual(letterIndex(["4K", "Apple", "avocado", "Bar"]), { "#": 0, A: 1, B: 3 });
+});
+
+test("extra players: playing or recently paused, minus configured, twins, hidden and skipped", () => {
+  const now = Date.parse("2026-11-29T12:00:00Z");
+  const S = (state, attributes = {}, last_changed = "2026-11-29T11:59:00Z") => ({ state, attributes, last_changed });
+  const states = {
+    "media_player.cfg": S("playing"),
+    "media_player.ma_cfg": S("playing"),
+    "media_player.ma_new": S("playing", { friendly_name: "New" }),
+    "media_player.ma_lg_webos_tv_oled77c35la": S("playing"),
+    "media_player.home_theater_2": S("playing"),
+    "media_player.old": S("paused", {}, "2026-11-29T11:00:00Z"),
+    "media_player.recent": S("paused"),
+    "media_player.hid": S("playing", { hidden: true }),
+    "media_player.cat": S("playing", { entity_category: "diagnostic" }),
+    "media_player.idle": S("idle"),
+    "light.x": S("on"),
+  };
+  assert.deepEqual(extraPlayers(states, [{ entity: "media_player.cfg" }], now).map((p) => p.entity), ["media_player.ma_new", "media_player.recent"]);
 });

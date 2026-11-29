@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=22";
-import { primitives } from "./primitives.js?v=22";
-import { mount } from "./dom.js?v=22";
-import { clock, dayIn } from "./time.js?v=22";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs } from "./media.js?v=22";
+import { sheet, tokens } from "./tokens.js?v=23";
+import { primitives } from "./primitives.js?v=23";
+import { mount } from "./dom.js?v=23";
+import { clock, dayIn } from "./time.js?v=23";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers } from "./media.js?v=23";
 
 const own = sheet(`
 :host { display: block; }
@@ -48,6 +48,23 @@ button.p { display: flex; flex-direction: column; gap: var(--ds-space-1); min-wi
 button.p .art { width: 100%; height: auto; aspect-ratio: 2 / 3; }
 button.p .bar { margin-top: var(--ds-space-1); }
 button.p b, button.p small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } button.p small { font-weight: 400; color: var(--secondary-text-color); }
+.tile { position: relative; }
+.chip .n { color: var(--secondary-text-color); font-weight: 400; }
+.step { min-width: 4ch; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.art[data-swipe] { touch-action: pan-y; }
+.vol { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ds-space-2); min-height: 220px; border-radius: inherit; touch-action: none; user-select: none;
+  background: color-mix(in srgb, var(--card-background-color) 94%, var(--primary-text-color)); }
+.vtrack { position: relative; width: 64px; flex: 1; min-height: 120px; border-radius: 32px; overflow: hidden; background: color-mix(in srgb, var(--secondary-text-color) 22%, transparent); }
+.vtrack > i { position: absolute; inset: auto 0 0 0; background: var(--primary-color); }
+.sheet-bg { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in srgb, var(--card-background-color) 55%, transparent); }
+.sheet { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 480px; max-height: 70vh; background: var(--card-background-color); color: var(--primary-text-color); font: var(--ds-body);
+  border-radius: var(--ds-radius-sheet) var(--ds-radius-sheet) 0 0; box-shadow: 0 -4px 24px color-mix(in srgb, var(--primary-text-color) 25%, transparent); }
+.sheet .sh { display: flex; align-items: center; justify-content: space-between; padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4); }
+.sl { overflow-y: auto; padding: 0 var(--ds-space-4) var(--ds-space-4); }
+.sl.az { padding-right: 36px; }
+button.si { display: flex; align-items: center; width: 100%; min-height: var(--ds-touch); padding: 0 var(--ds-space-3); border: 0; border-radius: var(--ds-space-3); background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; }
+button.si.on { background: color-mix(in srgb, var(--primary-color) 22%, var(--card-background-color)); font-weight: 600; }
+.azs { position: absolute; right: 0; top: 56px; bottom: var(--ds-space-4); width: 32px; display: flex; flex-direction: column; justify-content: space-around; align-items: center; touch-action: none; font: var(--ds-label); color: var(--secondary-text-color); user-select: none; }
 .ev { display: flex; gap: var(--ds-space-3); align-items: baseline; min-height: var(--ds-touch); padding: var(--ds-space-2) 0; border-top: 1px solid var(--divider-color); }
 .ev:first-of-type { border-top: 0; }
 .ev .what ha-icon { --mdc-icon-size: 18px; vertical-align: -3px; margin-right: var(--ds-space-2); color: var(--secondary-text-color); }
@@ -76,6 +93,7 @@ class MediaCard extends HTMLElement {
     r.addEventListener("focusout", () => setTimeout(() => this._pending && !this._focused() && this._flush()));
     this._cache = new Map();
     this._open = null;
+    this._grp = null;
   }
 
   setConfig(c) {
@@ -97,14 +115,14 @@ class MediaCard extends HTMLElement {
   getGridOptions() { return { columns: "full", min_columns: 3 }; }
 
   get _wrap() { return this.shadowRoot.querySelector(".wrap"); }
-  get _players() { return this._config.players; }
+  get _players() { const c = this._config.players; return this._config.mode === "now" && this._hass ? [...c, ...extraPlayers(this._hass.states, c)] : c; }
   _s(e) { return this._hass.states[e]; }
   _name(e) { return this._players.find((p) => p.entity === e)?.name || this._s(e)?.attributes?.friendly_name || e; }
   _art(s) {
     const p = s?.attributes?.entity_picture;
     return p ? (/^(https?:|data:)/.test(p) ? p : this._hass.hassUrl(p)) : null;
   }
-  _focused() { const a = this.shadowRoot.activeElement; return !!a && ["SELECT", "INPUT"].includes(a.tagName); }
+  _focused() { if (this._vol || this._sheetOpen) return true; const a = this.shadowRoot.activeElement; return !!a && ["SELECT", "INPUT"].includes(a.tagName); }
   _flush() { this._pending = false; this._key = null; this.hass = this._hass; }
   _toast(t) {
     const n = this.shadowRoot.querySelector("[role=status]");
@@ -133,8 +151,9 @@ class MediaCard extends HTMLElement {
     if (m === "library") return this._libHass();
     if (m === "resume") return this._renderResume();
     if (m === "upcoming") return this._upcomingTick();
-    if (live(h.states[this._open])) this._open = null;
-    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._open]);
+    if (live(h.states[this._open]) || (this._open && !this._players.some((p) => p.entity === this._open))) this._open = null;
+    if (this._grp && !this._players.some((p) => p.entity === this._grp)) this._grp = null;
+    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._open, this._grp, this._players.length]);
     if (key === this._key) return;
     if (this._focused()) { this._pending = true; return; }
     this._key = key;
@@ -167,25 +186,57 @@ class MediaCard extends HTMLElement {
     return t;
   }
 
+  _hold(el, onHold, ms = 500) {
+    let t, x, y;
+    el.addEventListener("pointerdown", (e) => { el._held = false; x = e.clientX; y = e.clientY; clearTimeout(t); t = setTimeout(() => { el._held = true; onHold(e); }, ms); });
+    for (const ev of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(ev, () => clearTimeout(t));
+    el.addEventListener("pointermove", (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) clearTimeout(t); });
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  _chip(p, cls, label, onClick) {
+    const b = h("button", cls); b.type = "button";
+    b.append(icon(p.icon || "mdi:speaker"), document.createTextNode(p.name));
+    b.setAttribute("aria-label", label);
+    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } onClick(); });
+    return b;
+  }
+
   _renderNow() {
     const st = this._hass.states;
-    const ordered = orderPlayers(this._players, st);
+    const ps = this._players;
+    const ordered = orderPlayers(ps, st);
     const act = ordered.filter((p) => live(st[p.entity]) || p.entity === this._open);
     const idle = ordered.filter((p) => !live(st[p.entity]));
     const out = [];
     if (act.length) { const g = h("div", "np"); g.append(...act.map((p) => this._card(p))); out.push(g); }
-    if (idle.length) {
-      const c = h("div", "chips");
-      for (const p of idle) {
-        const b = h("button", `chip${p.entity === this._open ? " on" : ""}`); b.type = "button";
-        b.setAttribute("aria-pressed", p.entity === this._open);
-        b.append(icon(p.icon || "mdi:speaker"), document.createTextNode(p.name));
-        b.setAttribute("aria-label", `${p.name}, ${st[p.entity]?.state || "unavailable"}`);
-        b.addEventListener("click", () => { this._open = this._open === p.entity ? null : p.entity; this._flush(); });
-        c.append(b);
+    const row = h("div", "chips");
+    if (this._grp) {
+      const lead = ps.find((p) => p.entity === this._grp);
+      const members = st[lead.entity]?.attributes?.group_members || [];
+      row.append(this._chip(lead, "chip on", `${lead.name}, group leader`, () => {}));
+      for (const p of ps.filter((x) => x.ma && x.entity !== lead.entity)) {
+        const m = members.includes(p.entity);
+        const b = this._chip({ ...p, icon: m ? "mdi:check" : p.icon }, `chip${m ? " on" : ""}`, `${p.name}, ${m ? "in group, tap to remove" : "tap to add"}`,
+          () => (m ? this._call("media_player", "unjoin", { entity_id: p.entity }) : this._call("media_player", "join", { entity_id: lead.entity, group_members: [p.entity] })));
+        b.setAttribute("aria-pressed", m);
+        row.append(b);
       }
-      out.push(c);
+      const done = h("button", "chip", "Done"); done.type = "button";
+      done.addEventListener("click", () => { this._grp = null; this._flush(); });
+      row.append(done);
+    } else {
+      for (const p of idle) {
+        const n = (st[p.entity]?.attributes?.group_members?.length || 0) - 1;
+        const b = this._chip(p, `chip${p.entity === this._open ? " on" : ""}`, `${p.name}, ${st[p.entity]?.state || "unavailable"}${p.ma ? ", hold to group" : ""}`,
+          () => { this._open = this._open === p.entity ? null : p.entity; this._flush(); });
+        b.setAttribute("aria-pressed", p.entity === this._open);
+        if (n > 0) b.append(h("span", "n", `+${n}`));
+        if (p.ma) this._hold(b, () => { this._grp = p.entity; this._flush(); });
+        row.append(b);
+      }
     }
+    if (row.children.length) out.push(row);
     this._wrap.replaceChildren(...out);
   }
 
@@ -201,6 +252,17 @@ class MediaCard extends HTMLElement {
     const off = s?.state === "off";
     const title = a.media_title || a.app_name || a.source || cap(s?.state || "unavailable");
     m.append(h("div", "tile__label", p.name), h("div", off ? "tile__sub" : "tile__title", off ? "Off" : title), h("div", "tile__sub", off ? (p.apps ? "TV is off — pick an app to turn it on" : "") : a.media_artist || (a.media_title ? a.app_name || a.source : "") || ""));
+    if (!off && (supports(a, 16) || supports(a, 32))) {
+      ar.dataset.swipe = "";
+      let x0, y0;
+      ar.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; });
+      ar.addEventListener("pointerup", (e) => {
+        const d = x0 == null ? null : swipeDir(e.clientX - x0, e.clientY - y0);
+        x0 = null;
+        if (d === "next" && supports(a, 32)) this._call("media_player", "media_next_track", { entity_id: p.entity });
+        if (d === "prev" && supports(a, 16)) this._call("media_player", "media_previous_track", { entity_id: p.entity });
+      });
+    }
     top.append(ar, m);
     t.append(top);
     if (a.media_duration && a.media_position != null) {
@@ -215,17 +277,71 @@ class MediaCard extends HTMLElement {
       ibtn(s?.state === "playing" ? "mdi:pause" : "mdi:play", s?.state === "playing" ? "Pause" : "Play", () => this._call("media_player", "media_play_pause", { entity_id: p.entity }), "main"),
       ibtn("mdi:skip-next", "Next", () => this._call("media_player", "media_next_track", { entity_id: p.entity })),
     );
-    if (!off && a.volume_level != null) {
-      const v = h("input"); v.type = "range"; v.min = 0; v.max = 100; v.value = Math.round(a.volume_level * 100); v.setAttribute("aria-label", `${p.name} volume`);
-      v.addEventListener("change", () => { this._call("media_player", "volume_set", { entity_id: p.entity, volume_level: v.value / 100 }); v.blur(); });
-      ctl.append(v);
-    }
+    if (!off && a.volume_level != null) ctl.append(...this._stepper(p, a, t));
     if (p.apps) ctl.append(this._power(p.entity, p.name));
     t.append(ctl);
     if (p.apps) t.append(this._apps(p, a));
     if (p.receiver) t.append(this._receiver(p.receiver));
     if (p.ma && !off) t.append(this._moveGroup(p, a));
     return t;
+  }
+
+  _level(p, a) { const v = this._vp?.[p.entity]; return v && Date.now() - v.t < 1500 ? v.v : a.volume_level; }
+
+  _stepper(p, a, tile) {
+    const can = supports(a, 4);
+    const pct = h("span", "step", `${Math.round(a.volume_level * 100)}%`);
+    pct.setAttribute("aria-live", "polite");
+    const btn = (dir, name) => {
+      const b = ibtn(dir > 0 ? "mdi:plus" : "mdi:minus", `${p.name} volume ${dir > 0 ? "up" : "down"}`, () => {
+        if (b._held) { b._held = false; return; }
+        if (!can) return this._call("media_player", dir > 0 ? "volume_up" : "volume_down", { entity_id: p.entity });
+        const v = stepVolume(this._level(p, a), dir);
+        (this._vp ||= {})[p.entity] = { v, t: Date.now() };
+        pct.textContent = `${Math.round(v * 100)}%`;
+        this._call("media_player", "volume_set", { entity_id: p.entity, volume_level: v });
+      });
+      if (can) this._hold(b, (e) => this._volOverlay(p, a, tile, e.pointerId), 400);
+      return b;
+    };
+    return [btn(-1), pct, btn(1)];
+  }
+
+  _volOverlay(p, a, tile, pid) {
+    if (this._vol) return;
+    let level = this._level(p, a), drag = true, moved = false, last = 0, timer;
+    const fill = h("i"), track = h("div", "vtrack"), lab = h("b", "", "");
+    track.append(fill);
+    const ov = h("div", "vol"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", `${p.name} volume`);
+    ov.append(h("span", "tile__label", p.name), track, lab);
+    const show = () => { fill.style.height = `${level * 100}%`; lab.textContent = `${Math.round(level * 100)}%`; };
+    const send = () => { last = Date.now(); this._call("media_player", "volume_set", { entity_id: p.entity, volume_level: level }); };
+    const set = (e) => {
+      const r = track.getBoundingClientRect();
+      level = volFromY(e.clientY, r.top, r.height); show();
+      clearTimeout(timer);
+      if (Date.now() - last > 120) send(); else timer = setTimeout(send, 120);
+    };
+    const close = () => {
+      clearTimeout(timer);
+      document.removeEventListener("pointerdown", out, true);
+      window.removeEventListener("keydown", key);
+      ov.remove(); this._vol = null;
+      if (this._pending) this._flush();
+    };
+    const out = (e) => { if (!e.composedPath().includes(ov)) close(); };
+    const key = (e) => { if (e.key === "Escape") close(); };
+    ov.addEventListener("pointerdown", (e) => { drag = true; moved = true; ov.setPointerCapture(e.pointerId); set(e); });
+    ov.addEventListener("pointermove", (e) => { if (drag) { moved = true; set(e); } });
+    ov.addEventListener("pointerup", () => { if (!drag) return; drag = false; if (moved) { send(); close(); } });
+    ov.addEventListener("pointercancel", close);
+    this._vol = ov;
+    tile.append(ov);
+    show();
+    try { ov.setPointerCapture(pid); } catch (e) { drag = false; }
+    document.addEventListener("pointerdown", out, true);
+    window.addEventListener("keydown", key);
+    ov.tabIndex = -1;
   }
 
   _apps(p, a) {
@@ -280,9 +396,53 @@ class MediaCard extends HTMLElement {
     const box = h("div", "ctl");
     box.append(h("span", "tile__label", "Receiver"), this._power(r, "Receiver"));
     const call = (service, data) => this._whenOn(r, 15000, () => this._call("media_player", service, { entity_id: r, ...data }));
-    if (l.source_list?.length) box.append(this._select("Input", l.source_list.map((x) => [x, x]), on ? a.source : "", (v) => call("select_source", { source: v }), on ? "Input" : "Input · Off"));
-    if (l.sound_mode_list?.length) box.append(this._select("Sound", l.sound_mode_list.map((x) => [x, x]), on ? a.sound_mode : "", (v) => call("select_sound_mode", { sound_mode: v }), on ? "Sound" : "Sound · Off"));
+    if (l.source_list?.length) box.append(this._picker("Input", l.source_list, on ? a.source : "", (v) => call("select_source", { source: v })));
+    if (l.sound_mode_list?.length) box.append(this._picker("Sound", l.sound_mode_list, on ? a.sound_mode : "", (v) => call("select_sound_mode", { sound_mode: v })));
     return box;
+  }
+
+  _picker(label, list, value, fn) {
+    const b = h("button", "chip", value ? `${label}: ${value}` : `${label} · Off`); b.type = "button";
+    b.setAttribute("aria-haspopup", "dialog");
+    b.addEventListener("click", () => this._openSheet(label, list, value, fn, b));
+    return b;
+  }
+
+  _openSheet(title, list, value, fn, opener) {
+    if (this._sheetOpen) return;
+    this._sheetOpen = true;
+    const bg = h("div", "sheet-bg"), panel = h("div", "sheet"), sl = h("div", "sl");
+    panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); panel.setAttribute("aria-label", title);
+    const sh = h("div", "sh"); sh.append(h("span", "tile__title", title), ibtn("mdi:close", "Close", () => close()));
+    const items = list.map((x) => { const b = h("button", `si${x === value ? " on" : ""}`, x); b.type = "button"; if (x === value) b.setAttribute("aria-current", "true"); b.addEventListener("click", () => { close(); fn(x); }); return b; });
+    sl.append(...items);
+    panel.append(sh, sl);
+    if (list.length > 12) {
+      sl.classList.add("az");
+      const idx = letterIndex(list), letters = Object.keys(idx).sort(), az = h("div", "azs");
+      az.setAttribute("aria-hidden", "true");
+      az.append(...letters.map((c) => h("span", "", c)));
+      const go = (e) => {
+        const r = az.getBoundingClientRect();
+        const c = letters[Math.min(letters.length - 1, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * letters.length)))];
+        sl.scrollTop = items[idx[c]].offsetTop - sl.offsetTop;
+      };
+      az.addEventListener("pointerdown", (e) => { az.setPointerCapture(e.pointerId); go(e); });
+      az.addEventListener("pointermove", (e) => { if (az.hasPointerCapture(e.pointerId)) go(e); });
+      panel.append(az);
+    }
+    bg.append(panel);
+    const key = (e) => { if (e.key === "Escape") close(); };
+    const close = () => {
+      window.removeEventListener("keydown", key);
+      bg.remove(); this._sheetOpen = false;
+      if (this._pending) this._flush();
+      opener?.isConnected && opener.focus();
+    };
+    bg.addEventListener("pointerdown", (e) => { if (e.target === bg) close(); });
+    window.addEventListener("keydown", key);
+    this.shadowRoot.append(bg);
+    (items.find((b) => b.classList.contains("on")) || items[0])?.focus();
   }
 
   _moveGroup(p, a) {

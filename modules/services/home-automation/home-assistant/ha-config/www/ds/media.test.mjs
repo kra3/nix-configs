@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -30,9 +30,17 @@ test("recent interleaves types and respects limit", () => {
   assert.deepEqual(mergeRecent([[1, 2, 3], [4], [5, 6]], 5), [1, 4, 5, 2, 6]);
 });
 
-test("resume dedupes by id, newest first, limited", () => {
-  const a = [{ id: "1", played_at: "2026-11-01T10:00:00Z" }, { id: "2", played_at: "2026-11-03T10:00:00Z" }];
-  const b = [{ id: "2", played_at: "2026-11-01T10:00:00Z" }, { id: "3", played_at: "2026-11-02T10:00:00Z" }, { id: "4" }];
-  assert.deepEqual(mergeResume([a, b]).map((x) => x.id), ["2", "3", "1", "4"]);
+test("resume dedupes across servers by series+episode, keeps newer, newest first, limited", () => {
+  const a = [{ id: "1", series: "Show", episode: "S1E2", played_at: "2026-11-01T10:00:00Z" }, { id: "2", name: "Movie", played_at: "2026-11-03T10:00:00Z" }];
+  const b = [{ id: "x", series: "show", episode: "S1E2", played_at: "2026-11-02T10:00:00Z" }, { id: "y", name: "Other" }];
+  assert.deepEqual(mergeResume([a, b]).map((x) => x.id), ["2", "x", "y"]);
   assert.equal(mergeResume([a, b], 2).length, 2);
+});
+
+test("all-day events parse in the given zone, not UTC", () => {
+  assert.equal(startMs("2026-12-05", "Europe/Stockholm"), Date.parse("2026-12-04T23:00:00Z"));
+  assert.equal(startMs("2026-07-05", "Europe/Stockholm"), Date.parse("2026-07-04T22:00:00Z"));
+  const r = { c: { events: [{ start: "2026-12-05", summary: "a" }, { start: "2026-12-04T23:30:00Z", summary: "b" }] } };
+  assert.deepEqual(mergeEvents(r, 5, "Europe/Stockholm").map((e) => e.summary), ["a", "b"]);
+  assert.equal(ymdIn(new Date("2026-12-04T23:30:00Z"), "Europe/Stockholm"), "2026-12-05");
 });

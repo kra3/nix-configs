@@ -10,10 +10,19 @@ export const defaultTarget = (players, states) => {
   return (active[0] || ma[0] || players[0])?.entity;
 };
 
-export const mergeEvents = (byCalendar, limit = 5) =>
+export const ymdIn = (d, tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
+
+export const startMs = (v, tz = "UTC") => {
+  if (v.includes("T")) return Date.parse(v);
+  const guess = Date.parse(`${v}T00:00:00Z`);
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(guess).map((x) => [x.type, +x.value]));
+  return guess - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - guess);
+};
+
+export const mergeEvents = (byCalendar, limit = 5, tz = "UTC") =>
   Object.entries(byCalendar || {})
-    .flatMap(([calendar, v]) => (v?.events || []).map((e) => ({ ...e, calendar })))
-    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    .flatMap(([calendar, v]) => (v?.events || []).map((e) => ({ ...e, calendar, ms: startMs(e.start, tz) })))
+    .sort((a, b) => a.ms - b.ms)
     .slice(0, limit);
 
 export const mergeRecent = (lists, limit = 20) => {
@@ -22,8 +31,14 @@ export const mergeRecent = (lists, limit = 20) => {
   return out;
 };
 
+const resumeKey = (it) => `${(it.series || it.name || "").toLowerCase()}|${it.episode || ""}`;
+
 export const mergeResume = (lists, limit = 10) => {
   const seen = new Map();
-  for (const it of lists.flat()) if (it?.id && !seen.has(it.id)) seen.set(it.id, it);
-  return [...seen.values()].sort((a, b) => (Date.parse(b.played_at) || 0) - (Date.parse(a.played_at) || 0)).slice(0, limit);
+  const t = (x) => Date.parse(x.played_at) || 0;
+  for (const it of lists.flat()) {
+    const k = resumeKey(it);
+    if (it && !(seen.has(k) && t(seen.get(k)) >= t(it))) seen.set(k, it);
+  }
+  return [...seen.values()].sort((a, b) => t(b) - t(a)).slice(0, limit);
 };

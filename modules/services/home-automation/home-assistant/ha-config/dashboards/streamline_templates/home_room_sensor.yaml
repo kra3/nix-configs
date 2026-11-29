@@ -18,7 +18,6 @@ card:
     template: home_room_status
     variables:
       presence: "[[presence]]"
-      comfort: "[[comfort]]"
   - type: custom:mushroom-template-card
     entity: "[[presence]]"
     primary: "[[name]]"

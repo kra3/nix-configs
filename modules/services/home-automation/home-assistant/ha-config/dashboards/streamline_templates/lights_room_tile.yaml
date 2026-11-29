@@ -7,32 +7,65 @@ default:
 - dew: ""
 - approx: ""
 - area: ""
+- illuminance: ""
 card:
-  type: custom:mushroom-light-card
-  entity: "[[light]]"
-  name: "[[name]]"
-  icon: "[[icon]]"
-  fill_container: true
-  use_light_color: true
-  show_brightness_control: true
-  collapsible_controls: true
-  icon_tap_action:
-    action: toggle
-  tap_action:
-    action: fire-dom-event
-    cc_detail:
-      type: custom:streamline-card
-      template: room_detail
-      variables:
-        name: "[[name]]"
-        icon: "[[icon]]"
-        light: "[[light]]"
-        scene: "[[scene]]"
-        comfort: "[[comfort]]"
-        temperature: "[[temperature]]"
-        humidity: "[[humidity]]"
-        dew: "[[dew]]"
-        approx: "[[approx]]"
-        area: "[[area]]"
-  hold_action:
-    action: toggle
+  type: vertical-stack
+  card_mod:
+    style: |
+      :host { --vertical-stack-card-gap: 0px; --stack-card-gap: 0px; height: 100%; }
+  cards:
+  - type: custom:mushroom-template-card
+    entity: "[[light]]"
+    primary: "[[name]]"
+    secondary: >-
+      {{ ('Lights ' ~ ((state_attr('[[light]]', 'brightness') | float(0) / 2.55) | round(0) | int) ~ '%') if is_state('[[light]]', 'on') and state_attr('[[light]]', 'brightness') is not none else ('Lights on' if is_state('[[light]]', 'on') else 'Lights off') }}
+    icon: "[[icon]]"
+    icon_color: >-
+      {% set rgb = state_attr('[[light]]', 'rgb_color') %}
+      {{ ('rgb(%d,%d,%d)' % (rgb[0], rgb[1], rgb[2])) if is_state('[[light]]', 'on') and rgb else 'amber' if is_state('[[light]]', 'on') else 'disabled' }}
+    icon_tap_action:
+      action: toggle
+    tap_action:
+      action: fire-dom-event
+      cc_detail:
+        type: custom:streamline-card
+        template: room_detail
+        variables:
+          name: "[[name]]"
+          icon: "[[icon]]"
+          light: "[[light]]"
+          scene: "[[scene]]"
+          comfort: "[[comfort]]"
+          temperature: "[[temperature]]"
+          humidity: "[[humidity]]"
+          dew: "[[dew]]"
+          approx: "[[approx]]"
+          area: "[[area]]"
+    hold_action:
+      action: toggle
+    card_mod:
+      style: |
+        {% set rgb = state_attr('[[light]]', 'rgb_color') %}
+        {% set c = ('rgb(%d,%d,%d)' % (rgb[0], rgb[1], rgb[2])) if rgb else 'var(--state-light-active-color)' %}
+        ha-card {
+          background: {{ ('color-mix(in srgb, ' ~ c ~ ' 12%, var(--card-background-color))') if is_state('[[light]]', 'on') else 'var(--card-background-color)' }};
+          {% if '[[temperature]][[humidity]][[illuminance]]' %}
+          border-bottom: none;
+          border-radius: var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px) 0 0;
+          {% endif %}
+          box-shadow: none;
+          min-height: 59px;
+        }
+        :host {
+          --mush-spacing: 12px;
+          --mush-card-primary-font-size: 14.5px;
+          --mush-card-secondary-font-size: 12px;
+        }
+  - type: custom:streamline-card
+    template: home_room_stats
+    variables:
+      temperature: "[[temperature]]"
+      humidity: "[[humidity]]"
+      illuminance: "[[illuminance]]"
+      comfort: "[[comfort]]"
+      light: "[[light]]"

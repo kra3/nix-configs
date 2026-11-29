@@ -2,7 +2,7 @@ import { sheet, tokens } from "./tokens.js?v=36";
 import { primitives } from "./primitives.js?v=36";
 import { mount } from "./dom.js?v=36";
 import { clock, dayIn } from "./time.js?v=36";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, nowPlaying, progress } from "./media.js?v=36";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=36";
 
 const own = sheet(`
 :host { display: block; }
@@ -173,6 +173,32 @@ class MediaCard extends HTMLElement {
     clearInterval(this._bt);
   }
 
+  _sesPoll() {
+    const c = this._config, p = c.players[0], s = p && this._s(p.entity);
+    const src = s?.attributes?.source, m = c.sessions?.find((x) => x.source === src);
+    if (!m || !["playing", "paused"].includes(s.state)) {
+      if (this._ses) { this._ses = null; this._sesKey = null; this._flush(); }
+      return;
+    }
+    if (!this.isConnected || document.hidden || this._sesBusy) return;
+    if (this._sesKey === src && Date.now() - this._sesAt < 15000) return;
+    this._sesKey = src; this._sesAt = Date.now(); this._sesBusy = true;
+    this._resp("rest_command", `${m.server}_sessions`, {}).then(unwrap).catch(() => null).then((r) => {
+      const n = sessionNowPlaying(pickSession(r, m.client, c.device));
+      this._sesBusy = false;
+      if (this._s(p.entity)?.attributes?.source !== src) return;
+      const was = this._ses?.itemId;
+      this._ses = n && { ...n, at: Date.now(), image: m.image };
+      if (was !== this._ses?.itemId || n) this._flush();
+    });
+  }
+
+  _sesProgress() {
+    const e = this._ses;
+    if (!e?.durationSec || e.positionSec == null) return null;
+    return Math.min(1, Math.max(0, (e.positionSec + (e.paused ? 0 : (Date.now() - e.at) / 1000)) / e.durationSec));
+  }
+
   _measure() {
     const c = isCompact(this.getBoundingClientRect().width);
     if (c === this._compact) return;
@@ -260,9 +286,10 @@ class MediaCard extends HTMLElement {
     if (m === "library") return this._libHass();
     if (m === "resume") return this._renderResume();
     if (m === "upcoming") return this._upcomingTick();
+    if (m === "compact" && this._config.sessions) this._sesPoll();
     this._sheetRefresh?.();
     if (this._grp && !this._players.some((p) => p.entity === this._grp)) this._grp = null;
-    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._grp, m === "speakers" ? this._tgt() : null, this._compact, this._players.length, this._pend]);
+    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._grp, m === "speakers" ? this._tgt() : null, this._compact, this._players.length, this._pend, this._ses?.itemId, this._ses?.paused]);
     if (key === this._key) return;
     if (this._focused()) { this._pending = true; return; }
     this._key = key;
@@ -280,7 +307,15 @@ class MediaCard extends HTMLElement {
     for (const p of act) {
       const s = this._s(p.entity);
       const np = nowPlaying(p, s);
-      const art = this._art(s);
+      let art = this._art(s);
+      const ses = p === this._players[0] ? this._ses : null;
+      if (ses) {
+        const ep = ses.season != null && ses.episode != null ? `S${ses.season}E${ses.episode}` : ses.episode != null ? `E${ses.episode}` : "";
+        np.title = ses.series ? [ses.series, ep].filter(Boolean).join(" · ") : ses.title || np.title;
+        np.sub = ses.series ? ses.title : "";
+        np.progress = this._sesProgress();
+        if (ses.image && ses.imageId) art = `${ses.image}/Items/${ses.imageId}/Images/Primary?maxHeight=300`;
+      }
       const ap = (p.apps || []).find((x) => x.source === np.app);
       const t = h("div", `npt${art ? "" : " glow"}${s.state === "paused" ? " paused" : ""}`);
       t.style.setProperty("--brand", np.brand);
@@ -312,7 +347,7 @@ class MediaCard extends HTMLElement {
   _tickBars() {
     for (const pg of this.shadowRoot.querySelectorAll(".pg[data-e]")) {
       const s = this._s(pg.dataset.e);
-      const f = s && progress(s.attributes, s.state);
+      const f = this._ses && pg.dataset.e === this._config.players[0].entity ? this._sesProgress() : s && progress(s.attributes, s.state);
       if (f != null) pg.style.width = `${f * 100}%`;
     }
   }

@@ -230,6 +230,16 @@ sections:
     - &m_now
       type: custom:media-card
       mode: compact
+      device: OLED77C35LA
+      sessions:
+      - source: AIOStreams
+        server: aiostreams
+        client: AIOStreams webOS
+        image: https://aiostreams.karunagath.in/jellyfin
+      - source: Litefin
+        server: jellyfin
+        client: Litefin
+        image: https://jellyfin.karunagath.in
       players:
       - entity: media_player.lg_webos_tv_oled77c35la
         name: TV

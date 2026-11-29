@@ -203,7 +203,7 @@ test("ids must be 32 hex", () => {
   assert.ok(!isId("@evil.example/x") && !isId("../..") && !isId(null) && !isId("abc"));
 });
 
-import { brandColor, progress, nowPlaying } from "./media.js";
+import { brandColor, progress, nowPlaying, sessionNowPlaying } from "./media.js";
 
 test("now playing never uses the device name as title", () => {
   const tv = { name: "TV", apps: [] };
@@ -237,4 +237,10 @@ test("progress advances only while playing and clamps", () => {
   assert.equal(progress(a, "paused", now), 0.1);
   assert.equal(progress(a, "playing", now + 1e6), 1);
   assert.equal(progress({}, "playing", now), null);
+});
+
+test("sessionNowPlaying maps a Jellyfin session", () => {
+  const n = sessionNowPlaying({ NowPlayingItem: { Id: "e1", Name: "The Threat Returns", SeriesName: "Eyes", SeriesId: "s1", SeriesPrimaryImageTag: "t", ParentIndexNumber: 1, IndexNumber: 1, RunTimeTicks: 36000000000 }, PlayState: { PositionTicks: 600000000, IsPaused: true } });
+  assert.deepEqual(n, { series: "Eyes", season: 1, episode: 1, title: "The Threat Returns", durationSec: 3600, positionSec: 60, paused: true, itemId: "e1", imageId: "s1" });
+  assert.equal(sessionNowPlaying({}), null);
 });

@@ -163,6 +163,13 @@ export const progress = (a, state, now = Date.now()) => {
   return Math.min(1, Math.max(0, pos / a.media_duration));
 };
 
+export const sessionNowPlaying = (ses) => {
+  const i = ses?.NowPlayingItem;
+  if (!i?.Id) return null;
+  const sec = (t) => (Number.isFinite(t) ? t / 1e7 : null);
+  return { series: i.SeriesName || "", season: i.ParentIndexNumber ?? null, episode: i.IndexNumber ?? null, title: i.Name || "", durationSec: sec(i.RunTimeTicks), positionSec: sec(ses.PlayState?.PositionTicks), paused: !!ses.PlayState?.IsPaused, itemId: i.Id, imageId: i.SeriesId && i.SeriesPrimaryImageTag ? i.SeriesId : i.ImageTags?.Primary ? i.Id : null };
+};
+
 export const nowPlaying = (p, s) => {
   const a = s?.attributes || {};
   const app = a.app_name || a.source || "";

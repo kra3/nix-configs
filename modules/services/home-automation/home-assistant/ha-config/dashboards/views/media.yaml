@@ -7,154 +7,102 @@ cc_rail: collapsed
 sections:
 - !include ../rail.yaml
 - type: grid
-  column_span: 2
   cards:
   - type: heading
-    heading: Players
-    icon: mdi:speaker-multiple
-    heading_style: title
-- type: grid
-  cards:
-  - type: custom:mini-media-player
-    entity: media_player.lg_webos_tv_oled77c35la
-    name: TV
+    heading: Watch
     icon: mdi:television
-    artwork: default
-    info: scroll
-    shortcuts:
-      attribute: source
-      columns: 5
-      buttons:
-      - type: source
-        id: YouTube AdFree
+    heading_style: title
+  - type: custom:media-card
+    mode: now
+    ma_base: https://ma.karunagath.in
+    players:
+    - entity: media_player.lg_webos_tv_oled77c35la
+      name: TV
+      icon: mdi:television
+      receiver: media_player.home_theater_2
+      apps:
+      - source: YouTube AdFree
+        default: true
         image: /local/tv-icons/youtube-adfree.png
-      - type: source
-        id: Litefin
+      - source: Litefin
         image: /local/tv-icons/litefin.png
-      - type: source
-        id: SVT Play
+      - source: SVT Play
         image: /local/tv-icons/svt-play.png
-      - type: source
-        id: Moonfin
+      - source: Moonfin
         image: /local/tv-icons/moonfin.png
-      - type: source
-        id: PlayStation 5
+      - source: AIOStreams
+        image: /local/tv-icons/aiostreams.png
+      - source: PlayStation 5
         icon: mdi:sony-playstation
-    card_mod:
-      style:
-        .: |
-          .mmp-player {
-            padding-top: 5px !important;
-            padding-bottom: 5px !important;
-          }
-        mmp-shortcuts$: |
-          mmp-button {
-            border-radius: 50% !important;
-            flex: 0 0 40px !important;
-            width: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            margin: 4px 6px !important;
-          }
-          .mmp-shortcuts__buttons {
-            justify-content: flex-start !important;
-          }
-          img {
-            width: 28px !important;
-            height: 28px !important;
-            border-radius: 50% !important;
-            object-fit: cover;
-          }
+        console: true
     grid_options:
       columns: full
-      rows: auto
-- type: grid
-  cards:
-  - type: custom:mini-media-player
-    entity: media_player.ma_home_theater
-    name: Living room
-    icon: mdi:home-theater
-    artwork: default
-    info: scroll
-    hide:
-      power: true
-    card_mod:
-      style: |
-        :host {
-          margin-bottom: -8px !important;
-          --mmp-border-radius: 12px 12px 0 0 !important;
-        }
-    grid_options:
-      columns: full
-  - type: custom:mini-media-player
-    entity: media_player.home_theater_2
-    name: Receiver
-    hide:
-      icon: true
-      name: true
-      info: true
-      volume: true
-      controls: true
-      progress: true
-      sound_mode: false
-    card_mod:
-      style:
-        .: |
-          :host {
-            --mmp-unit: 34px !important;
-            --mmp-border-radius: 0 0 12px 12px !important;
-          }
-          .mmp-player {
-            padding-top: 2px !important;
-            padding-bottom: 2px !important;
-          }
-          .mmp-player__core {
-            height: 36px !important;
-            min-height: 0 !important;
-          }
-        mmp-powerstrip$: |
-          {% if not is_state('media_player.home_theater_2', 'on') %}
-          mmp-source-menu, mmp-sound-menu { display: none !important; }
-          :host { justify-content: flex-end !important; width: 100% !important; }
-          {% endif %}
-    grid_options:
-      columns: full
-      rows: auto
-- type: grid
-  cards:
-  - type: custom:mini-media-player
-    entity: media_player.kitchen_speaker
-    name: Kitchen
-    icon: mdi:speaker
-    artwork: default
-    info: scroll
-    hide:
-      power: true
+  - type: custom:media-card
+    mode: resume
+    sources:
+    - entity: sensor.jellyfin_resume_kra3
+      server: jellyfin
+      app: Litefin
+      user: 59f021f97be1428884f11cf6aa103495
+    - entity: sensor.jellyfin_resume_home
+      server: jellyfin
+      app: Litefin
+      user: 21cd98d4f9fa4ea79d25df3289a82e7e
+    - entity: sensor.jellyfin_resume_aiostreams
+      server: aiostreams
+      app: AIOStreams
+      client: AIOStreams webOS
+      user: ec2cd866a20b4d5984df697f19621110
+    tv: media_player.lg_webos_tv_oled77c35la
+    device: OLED77C35LA
     grid_options:
       columns: full
 - type: grid
-  cards:
-  - type: custom:mini-media-player
-    entity: media_player.office_speaker
-    name: Office
-    icon: mdi:speaker-wireless
-    artwork: default
-    info: scroll
-    hide:
-      power: true
-    grid_options:
-      columns: full
-- type: grid
-  column_span: 2
   cards:
   - type: heading
-    heading: Upcoming
-    icon: mdi:calendar-clock
+    heading: Listen
+    icon: mdi:music
     heading_style: title
-  - type: calendar
-    initial_view: listWeek
-    entities:
+  - type: custom:media-card
+    mode: speakers
+    ma_base: https://ma.karunagath.in
+    players:
+    - entity: media_player.ma_home_theater
+      name: Living room
+      icon: mdi:theater
+      ma: true
+    - entity: media_player.kitchen_speaker
+      name: Kitchen
+      icon: mdi:speaker
+      ma: true
+    - entity: media_player.office_speaker
+      name: Office
+      icon: mdi:speaker-wireless
+      ma: true
+    grid_options:
+      columns: full
+  - type: custom:media-card
+    mode: library
+    ma_base: https://ma.karunagath.in
+    ma_entry: 01KQJ09XTGXHMD4JRVZBRRXN65
+    players:
+    - entity: media_player.ma_home_theater
+      name: Living room
+      ma: true
+    - entity: media_player.kitchen_speaker
+      name: Kitchen
+      ma: true
+    - entity: media_player.office_speaker
+      name: Office
+      ma: true
+    grid_options:
+      columns: full
+- type: grid
+  cards:
+  - type: custom:media-card
+    mode: upcoming
+    calendars:
     - calendar.sonarr
     - calendar.radarr
     grid_options:
-      columns: 12
+      columns: full

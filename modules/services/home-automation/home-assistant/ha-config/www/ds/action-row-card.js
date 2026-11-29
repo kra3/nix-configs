@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=20";
-import { primitives } from "./primitives.js?v=20";
-import { drill, mount } from "./dom.js?v=20";
-import { pickSet } from "./layout.js?v=20";
-import { situation, inputFromHass, DEFAULT_CONFIG } from "./situation.js?v=20";
+import { sheet, tokens } from "./tokens.js?v=34";
+import { primitives } from "./primitives.js?v=34";
+import { drill, mount } from "./dom.js?v=34";
+import { pickSet } from "./layout.js?v=34";
+import { situation, inputFromHass, DEFAULT_CONFIG } from "./situation.js?v=34";
 
 const own = sheet(`
 :host { display: block; }
@@ -18,8 +18,9 @@ const own = sheet(`
 .act small { font: var(--ds-body); color: var(--secondary-text-color); }
 `);
 
-const match = (h, w) => !w || w.entities.some((id) => { const s = h.states[id]?.state; return w.state_not !== undefined ? s !== undefined && s !== w.state_not : s === w.state; });
+const match1 = (h, w) => !w || w.entities.some((id) => { const s = h.states[id]?.state; return w.state_not !== undefined ? s !== undefined && s !== w.state_not : s === w.state; });
 
+const match = (h, w) => [].concat(w || []).every((x) => match1(h, x));
 export const visibleActions = (h, actions) => actions.filter((a) => match(h, a.when));
 export const countOn = (h, c) => (c.entities || []).filter((id) => h.states[id]?.state === c.state).length;
 
@@ -37,7 +38,7 @@ class ActionRowCard extends HTMLElement {
     this._ids = [
       s.sun, s.openings, s.alarm, s.guestEntity, ...Object.values(s.laundry),
       ...Object.values(s.people).flatMap((p) => [p.person, p.eta, p.arriving, p.justLeft]),
-      ...Object.values(c.situations || {}).concat(c.default || []).flat().flatMap((a) => [...(a.when?.entities || []), ...(a.count?.entities || [])]),
+      ...Object.values(c.situations || {}).concat(c.default || []).flat().flatMap((a) => [...[].concat(a.when || []).flatMap((w) => w.entities), ...(a.count?.entities || [])]),
     ].filter(Boolean);
     this._sig = null;
   }

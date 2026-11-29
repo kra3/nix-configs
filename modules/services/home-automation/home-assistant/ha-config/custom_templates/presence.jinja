@@ -26,3 +26,19 @@
 {%- endif -%}
 {{ {'heading': head, 'dist': d if fresh else pd, 'sampled_at': now_t if fresh else t0, 'speed_kmh': speed} | tojson }}
 {%- endmacro -%}
+
+{#- Chip label for a person: ETA when heading home, else km from home when away, else the zone. -#}
+{%- macro status(key, person) -%}
+{%- set s = states(person) -%}
+{%- set e = states('sensor.' ~ key ~ '_eta_home') -%}
+{%- set d = states('sensor.' ~ key ~ '_distance_home') -%}
+{%- if s != 'home' and e | is_number -%}
+≈ {{ e | int }} min
+{%- elif s == 'not_home' and d | is_number -%}
+{{ d | float | round(1) if d | float | round(1) < 10 else d | float | round(0) | int }} km
+{%- elif s == 'not_home' -%}
+Away
+{%- else -%}
+{{ s | title }}
+{%- endif -%}
+{%- endmacro -%}

@@ -31,7 +31,7 @@ sections:
       - &act_all_off
         name: All off
         icon: mdi:lightbulb-off-outline
-        when:
+        when: &lights_on
           entities: &all_lights
           - light.kitchen_lights
           - light.living_room_lights
@@ -61,6 +61,22 @@ sections:
           service: script.alarm_force_arm_away
           confirm: Force-arm away, bypassing any open sensors?
       away-occupied:
+      - &act_all_off_sleep
+        name: All off
+        icon: mdi:lightbulb-off-outline
+        when:
+        - entities:
+          - schedule.sleep
+          state: "on"
+        - *lights_on
+        count:
+          entities: *all_lights
+          state: "on"
+          suffix: " on"
+        tap:
+          service: light.turn_off
+          target:
+            entity_id: *all_lights
       - &act_scenes
         name: Scenes
         icon: mdi:palette-outline
@@ -121,16 +137,20 @@ sections:
           service: light.turn_on
           target:
             entity_id: light.hallway_hall_lights
+      - *act_all_off_sleep
       leaving:
       - *act_arm_away
       - *act_all_off
       waiting:
       - *act_scenes
+      - *act_all_off_sleep
       night-waiting:
       - *act_scenes
+      - *act_all_off_sleep
       home-morning:
       - *act_disarm
       - *act_scenes
+      - *act_all_off_sleep
       home-day:
       - *act_scenes
       - *act_all_off
@@ -141,9 +161,12 @@ sections:
         name: Bedtime
         icon: mdi:shield-moon
         when:
-          entities:
+        - entities:
           - alarm_control_panel.vasudha_secure
           state: disarmed
+        - entities:
+          - binary_sensor.bedtime_window
+          state: 'on'
         tap:
           service: script.alarm_force_arm_night
           confirm: Arm the alarm for the night? Any open door or window is bypassed.
@@ -204,96 +227,22 @@ sections:
         phase: sensor.dryer_phase
         last_cycle: sensor.dryer_last_cycle
         flag: input_boolean.dryer_unemptied
-    - &m_tv
-      type: conditional
-      conditions:
-      - condition: state
-        entity: media_player.lg_webos_tv_oled77c35la
-        state:
-        - playing
-        - paused
-      card:
-        type: custom:mini-media-player
-        entity: media_player.lg_webos_tv_oled77c35la
+    - &m_now
+      type: custom:media-card
+      mode: compact
+      players:
+      - entity: media_player.lg_webos_tv_oled77c35la
         name: TV
         icon: mdi:television
-        artwork: default
-        info: short
-        hide:
-          source: true
-          power: true
-          volume: true
-          shuffle: true
-          repeat: true
-      grid_options:
-        columns: full
-    - &m_theater
-      type: conditional
-      conditions:
-      - condition: state
-        entity: media_player.ma_home_theater
-        state:
-        - playing
-        - paused
-      card:
-        type: custom:mini-media-player
-        entity: media_player.ma_home_theater
+      - entity: media_player.ma_home_theater
         name: Living room
-        icon: mdi:home-theater
-        artwork: default
-        info: short
-        hide:
-          source: true
-          power: true
-          volume: true
-          shuffle: true
-          repeat: true
-      grid_options:
-        columns: full
-    - &m_kitchen
-      type: conditional
-      conditions:
-      - condition: state
-        entity: media_player.kitchen_speaker
-        state:
-        - playing
-        - paused
-      card:
-        type: custom:mini-media-player
-        entity: media_player.kitchen_speaker
+        icon: mdi:theater
+      - entity: media_player.kitchen_speaker
         name: Kitchen
         icon: mdi:speaker
-        artwork: default
-        info: short
-        hide:
-          source: true
-          power: true
-          volume: true
-          shuffle: true
-          repeat: true
-      grid_options:
-        columns: full
-    - &m_office
-      type: conditional
-      conditions:
-      - condition: state
-        entity: media_player.office_speaker
-        state:
-        - playing
-        - paused
-      card:
-        type: custom:mini-media-player
-        entity: media_player.office_speaker
+      - entity: media_player.office_speaker
         name: Office
         icon: mdi:speaker-wireless
-        artwork: default
-        info: short
-        hide:
-          source: true
-          power: true
-          volume: true
-          shuffle: true
-          repeat: true
       grid_options:
         columns: full
     - &media_activity
@@ -943,10 +892,7 @@ sections:
         grid_options:
           columns: full
       - *laundry_machines
-      - *m_tv
-      - *m_theater
-      - *m_kitchen
-      - *m_office
+      - *m_now
       - type: custom:cost-list-card
         top: 5
         entities:
@@ -987,10 +933,7 @@ sections:
         - type: light-brightness
       away-occupied:
       - *room_rows
-      - *m_tv
-      - *m_theater
-      - *m_kitchen
-      - *m_office
+      - *m_now
       - *laundry_machines
       - *sec_tile
       - type: custom:trip-card
@@ -1060,18 +1003,12 @@ sections:
       - *arrival_hall
       - *front_lock
       - *laundry_machines
-      - *m_tv
-      - *m_theater
-      - *m_kitchen
-      - *m_office
+      - *m_now
       leaving:
       - *front_lock
       - *sec_tile
       - *laundry_machines
-      - *m_tv
-      - *m_theater
-      - *m_kitchen
-      - *m_office
+      - *m_now
       waiting:
       - type: custom:trip-card
         entity: sensor.arun_home_trips
@@ -1116,11 +1053,12 @@ sections:
           action: none
         grid_options:
           columns: full
+        visibility:
+        - condition: state
+          entity: binary_sensor.bedtime_window
+          state: "on"
       - *laundry_machines
-      - *m_tv
-      - *m_theater
-      - *m_kitchen
-      - *m_office
+      - *m_now
       - *shop_full
       - *shop_empty
       - *party
@@ -1171,6 +1109,10 @@ sections:
           action: none
         grid_options:
           columns: full
+        visibility:
+        - condition: state
+          entity: binary_sensor.bedtime_window
+          state: "on"
       - *sec_tile
       - *front_lock
       - *laundry_machines
@@ -1215,20 +1157,14 @@ sections:
       home-morning:
       - *cal_today
       - *laundry_machines
-      - *m_tv
-      - *m_theater
-      - *m_kitchen
-      - *m_office
+      - *m_now
       - *media_activity
       - *shop_full
       - *shop_empty
       - *room_rows
       home-day:
       - *laundry_machines
-      - *m_tv
-      - *m_theater
-      - *m_kitchen
-      - *m_office
+      - *m_now
       - *media_activity
       - *shop_full
       - *shop_empty
@@ -1239,10 +1175,7 @@ sections:
       - *manual
       - *nap
       home-evening:
-      - *m_tv
-      - *m_theater
-      - *m_kitchen
-      - *m_office
+      - *m_now
       - *laundry_machines
       - *room_kitchen
       - *room_kitchen_dining
@@ -1268,10 +1201,7 @@ sections:
       - *sec_tile
       - *front_lock
       - *laundry_machines
-      - *m_tv
-      - *m_theater
-      - *m_kitchen
-      - *m_office
+      - *m_now
       - *room_rows
       - *party
       - *manual
@@ -1285,14 +1215,14 @@ badges:
   - condition: screen
     media_query: "(max-width: 819px)"
   content: >-
-    {% set e = states('sensor.anjali_eta_home') %}{% set s = states('person.anjalipc') %}{{ '≈ ' ~ (e | int) ~ ' min' if s != 'home' and e | is_number else ('Away' if s == 'not_home' else s | title) }}
+    {% from 'presence.jinja' import status %}{{ status('anjali', 'person.anjalipc') }}
 - type: custom:mushroom-template-badge
   entity: person.arun_karunagath
   picture: "{{ state_attr('person.arun_karunagath', 'entity_picture') }}"
   label: Arun
   visibility: *phone_only
   content: >-
-    {% set e = states('sensor.arun_eta_home') %}{% set s = states('person.arun_karunagath') %}{{ '≈ ' ~ (e | int) ~ ' min' if s != 'home' and e | is_number else ('Away' if s == 'not_home' else s | title) }}
+    {% from 'presence.jinja' import status %}{{ status('arun', 'person.arun_karunagath') }}
 - type: entity
   show_name: false
   show_state: true

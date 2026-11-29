@@ -14,21 +14,14 @@ card:
   type: custom:mushroom-chips-card
   chips:
   - type: template
-    icon: "{{ 'mdi:thermometer' if '[[temperature]]' else '' }}"
-    content: "{{ (states('[[temperature]]') | float(0) | round(1) ~ '°') if '[[temperature]]' else '' }}"
-    icon_color: >-
-      {{ {'Cool':'blue','Cold':'blue','Warm':'orange','Hot':'red'}.get(states('[[comfort]]'), 'disabled') }}
-  - type: template
-    icon: "{{ 'mdi:water-percent' if '[[humidity]]' else '' }}"
-    content: "{{ (states('[[humidity]]') | float(0) | round(0) | int ~ '%') if '[[humidity]]' else '' }}"
-    icon_color: >-
-      {{ 'orange' if states('[[comfort]]') in ['Humid', 'Dry'] else 'disabled' }}
-  - type: template
-    icon: "{{ 'mdi:brightness-5' if '[[illuminance]]' else '' }}"
-    content: "{{ (states('[[illuminance]]') | float(0) | round(0) | int ~ ' lx') if '[[illuminance]]' else '' }}"
-    icon_color: >-
-      {% set v = states('[[illuminance]]') | float(0) %}
-      {{ 'blue' if v < 20 else 'disabled' if v < 150 else 'orange' }}
+    content: >-
+      {% set ns = namespace(p=[]) %}
+      {% for e, k in [('[[temperature]]', 't'), ('[[humidity]]', 'h'), ('[[illuminance]]', 'l')] if e and states(e) not in ['unknown', 'unavailable'] %}
+      {% set v = states(e) | float(0) %}
+      {% set ns.p = ns.p + [(v | round(1) ~ '°') if k == 't' else (v | round(0) | int ~ '%') if k == 'h' else (v | round(0) | int ~ ' lx')] %}
+      {% endfor %}
+      {% set c = states('[[comfort]]') if '[[comfort]]' else '' %}
+      {{ ns.p | join(' · ') ~ ((' · ' ~ c) if ns.p and c in ['Cool', 'Cold', 'Warm', 'Hot', 'Humid', 'Dry'] else '') }}
   - type: template
     entity: "[[extra_light_1]]"
     icon: "[[extra_light_1_icon]]"
@@ -69,15 +62,31 @@ card:
         --mush-chip-font-weight: 400;
         --mush-chip-icon-size: 14px;
       }
+      :host(mushroom-chips-card), mushroom-chips-card { flex: 1 1 auto; min-width: 0; }
       ha-card { background: none; border: none; box-shadow: none; width: 100%; }
       .chip-container { flex-wrap: wrap !important; row-gap: 4px; min-height: 20px; white-space: nowrap; }
       .chip-container > * { flex-shrink: 0; }
-      {% for n, e in [(1, '[[temperature]]'), (2, '[[humidity]]'), (3, '[[illuminance]]')] if not e or states(e) in ['unknown', 'unavailable'] %}
+      {% set ns = namespace(n=0) %}
+      {% for e in ['[[temperature]]', '[[humidity]]', '[[illuminance]]'] if e and states(e) not in ['unknown', 'unavailable'] %}{% set ns.n = ns.n + 1 %}{% endfor %}
+      {% set cm = states('[[comfort]]') if '[[comfort]]' else '' %}
+      .chip-container > mushroom-template-chip:nth-of-type(1) {
+        {% if not ns.n %}display: none;{% endif %}
+        color: {{ 'var(--info-color)' if cm in ['Cool', 'Cold'] else 'var(--warning-color)' if cm in ['Warm', 'Humid', 'Dry'] else 'var(--error-color)' if cm == 'Hot' else 'var(--secondary-text-color)' }};
+        --primary-text-color: {{ 'var(--info-color)' if cm in ['Cool', 'Cold'] else 'var(--warning-color)' if cm in ['Warm', 'Humid', 'Dry'] else 'var(--error-color)' if cm == 'Hot' else 'var(--secondary-text-color)' }};
+      }
+      {% set first = namespace(done=false) %}
+      {% for n, e in [(2, '[[extra_light_1]]'), (3, '[[extra_light_2]]')] %}
+      {% if not e %}
       .chip-container > mushroom-template-chip:nth-of-type({{ n }}) { display: none; }
+      {% else %}
+      .chip-container > mushroom-template-chip:nth-of-type({{ n }}) {
+        {% if not first.done %}margin-left: auto;{% set first.done = true %}{% endif %}
+        --chip-padding: 0 8px;
+        --chip-border-radius: 10px;
+        --chip-background: {{ 'color-mix(in srgb, var(--state-light-active-color) 22%, transparent)' if is_state(e, 'on') else 'color-mix(in srgb, var(--secondary-text-color) 12%, transparent)' }};
+      }
+      {% endif %}
       {% endfor %}
-      {% for n, e in [(4, '[[extra_light_1]]'), (5, '[[extra_light_2]]')] if not e %}
-      .chip-container > mushroom-template-chip:nth-of-type({{ n }}) { display: none; }
-      {% endfor %}
-      {% if not '[[temperature]][[humidity]][[illuminance]][[extra_light_1]][[extra_light_2]]' %}
+      {% if not ns.n and not '[[extra_light_1]][[extra_light_2]]' %}
       :host(streamline-card) { display: none !important; }
       {% endif %}

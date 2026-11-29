@@ -62,10 +62,55 @@ recorder:
       - sensor.hall_dimmer_power
       - sensor.hall_dimmer_energy
       - sensor.*_trips
+      - sensor.jellyfin_resume_*
     event_types:
       - transit_trips
 
 rest_command:
+  ma_api:
+    url: https://ma.karunagath.in/api
+    method: post
+    headers:
+      Authorization: !secret ma_api_auth
+    content_type: application/json
+    timeout: 15
+    payload: '{"message_id": "ha", "command": {{ command | tojson }}, "args": {{ args | default({}) | tojson }}}'
+  jellyfin_sessions:
+    url: https://jellyfin.karunagath.in/Sessions
+    method: get
+    headers:
+      Authorization: !secret jellyfin_auth_header
+    timeout: 10
+  jellyfin_item:
+    url: https://jellyfin.karunagath.in/Users/{{ user | urlencode }}/Items/{{ item | urlencode }}
+    method: get
+    headers:
+      Authorization: !secret jellyfin_auth_header
+    timeout: 10
+  jellyfin_play:
+    url: https://jellyfin.karunagath.in/Sessions/{{ session | urlencode }}/Playing?playCommand=PlayNow&itemIds={{ item | urlencode }}&startPositionTicks={{ ticks | int(0) }}
+    method: post
+    headers:
+      Authorization: !secret jellyfin_auth_header
+    timeout: 10
+  aiostreams_sessions:
+    url: https://aiostreams.karunagath.in/jellyfin/Sessions
+    method: get
+    headers:
+      Authorization: !secret aiostreams_auth_header
+    timeout: 10
+  aiostreams_item:
+    url: https://aiostreams.karunagath.in/jellyfin/Users/{{ user | urlencode }}/Items/{{ item | urlencode }}
+    method: get
+    headers:
+      Authorization: !secret aiostreams_auth_header
+    timeout: 10
+  aiostreams_play:
+    url: https://aiostreams.karunagath.in/jellyfin/Sessions/{{ session | urlencode }}/Playing?playCommand=PlayNow&itemIds={{ item | urlencode }}&startPositionTicks={{ ticks | int(0) }}
+    method: post
+    headers:
+      Authorization: !secret aiostreams_auth_header
+    timeout: 10
   announce_hallway:
     url: http://10.3.2.1:8098/say
     method: post

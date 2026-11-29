@@ -9,6 +9,12 @@ default:
 - approx: ""
 - area: ""
 - exclude: ""
+- extra_light_1: ""
+- extra_light_1_name: ""
+- extra_light_1_icon: ""
+- extra_light_2: ""
+- extra_light_2_name: ""
+- extra_light_2_icon: ""
 card:
   type: vertical-stack
   cards:
@@ -51,6 +57,34 @@ card:
         action: toggle
       hold_action:
         action: more-info
+  - type: conditional
+    conditions:
+    - condition: state
+      entity: "[[extra_light_1]]"
+      state:
+      - "on"
+      - "off"
+    card:
+      type: tile
+      entity: "[[extra_light_1]]"
+      name: "[[extra_light_1_name]]"
+      icon: "[[extra_light_1_icon]]"
+      tap_action:
+        action: toggle
+  - type: conditional
+    conditions:
+    - condition: state
+      entity: "[[extra_light_2]]"
+      state:
+      - "on"
+      - "off"
+    card:
+      type: tile
+      entity: "[[extra_light_2]]"
+      name: "[[extra_light_2_name]]"
+      icon: "[[extra_light_2_icon]]"
+      tap_action:
+        action: toggle
   - type: conditional
     conditions:
     - condition: state

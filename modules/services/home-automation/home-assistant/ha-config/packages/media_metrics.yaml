@@ -97,6 +97,17 @@ rest:
         json_attributes_path: "$"
         json_attributes:
           - Items
+  - resource: "https://aiostreams.karunagath.in/jellyfin/Users/ec2cd866a20b4d5984df697f19621110/Items/Resume?Limit=12&MediaTypes=Video&Fields=UserData&EnableImageTypes=Primary"
+    scan_interval: 300
+    headers:
+      Authorization: !secret aiostreams_auth_header
+    sensor:
+      - name: Jellyfin resume raw aiostreams
+        unique_id: jellyfin_resume_raw_aiostreams
+        value_template: "{{ value_json.Items | count }}"
+        json_attributes_path: "$"
+        json_attributes:
+          - Items
 
   - resource: https://radarr.karunagath.in/api/v3/movie
     scan_interval: 300
@@ -191,6 +202,26 @@ template:
               'pct': (i.UserData.PlayedPercentage | round(0) | int) if i.UserData.PlayedPercentage is defined else 0,
               'played_at': i.UserData.LastPlayedDate | default(none),
               'image': 'https://jellyfin.karunagath.in/Items/' ~ (i.SeriesId if s and i.SeriesId is defined else i.Id) ~ '/Images/Primary?maxHeight=300'
+            }] %}
+            {% endfor %}
+            {{ ns.l }}
+      - name: Jellyfin resume aiostreams
+        unique_id: jellyfin_resume_aiostreams
+        availability: "{{ states('sensor.jellyfin_resume_raw_aiostreams') | is_number }}"
+        state: "{{ states('sensor.jellyfin_resume_raw_aiostreams') | int(0) }}"
+        attributes:
+          items: >-
+            {% set ns = namespace(l=[]) %}
+            {% for i in state_attr('sensor.jellyfin_resume_raw_aiostreams', 'Items') or [] %}
+            {% set s = i.SeriesName is defined %}
+            {% set ns.l = ns.l + [{
+              'id': i.Id,
+              'name': i.Name,
+              'series': i.SeriesName if s else none,
+              'episode': ('S' ~ i.ParentIndexNumber ~ 'E' ~ i.IndexNumber) if s and i.ParentIndexNumber is defined and i.IndexNumber is defined else none,
+              'pct': (i.UserData.PlayedPercentage | round(0) | int) if i.UserData.PlayedPercentage is defined else 0,
+              'played_at': i.UserData.LastPlayedDate | default(none),
+              'image': 'https://aiostreams.karunagath.in/jellyfin/Items/' ~ (i.SeriesId if s and i.SeriesId is defined else i.Id) ~ '/Images/Primary?maxHeight=300'
             }] %}
             {% endfor %}
             {{ ns.l }}

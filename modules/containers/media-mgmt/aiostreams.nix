@@ -15,6 +15,7 @@
 
       sops.secrets."media.aiostreams.secret_key" = { };
       sops.secrets."media.aiostreams.auth" = { };
+      sops.secrets."media.aiostreams.jellyfin_api_key" = { };
       sops.secrets."media.aiostreams.trusted_uuids" = { };
       sops.secrets."media.aiostreams.oidc_client_secret" = { };
       sops.secrets."media.aiostreams.tmdb_access_token" = { };

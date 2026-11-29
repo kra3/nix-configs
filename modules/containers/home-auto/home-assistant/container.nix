@@ -47,6 +47,7 @@
                   "sonarr.${config.vars.acme.domain}:10.3.2.1"
                   "sabnzbd.${config.vars.acme.domain}:10.3.2.1"
                   "seerr.${config.vars.acme.domain}:10.3.2.1"
+                  "aiostreams.${config.vars.acme.domain}:10.3.2.1"
                   "auth.${config.vars.acme.domain}:10.3.2.1"
                 ];
                 volumes = [
@@ -169,6 +170,9 @@
         ''
         + lib.optionalString (config.virtualisation.quadlet.containers ? sonarr) ''
           sonarr_api_key: ${config.sops.placeholder."media.sonarr.api_key"}
+        ''
+        + lib.optionalString (config.virtualisation.quadlet.containers ? aiostreams) ''
+          aiostreams_auth_header: 'MediaBrowser Token="${config.sops.placeholder."media.aiostreams.jellyfin_api_key"}"'
         ''
         +
           lib.optionalString

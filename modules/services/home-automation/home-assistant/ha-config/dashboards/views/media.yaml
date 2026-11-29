@@ -78,6 +78,7 @@ sections:
     sources:
     - sensor.jellyfin_resume_kra3
     - sensor.jellyfin_resume_home
+    - sensor.jellyfin_resume_aiostreams
     tv: media_player.lg_webos_tv_oled77c35la
     app: Litefin
     grid_options:

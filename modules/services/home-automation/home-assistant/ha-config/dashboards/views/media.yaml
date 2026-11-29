@@ -51,6 +51,7 @@ sections:
     - entity: sensor.jellyfin_resume_aiostreams
       server: aiostreams
       app: AIOStreams
+      client: AIOStreams webOS
       user: ec2cd866a20b4d5984df697f19621110
     tv: media_player.lg_webos_tv_oled77c35la
     device: OLED77C35LA

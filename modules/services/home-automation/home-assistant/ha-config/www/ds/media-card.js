@@ -670,7 +670,7 @@ class MediaCard extends HTMLElement {
     if (!it) return this._lastRow.replaceChildren();
     const sp = this._name(this._tgt()), mt = it.media_type, label = `Play ${it.name} on ${sp}`;
     const r = h("div", "tr"); r.style.borderTop = "0";
-    const b = h("button", `rp${pendCls(it)}`); b.type = "button"; if (pendCls(it)) b.setAttribute("aria-busy", "true"); b.setAttribute("aria-label", label);
+    const b = h("button", "rp"); b.type = "button"; b.setAttribute("aria-label", label);
     const m = h("div", "meta"); m.append(h("b", "", it.name), h("small", "", `Last played · ${sp}`));
     b.append(this._thumb(it, mt, "art sm"), m);
     b.addEventListener("click", () => this._playItem(it, mt));
@@ -946,7 +946,7 @@ class MediaCard extends HTMLElement {
     if (c && !open) {
       const it = items[0];
       const r = h("div", "tr"); r.style.borderTop = "0";
-      const b = h("button", "rp"); b.type = "button"; b.setAttribute("aria-label", label(it));
+      const b = h("button", `rp${pendCls(it)}`); b.type = "button"; if (pendCls(it)) b.setAttribute("aria-busy", "true"); b.setAttribute("aria-label", label(it));
       const m = h("div", "meta"); m.append(h("b", "", it.series || it.name), h("small", "", [it.episode, `${it.pct || 0}%`].filter(Boolean).join(" · ")), bar(it));
       b.append(poster(it, "art po"), m);
       b.addEventListener("click", () => go(it));

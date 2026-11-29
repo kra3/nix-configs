@@ -10,8 +10,8 @@ export const brightnessPct = (s) => {
 
 export const glowAlpha = (pct, lightTheme = false) => {
   if (pct <= 0) return 0;
-  const a = 0.1 + (0.25 * (Math.min(pct, 100) - 1)) / 99;
-  return +Math.min(1, lightTheme ? a * 1.7 : a).toFixed(3);
+  const f = (Math.min(pct, 100) - 1) / 99;
+  return +(lightTheme ? 0.07 + 0.13 * f : 0.1 + 0.18 * f).toFixed(3);
 };
 
 export const lightColor = (s) => {

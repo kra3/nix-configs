@@ -10,20 +10,18 @@ const own = sheet(`
 .hit { position: absolute; inset: 0; z-index: 1; width: 100%; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; border-radius: inherit; touch-action: manipulation; }
 .hit:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
 .glow { position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0;
-  background: radial-gradient(circle at 38px 34px, color-mix(in srgb, var(--c) calc(var(--g) * 100%), transparent) 0, transparent 70%); animation: breathe 4s ease-in-out infinite; }
+  background: radial-gradient(circle at 38px 34px, color-mix(in srgb, var(--c) calc(var(--g) * 100%), transparent) 0, transparent 150px); animation: breathe 4s ease-in-out infinite; }
 .on .glow { opacity: 1; }
-.on { background: color-mix(in srgb, var(--c) 8%, var(--ha-card-background, var(--card-background-color))); }
+.on { background: color-mix(in srgb, var(--c) 4%, var(--ha-card-background, var(--card-background-color))); }
 @keyframes breathe { 50% { opacity: .8; } }
 .art { position: absolute; right: 0; top: 0; bottom: 0; width: 40%; display: grid; place-items: center; pointer-events: none; z-index: 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
-.crop { position: relative; border-radius: 8px; overflow: hidden; filter: drop-shadow(0 0 .5px var(--secondary-text-color)) drop-shadow(0 0 .5px var(--secondary-text-color)); }
-.crop b { position: absolute; inset: 0; background: var(--primary-text-color); opacity: .55; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.off .crop { filter: none; }
+.crop { position: relative; border-radius: 8px; overflow: hidden; }
+.crop b { position: absolute; inset: 0; background: var(--primary-text-color); opacity: .8; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .off .crop b { opacity: .22; }
 .crop i { position: absolute; inset: 0; border-radius: 8px; background: var(--c); mix-blend-mode: screen; opacity: 0; }
 .lt .crop i { mix-blend-mode: multiply; }
 .on .crop i { opacity: var(--g); }
-.on .crop { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 35%, transparent); }
 .occ { position: absolute; right: 10px; top: 10px; z-index: 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
   background: var(--ha-card-background, var(--card-background-color)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary-color) 40%, transparent); color: var(--primary-color); --mdc-icon-size: 15px; }
 .top { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; pointer-events: none; min-height: 44px; }
@@ -31,7 +29,7 @@ const own = sheet(`
   background: color-mix(in srgb, var(--primary-text-color) 8%, transparent); color: var(--secondary-text-color); --mdc-icon-size: 24px; transition: background var(--ds-motion-state) var(--ds-ease); }
 .ic:disabled { cursor: default; }
 .ic:focus-visible, .x:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-.on .ic { background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); }
+.on .ic { background: color-mix(in srgb, var(--c) calc(var(--g) * 60%), transparent); color: var(--c); }
 .lt.on .ic { color: color-mix(in srgb, var(--c) 65%, #000); }
 .nm { font: var(--ds-title); }
 .sub { color: var(--secondary-text-color); }
@@ -158,7 +156,10 @@ class RoomTileCard extends HTMLElement {
     const url = `url("${this._config.plan_image || "/local/floorplan.png?v=13"}")`;
     crop.style.width = `${g.width}px`;
     crop.style.height = `${g.height}px`;
-    b.style.cssText = `-webkit-mask-image:${url};mask-image:${url};-webkit-mask-size:${g.size};mask-size:${g.size};-webkit-mask-position:${g.pos};mask-position:${g.pos}`;
+    const [px, py] = g.pos.split(" ").map(parseFloat);
+    const rep = (v) => `${v},${v},${v}`;
+    const pos = `${px}px ${py}px,${px + 0.7}px ${py}px,${px}px ${py + 0.7}px`;
+    b.style.cssText = `-webkit-mask-image:${rep(url)};mask-image:${rep(url)};-webkit-mask-size:${rep(g.size)};mask-size:${rep(g.size)};-webkit-mask-position:${pos};mask-position:${pos}`;
   }
 
   _toggle(id) {

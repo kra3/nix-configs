@@ -13,11 +13,11 @@ test("brightness percent from light state", () => {
   assert.equal(brightnessPct(L("on")), 100);
 });
 
-test("glow alpha scales 0.10 to 0.35, stronger on light theme", () => {
+test("glow alpha scales 0.10 to 0.28, capped lower on light theme", () => {
   assert.equal(glowAlpha(0), 0);
   assert.equal(glowAlpha(1), 0.1);
-  assert.equal(glowAlpha(100), 0.35);
-  assert.equal(glowAlpha(100, true), 0.595);
+  assert.equal(glowAlpha(100), 0.28);
+  assert.equal(glowAlpha(100, true), 0.2);
   assert.ok(glowAlpha(50) > glowAlpha(10));
 });
 

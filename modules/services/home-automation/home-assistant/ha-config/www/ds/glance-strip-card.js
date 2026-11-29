@@ -20,7 +20,7 @@ button.g:focus-visible { outline: 2px solid var(--primary-color); outline-offset
 
 const glanceValue = (h, v) => v.entities
   ? { text: `${v.entities.filter((id) => h.states[id]?.state === (v.state || "on")).length}${v.suffix || ""}`, note: "" }
-  : v.labels ? { text: v.labels[h.states[v.entity]?.state] ?? "–", note: "" } : formatValue(h.states[v.entity], v);
+  : formatValue(h.states[v.entity], v);
 
 class GlanceStripCard extends HTMLElement {
   constructor() {

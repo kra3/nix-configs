@@ -47,7 +47,6 @@ export const sinceText = (iso, now = Date.now()) => {
   return isNaN(m) ? "" : m < 1 ? "now" : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 1440)} d`;
 };
 
-// Pads rects beyond maxAspect (width/height, either way) around their centre, kept inside the image.
 export const cropGeometry = (rect, img, avail, maxAspect = 2) => {
   let { x, y, w, h } = rect;
   if (w / h > maxAspect) {

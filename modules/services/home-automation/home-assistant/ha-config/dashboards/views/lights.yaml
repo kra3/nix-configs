@@ -102,12 +102,14 @@ sections:
         name: Dining Room
         icon: mdi:silverware
         light: light.dining_lights
+        plan_rect: "9,6,245,234"
     - type: custom:streamline-card
       template: lights_room_tile
       variables:
         name: Living Room
         icon: mdi:sofa
         light: light.living_room_lights
+        plan_rect: "254,6,190,174"
         scene: input_text.living_scene
         comfort: sensor.living_room_comfort
         temperature: sensor.living_room_occupancy_temperature
@@ -119,6 +121,7 @@ sections:
         name: Wardrobe
         icon: mdi:bed
         light: light.bedroom_wardrobe_lights
+        plan_rect: "449,6,275,174"
         comfort: sensor.bedroom_comfort
         temperature: sensor.bedroom_occupancy_temperature
         humidity: sensor.bedroom_occupancy_humidity
@@ -129,6 +132,7 @@ sections:
         name: Kitchen Dining
         icon: mdi:table-furniture
         light: light.kitchen_dining_lights
+        plan_rect: "9,240,95,118"
         comfort: sensor.kitchen_comfort
         temperature: sensor.hue_pir_kitchen_temperature
         approx: "true"
@@ -138,6 +142,7 @@ sections:
         name: Kitchen
         icon: mdi:fridge
         light: light.kitchen_lights
+        plan_rect: "104,240,190,118"
         comfort: sensor.kitchen_comfort
         temperature: sensor.hue_pir_kitchen_temperature
         approx: "true"
@@ -147,6 +152,7 @@ sections:
         name: Office
         icon: mdi:laptop
         light: light.office_room_light
+        plan_rect: "629,240,100,118"
         scene: input_text.office_scene
     - type: custom:streamline-card
       template: lights_room_tile
@@ -154,6 +160,7 @@ sections:
         name: Hall
         icon: mdi:road
         light: light.hallway_hall_lights
+        plan_rect: "254,180,475,60"
         comfort: sensor.hall_comfort
         temperature: sensor.hue_pir_hallway_temperature
         approx: "true"
@@ -163,6 +170,7 @@ sections:
         name: Entrance
         icon: mdi:door
         light: switch.front_entrance_double_switch_left
+        plan_rect: "379,240,110,118"
   - type: heading
     heading: Accessories
     heading_style: subtitle
@@ -210,18 +218,5 @@ sections:
     secondary_info: state
     tap_action:
       action: toggle
-    grid_options:
-      columns: full
-- type: grid
-  column_span: 2
-  cards:
-  - type: heading
-    heading: Floor plan
-    icon: mdi:floor-plan
-    heading_style: title
-  - type: custom:streamline-card
-    template: floor_plan
-    variables:
-      layer: lights
     grid_options:
       columns: full

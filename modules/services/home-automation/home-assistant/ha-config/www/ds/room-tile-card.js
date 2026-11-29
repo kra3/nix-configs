@@ -35,6 +35,11 @@ const own = sheet(`
 .sub { color: var(--secondary-text-color); }
 .meta { position: relative; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-height: 26px; pointer-events: none; }
 .pa .meta { padding-right: 40%; }
+.nar .art { width: 100%; -webkit-mask-image: none; mask-image: none; }
+.nar .crop { border-radius: 0; }
+.nar .crop b { opacity: .35; }
+.nar.off .crop b { opacity: .18; }
+.nar.pa .meta { padding-right: 0; }
 .s { display: inline-flex; align-items: center; gap: 2px; --mdc-icon-size: 14px; }
 .t { font: var(--ds-value); font-variant-numeric: tabular-nums; line-height: 1; }
 .s { font: var(--ds-label); font-weight: 400; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
@@ -185,8 +190,16 @@ class RoomTileCard extends HTMLElement {
     const art = this._art;
     const crop = art?.firstChild;
     if (!crop || !art.clientWidth) return;
+    const tile = art.parentNode;
+    const nar = tile.clientWidth < 240;
+    tile.classList.toggle("nar", nar);
     const [x, y, w, h] = String(this._config.plan_rect).split(",").map(Number);
-    const g = cropGeometry({ x, y, w, h }, IMG, { w: art.clientWidth - 20, h: art.clientHeight - 24 });
+    let g = cropGeometry({ x, y, w, h }, IMG, { w: art.clientWidth - 20, h: art.clientHeight - 24 });
+    if (nar) {
+      const A = { w: art.clientWidth, h: art.clientHeight };
+      const s = Math.max(A.w / w, A.h / h);
+      g = { width: A.w, height: A.h, size: `${IMG.w * s}px ${IMG.h * s}px`, pos: `${-x * s - (w * s - A.w) / 2}px ${-y * s - (h * s - A.h) / 2}px` };
+    }
     const b = crop.firstChild;
     const url = `url("${this._config.plan_image || "/local/floorplan.png?v=13"}")`;
     crop.style.width = `${g.width}px`;

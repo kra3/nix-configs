@@ -8,6 +8,7 @@
       nixpkgs.overlays = [
         inputs.self.overlays.nur
         inputs.self.overlays.smc-malayalam-fonts
+        inputs.self.overlays.yt-dlp-nodejs
       ];
     };
 }

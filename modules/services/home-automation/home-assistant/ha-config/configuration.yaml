@@ -75,6 +75,30 @@ rest_command:
     content_type: application/json
     timeout: 15
     payload: '{"message_id": "ha", "command": {{ command | tojson }}, "args": {{ args | default({}) | tojson }}}'
+  jellyfin_get:
+    url: https://jellyfin.karunagath.in{{ path }}
+    method: get
+    headers:
+      Authorization: !secret jellyfin_auth_header
+    timeout: 10
+  jellyfin_play:
+    url: https://jellyfin.karunagath.in/Sessions/{{ session | urlencode }}/Playing?playCommand=PlayNow&itemIds={{ item | urlencode }}&startPositionTicks={{ ticks | int(0) }}
+    method: post
+    headers:
+      Authorization: !secret jellyfin_auth_header
+    timeout: 10
+  aiostreams_get:
+    url: https://aiostreams.karunagath.in/jellyfin{{ path }}
+    method: get
+    headers:
+      Authorization: !secret aiostreams_auth_header
+    timeout: 10
+  aiostreams_play:
+    url: https://aiostreams.karunagath.in/jellyfin/Sessions/{{ session | urlencode }}/Playing?playCommand=PlayNow&itemIds={{ item | urlencode }}&startPositionTicks={{ ticks | int(0) }}
+    method: post
+    headers:
+      Authorization: !secret aiostreams_auth_header
+    timeout: 10
   announce_hallway:
     url: http://10.3.2.1:8098/say
     method: post

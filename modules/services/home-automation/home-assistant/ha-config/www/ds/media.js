@@ -33,14 +33,30 @@ export const mergeRecent = (lists, limit = 20) => {
 
 const resumeKey = (it) => `${(it.series || it.name || "").toLowerCase()}|${it.episode || ""}`;
 
+export const resumeSource = (s) => {
+  const o = typeof s === "string" ? { entity: s } : s;
+  const server = o.server === "aiostreams" ? "aiostreams" : "jellyfin";
+  const app = o.app || (server === "aiostreams" ? "AIOStreams" : "Litefin");
+  return { entity: o.entity, server, app, client: o.client || (server === "aiostreams" ? "AIOStreams webOS" : app) };
+};
+
 export const mergeResume = (lists, limit = 10) => {
   const seen = new Map();
   const t = (x) => Date.parse(x.played_at) || 0;
-  for (const it of lists.flat()) {
-    const k = resumeKey(it);
-    if (it && !(seen.has(k) && t(seen.get(k)) >= t(it))) seen.set(k, it);
+  for (const l of lists) {
+    const src = Array.isArray(l) ? resumeSource("") : l;
+    for (const it of Array.isArray(l) ? l : l.items || []) {
+      const k = resumeKey(it);
+      if (it && !(seen.has(k) && t(seen.get(k)) >= t(it))) seen.set(k, { ...it, server: src.server, app: src.app, client: src.client });
+    }
   }
   return [...seen.values()].sort((a, b) => t(b) - t(a)).slice(0, limit);
+};
+
+export const pickSession = (sessions, client, since, slack = 5000) => {
+  const t = (x) => Date.parse(x.LastActivityDate) || 0;
+  const mine = (Array.isArray(sessions) ? sessions : []).filter((x) => x.Client === client).sort((a, b) => t(b) - t(a));
+  return mine.find((x) => t(x) >= since - slack) || mine[0] || null;
 };
 
 export const stepVolume = (v, dir, step = 0.02) => Math.min(1, Math.max(0, Math.round(((v ?? 0) + dir * step) * 100) / 100));

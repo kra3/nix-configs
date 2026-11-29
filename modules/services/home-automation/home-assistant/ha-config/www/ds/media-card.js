@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=29";
-import { primitives } from "./primitives.js?v=29";
-import { mount } from "./dom.js?v=29";
-import { clock, dayIn } from "./time.js?v=29";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=29";
+import { sheet, tokens } from "./tokens.js?v=30";
+import { primitives } from "./primitives.js?v=30";
+import { mount } from "./dom.js?v=30";
+import { clock, dayIn } from "./time.js?v=30";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=30";
 
 const own = sheet(`
 :host { display: block; }
@@ -887,7 +887,7 @@ class MediaCard extends HTMLElement {
   }
 
   _renderResume() {
-    const items = mergeResume(this._config.sources.map((e) => this._hass.states[e]?.attributes?.items || []));
+    const items = mergeResume(this._config.sources.map(resumeSource).map((s) => ({ ...s, items: this._hass.states[s.entity]?.attributes?.items || [] })));
     const c = this._compact, open = teaserOpen(store.get(this._openPref()), c);
     const key = JSON.stringify([items, c, open]);
     if (key === this._key) return;
@@ -896,7 +896,7 @@ class MediaCard extends HTMLElement {
     const title = "Continue watching";
     t.append(c ? this._hdr(`${title} · ${items.length}`, open, () => { store.set(this._openPref(), open ? "0" : "1"); this._renderResume(); }) : h("div", "tile__title", title));
     if (!items.length) { t.append(h("div", "note", "Nothing in progress")); this._wrap.replaceChildren(t); return; }
-    const go = () => this._whenOn(this._config.tv, 20000, () => this._call("media_player", "select_source", { entity_id: this._config.tv, source: this._config.app || "Litefin" }));
+    const go = (it) => this._whenOn(this._config.tv, 20000, () => this._resume(it));
     const label = (it) => `Resume ${it.series || it.name} ${it.episode || ""}, ${it.pct || 0}%`;
     const poster = (it, cls) => {
       const a = h("div", cls);
@@ -912,8 +912,8 @@ class MediaCard extends HTMLElement {
       const b = h("button", "rp"); b.type = "button"; b.setAttribute("aria-label", label(it));
       const m = h("div", "meta"); m.append(h("b", "", it.series || it.name), h("small", "", [it.episode, `${it.pct || 0}%`].filter(Boolean).join(" · ")), bar(it));
       b.append(poster(it, "art po"), m);
-      b.addEventListener("click", go);
-      r.append(b, ibtn("mdi:play", label(it), go));
+      b.addEventListener("click", () => go(it));
+      r.append(b, ibtn("mdi:play", label(it), () => go(it)));
       t.append(r);
     } else {
       const g = h("div", "posters");
@@ -921,12 +921,33 @@ class MediaCard extends HTMLElement {
         const b = h("button", "p"); b.type = "button";
         b.append(poster(it, "art"), bar(it), h("b", "", it.series || it.name), h("small", "", it.episode ? `${it.episode} · ${it.name}` : ""));
         b.setAttribute("aria-label", label(it));
-        b.addEventListener("click", go);
+        b.addEventListener("click", () => go(it));
         g.append(b);
       }
       t.append(g);
     }
     this._wrap.replaceChildren(t);
+  }
+
+  async _resume(it) {
+    const say = (m) => this._toast(m);
+    const rc = (svc, data) => this._resp("rest_command", `${it.server}_${svc}`, data).then((r) => unwrap(r));
+    const since = Date.now();
+    say(`Opening ${it.app}…`);
+    await this._call("media_player", "select_source", { entity_id: this._config.tv, source: it.app });
+    let ses = null;
+    try {
+      for (let n = 0; n < 13 && !ses; n++) {
+        await new Promise((r) => setTimeout(r, 2000));
+        const l = await rc("get", { path: "/Sessions" }).catch(() => null);
+        const cand = pickSession(l, it.client, since);
+        if (cand && Date.parse(cand.LastActivityDate) >= since - 5000) ses = cand;
+      }
+      if (!ses) throw new Error("no session");
+      const d = await rc("get", { path: `/Users/${encodeURIComponent(ses.UserId)}/Items/${encodeURIComponent(it.id)}` });
+      await this._resp("rest_command", `${it.server}_play`, { session: ses.Id, item: it.id, ticks: d?.UserData?.PlaybackPositionTicks || 0 });
+      say(`Resuming ${it.series || it.name} on TV`);
+    } catch (e) { say(`Could not reach ${it.app} on the TV`); }
   }
 
   _upcomingTick() {

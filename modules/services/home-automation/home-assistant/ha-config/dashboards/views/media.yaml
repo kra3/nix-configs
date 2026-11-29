@@ -38,11 +38,16 @@ sections:
   - type: custom:media-card
     mode: resume
     sources:
-    - sensor.jellyfin_resume_kra3
-    - sensor.jellyfin_resume_home
-    - sensor.jellyfin_resume_aiostreams
+    - entity: sensor.jellyfin_resume_kra3
+      server: jellyfin
+      app: Litefin
+    - entity: sensor.jellyfin_resume_home
+      server: jellyfin
+      app: Litefin
+    - entity: sensor.jellyfin_resume_aiostreams
+      server: aiostreams
+      app: AIOStreams
     tv: media_player.lg_webos_tv_oled77c35la
-    app: Litefin
     grid_options:
       columns: full
 - type: grid

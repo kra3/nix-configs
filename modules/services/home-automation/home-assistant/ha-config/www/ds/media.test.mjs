@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -181,4 +181,18 @@ test("row subtitle: track artist and album, album artist, type label added by ca
   assert.equal(itemSub({ artists: [{ name: "A" }, { name: "B" }], album: { name: "Alb" } }, "track"), "A, B · Alb");
   assert.equal(itemSub({ artist: "X" }, "album"), "X");
   assert.equal(itemSub({ artist: "X" }, "radio"), "");
+});
+
+test("resume items are tagged with their source, plain entities default to Litefin", () => {
+  const r = mergeResume([{ ...resumeSource({ entity: "e", server: "aiostreams" }), items: [{ id: "a", name: "A" }] }, [{ id: "b", name: "B" }]]);
+  assert.deepEqual(r.map((x) => [x.id, x.server, x.app, x.client]), [["a", "aiostreams", "AIOStreams", "AIOStreams webOS"], ["b", "jellyfin", "Litefin", "Litefin"]]);
+  assert.deepEqual(resumeSource("sensor.x"), { entity: "sensor.x", server: "jellyfin", app: "Litefin", client: "Litefin" });
+});
+
+test("session pick prefers fresh client session, falls back to newest, null when none", () => {
+  const s = [{ Client: "T", Id: "old", LastActivityDate: "2026-01-01T10:00:00Z" }, { Client: "T", Id: "new", LastActivityDate: "2026-01-01T10:05:00Z" }, { Client: "X", Id: "x", LastActivityDate: "2026-01-01T11:00:00Z" }];
+  assert.equal(pickSession(s, "T", Date.parse("2026-01-01T10:04:58Z")).Id, "new");
+  assert.equal(pickSession(s, "T", Date.parse("2026-01-01T12:00:00Z")).Id, "new");
+  assert.equal(pickSession(s, "Q", 0), null);
+  assert.equal(pickSession(null, "T", 0), null);
 });

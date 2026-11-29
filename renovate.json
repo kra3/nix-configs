@@ -67,7 +67,7 @@
       "versioning": "regex:^hardcover-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(\\.(?<build>\\d+))?$"
     },
     {
-      "matchPackageNames": ["slskd/slskd"],
+      "matchPackageNames": ["slskd/slskd", "ghcr.io/advplyr/audiobookshelf"],
       "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/"
     }
   ]

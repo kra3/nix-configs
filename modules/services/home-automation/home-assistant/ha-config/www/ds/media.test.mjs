@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -92,4 +92,16 @@ test("extra players: playing or recently paused, minus configured, twins, hidden
     "light.x": S("on"),
   };
   assert.deepEqual(extraPlayers(states, [{ entity: "media_player.cfg" }], now).map((p) => p.entity), ["media_player.ma_new", "media_player.recent"]);
+});
+
+test("search types map filter chips, All is unfiltered", () => {
+  assert.equal(searchTypes("all"), null);
+  assert.equal(searchTypes("album"), "album");
+  assert.equal(FILTERS.length, 7);
+});
+
+test("search response flattens by plural key and fills media_type", () => {
+  const r = { artists: [{ name: "A", uri: "u1" }], tracks: [{ name: "T", uri: "u2", media_type: "track" }], radio: [{ name: "R", uri: "u3" }], albums: null };
+  assert.deepEqual(parseSearch(r).map((x) => [x.name, x.media_type]), [["A", "artist"], ["T", "track"], ["R", "radio"]]);
+  assert.deepEqual(parseSearch(undefined), []);
 });

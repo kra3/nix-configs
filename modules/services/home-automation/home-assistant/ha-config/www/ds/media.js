@@ -68,3 +68,12 @@ export const extraPlayers = (states, players, now = Date.now()) => {
       && (s.state === "playing" || (s.state === "paused" && now - Date.parse(s.last_changed) < 600000)))
     .map(([e, s]) => ({ entity: e, name: s.attributes?.friendly_name || e, icon: s.attributes?.icon, ma: e.startsWith("media_player.ma_") }));
 };
+
+export const FILTERS = [["all", "All", null], ["artist", "Artist", "artist"], ["album", "Album", "album"], ["track", "Track", "track"], ["playlist", "Playlist", "playlist"], ["radio", "Radio", "radio"], ["podcast", "Podcast", "podcast"]];
+
+const PLURAL = { artists: "artist", albums: "album", tracks: "track", playlists: "playlist", radio: "radio", podcasts: "podcast", audiobooks: "audiobook" };
+
+export const searchTypes = (filter) => FILTERS.find((f) => f[0] === filter)?.[2] || null;
+
+export const parseSearch = (resp) =>
+  Object.entries(PLURAL).flatMap(([k, t]) => (resp?.[k] || []).map((x) => ({ ...x, media_type: x.media_type || t })));

@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=23";
-import { primitives } from "./primitives.js?v=23";
-import { mount } from "./dom.js?v=23";
-import { clock, dayIn } from "./time.js?v=23";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers } from "./media.js?v=23";
+import { sheet, tokens } from "./tokens.js?v=24";
+import { primitives } from "./primitives.js?v=24";
+import { mount } from "./dom.js?v=24";
+import { clock, dayIn } from "./time.js?v=24";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch } from "./media.js?v=24";
 
 const own = sheet(`
 :host { display: block; }
@@ -65,6 +65,11 @@ button.p b, button.p small { overflow: hidden; text-overflow: ellipsis; white-sp
 button.si { display: flex; align-items: center; width: 100%; min-height: var(--ds-touch); padding: 0 var(--ds-space-3); border: 0; border-radius: var(--ds-space-3); background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; }
 button.si.on { background: color-mix(in srgb, var(--primary-color) 22%, var(--card-background-color)); font-weight: 600; }
 .azs { position: absolute; right: 0; top: 56px; bottom: var(--ds-space-4); width: 32px; display: flex; flex-direction: column; justify-content: space-around; align-items: center; touch-action: none; font: var(--ds-label); color: var(--secondary-text-color); user-select: none; }
+.tw { position: relative; min-width: 0; }
+.mb { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation; color: var(--primary-text-color);
+  background: color-mix(in srgb, var(--card-background-color) 75%, transparent); --mdc-icon-size: 20px; }
+.menu { position: absolute; top: 46px; right: 4px; z-index: 3; min-width: 160px; padding: var(--ds-space-1); border-radius: var(--ds-space-3); background: var(--card-background-color);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--primary-text-color) 30%, transparent); border: 1px solid var(--divider-color); }
 .ev { display: flex; gap: var(--ds-space-3); align-items: baseline; min-height: var(--ds-touch); padding: var(--ds-space-2) 0; border-top: 1px solid var(--divider-color); }
 .ev:first-of-type { border-top: 0; }
 .ev .what ha-icon { --mdc-icon-size: 18px; vertical-align: -3px; margin-right: var(--ds-space-2); color: var(--secondary-text-color); }
@@ -521,43 +526,100 @@ class MediaCard extends HTMLElement {
     }
   }
 
+  _closeMenu() { this._menuClose?.(); }
+
+  async _playItem(it, mt, enqueue = "replace") {
+    const target = this._target;
+    const verb = { replace: "Playing", next: "Playing next", add: "Added to queue" }[enqueue];
+    try {
+      await this._hass.callService("music_assistant", "play_media", { entity_id: target, media_id: it.uri, media_type: mt, ...(enqueue === "replace" ? {} : { enqueue }) });
+      this._status.textContent = `${verb}: ${it.name} · ${this._name(target)}`;
+    } catch (e) { this._status.textContent = `Could not play: ${e?.message || e}`; }
+  }
+
+  _openMenu(host, it, mt) {
+    this._closeMenu();
+    const m = h("div", "menu"); m.setAttribute("role", "menu");
+    for (const [label, enq] of [["Play now", "replace"], ["Play next", "next"], ["Add to queue", "add"]]) {
+      const b = h("button", "si", label); b.type = "button"; b.setAttribute("role", "menuitem");
+      b.addEventListener("click", () => { this._closeMenu(); this._playItem(it, mt, enq); });
+      m.append(b);
+    }
+    const out = (e) => { if (!e.composedPath().includes(m)) this._closeMenu(); };
+    const key = (e) => { if (e.key === "Escape") this._closeMenu(); };
+    this._menuClose = () => { document.removeEventListener("pointerdown", out, true); window.removeEventListener("keydown", key); m.remove(); this._menuClose = null; };
+    host.append(m);
+    if (m.getBoundingClientRect().left < this._wrap.getBoundingClientRect().left) { m.style.left = "4px"; m.style.right = "auto"; }
+    document.addEventListener("pointerdown", out, true);
+    window.addEventListener("keydown", key);
+    m.firstChild.focus();
+  }
+
+  _more(host, it, mt) {
+    const b = h("button", "mb"); b.type = "button"; b.setAttribute("aria-label", `More actions for ${it.name}`); b.setAttribute("aria-haspopup", "menu");
+    b.append(icon("mdi:dots-vertical"));
+    b.addEventListener("click", () => this._openMenu(host, it, mt));
+    return b;
+  }
+
+  _img(u) { return /^(https?:|data:)/.test(u) ? u : this._hass.hassUrl(u); }
+
+  _thumb(it, mt, cls = "art") {
+    const a = h("div", cls);
+    if (it.image) { const i = h("img"); i.src = this._img(it.image); i.alt = ""; i.loading = "lazy"; i.style.cssText = "width:100%;height:100%;object-fit:cover"; a.append(i); } else a.append(icon(ICON[mt] || "mdi:music"));
+    return a;
+  }
+
+  _tile(it, tab) {
+    const mt = it.media_type || tab;
+    const w = h("div", "tw");
+    const b = h("button", "t"); b.type = "button";
+    b.append(this._thumb(it, mt), h("span", "", it.name));
+    b.setAttribute("aria-label", `Play ${it.name}`);
+    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } this._playItem(it, mt); });
+    this._hold(b, () => this._openMenu(w, it, mt));
+    w.append(b, this._more(w, it, mt));
+    return w;
+  }
+
+  _tiles(items, tab) {
+    const g = h("div", "grid");
+    g.append(...items.map((it) => this._tile(it, tab)));
+    return g;
+  }
+
   _browseBlock(tab) {
     const box = h("div");
     const b = h("button", "chip", "Browse all"); b.type = "button"; b.style.marginTop = "var(--ds-space-3)";
     const res = h("div");
     const q = h("input"); q.type = "search"; q.placeholder = "Search"; q.setAttribute("aria-label", "Search");
-    let seq = 0;
+    let filter = "all", seq = 0;
+    const chips = h("div", "chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "Filter results");
+    const paint = () => { for (const c of chips.children) { c.classList.toggle("on", c.dataset.f === filter); c.setAttribute("aria-pressed", c.dataset.f === filter); } };
+    for (const [id, label] of FILTERS) {
+      const c = h("button", "chip", label); c.type = "button"; c.dataset.f = id;
+      c.addEventListener("click", () => { filter = id; paint(); run(); });
+      chips.append(c);
+    }
     const run = async () => {
-      const mine = ++seq, term = q.value;
+      const mine = ++seq, term = q.value.trim();
+      const show = (n) => { if (mine === seq) res.replaceChildren(n); };
       try {
-        const items = await this._cached(`all:${tab}:${term}`, async () => (await this._lib({ media_type: tab, search: term || undefined, order_by: "name", limit: 60 }))?.items || []);
-        if (mine === seq) res.replaceChildren(items.length ? this._tiles(items, tab) : h("div", "note", "No matches"));
-      } catch (e) { if (mine === seq) res.replaceChildren(h("div", "note", `Could not load: ${e?.message || e}`)); }
+        let items;
+        if (term) {
+          const type = searchTypes(filter);
+          items = parseSearch(await this._cached(`s:${filter}:${term}`, () => this._resp("music_assistant", "search", { config_entry_id: this._config.ma_entry, name: term, ...(type ? { media_type: [type] } : {}), limit: 20 })));
+        } else if (filter === "all") {
+          items = await this._cached(`all:${tab}`, async () => (await this._lib({ media_type: tab, order_by: "name", limit: 60 }))?.items || []);
+        } else return show(h("div", "note", "Type to search"));
+        show(items.length ? this._tiles(items, tab) : h("div", "note", "No matches"));
+      } catch (e) { show(h("div", "note", `Could not load: ${e?.message || e}`)); }
     };
     let timer;
     q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 300); });
-    b.addEventListener("click", () => { b.remove(); q.style.marginTop = "var(--ds-space-3)"; box.prepend(q); run(); });
+    b.addEventListener("click", () => { b.remove(); q.style.margin = "var(--ds-space-3) 0 var(--ds-space-2)"; box.prepend(q, chips); paint(); run(); });
     box.append(b, res);
     return box;
-  }
-
-  _tiles(items, tab) {
-    const g = h("div", "grid");
-    for (const it of items) {
-      const b = h("button", "t"); b.type = "button";
-      const a = h("div", "art");
-      if (it.image) { const i = h("img"); i.src = /^(https?:|data:)/.test(it.image) ? it.image : this._hass.hassUrl(it.image); i.alt = ""; i.loading = "lazy"; i.style.cssText = "width:100%;height:100%;object-fit:cover"; a.append(i); } else a.append(icon(ICON[it.media_type || tab] || "mdi:music"));
-      b.append(a, h("span", "", it.name));
-      b.setAttribute("aria-label", `Play ${it.name}`);
-      b.addEventListener("click", async () => {
-        const target = this._target;
-        this._status.textContent = `Starting ${it.name} in ${this._name(target)}`;
-        try { await this._hass.callService("music_assistant", "play_media", { entity_id: target, media_id: it.uri, media_type: it.media_type || tab }); this._status.textContent = `Playing ${it.name} in ${this._name(target)}`; }
-        catch (e) { this._status.textContent = `Could not play: ${e?.message || e}`; }
-      });
-      g.append(b);
-    }
-    return g;
   }
 
   _renderResume() {

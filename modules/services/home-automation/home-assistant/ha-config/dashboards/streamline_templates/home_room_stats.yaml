@@ -21,7 +21,7 @@ card:
       {% set ns.p = ns.p + [(v | round(1) ~ '°') if k == 't' else (v | round(0) | int ~ '%') if k == 'h' else (v | round(0) | int ~ ' lx')] %}
       {% endfor %}
       {% set c = states('[[comfort]]') if '[[comfort]]' else '' %}
-      {{ ns.p | join(' · ') ~ ((' ' ~ c) if ns.p and c in ['Cool', 'Cold', 'Warm', 'Hot', 'Humid', 'Dry'] else '') }}
+      {{ ns.p | join(' · ') ~ ((' · ' ~ c) if ns.p and c in ['Cool', 'Cold', 'Warm', 'Hot', 'Humid', 'Dry'] else '') }}
   - type: template
     entity: "[[extra_light_1]]"
     icon: "[[extra_light_1_icon]]"
@@ -62,6 +62,7 @@ card:
         --mush-chip-font-weight: 400;
         --mush-chip-icon-size: 14px;
       }
+      :host(mushroom-chips-card), mushroom-chips-card { flex: 1 1 auto; min-width: 0; }
       ha-card { background: none; border: none; box-shadow: none; width: 100%; }
       .chip-container { flex-wrap: wrap !important; row-gap: 4px; min-height: 20px; white-space: nowrap; }
       .chip-container > * { flex-shrink: 0; }
@@ -80,9 +81,9 @@ card:
       {% else %}
       .chip-container > mushroom-template-chip:nth-of-type({{ n }}) {
         {% if not first.done %}margin-left: auto;{% set first.done = true %}{% endif %}
-        --mush-chip-padding: 0 8px;
-        --mush-chip-border-radius: 10px;
-        --mush-chip-background: {{ 'color-mix(in srgb, var(--state-light-active-color) 22%, transparent)' if is_state(e, 'on') else 'color-mix(in srgb, var(--secondary-text-color) 12%, transparent)' }};
+        --chip-padding: 0 8px;
+        --chip-border-radius: 10px;
+        --chip-background: {{ 'color-mix(in srgb, var(--state-light-active-color) 22%, transparent)' if is_state(e, 'on') else 'color-mix(in srgb, var(--secondary-text-color) 12%, transparent)' }};
       }
       {% endif %}
       {% endfor %}

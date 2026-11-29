@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=31";
-import { primitives } from "./primitives.js?v=31";
-import { mount } from "./dom.js?v=31";
-import { layoutMode, partition, columnCount, sectionSpan, detailConfig } from "./layout.js?v=31";
+import { sheet, tokens } from "./tokens.js?v=32";
+import { primitives } from "./primitives.js?v=32";
+import { mount } from "./dom.js?v=32";
+import { layoutMode, partition, columnCount, sectionSpan, detailConfig } from "./layout.js?v=32";
 
 const own = sheet(`
 :host { display: grid; gap: var(--ds-gap); padding: var(--ds-space-4); box-sizing: border-box; align-items: start;

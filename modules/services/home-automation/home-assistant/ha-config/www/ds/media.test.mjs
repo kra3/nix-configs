@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -33,8 +33,8 @@ test("recent interleaves types and respects limit", () => {
 test("resume dedupes across servers by series+episode, keeps newer, newest first, limited", () => {
   const a = [{ id: "1", series: "Show", episode: "S1E2", played_at: "2026-11-01T10:00:00Z" }, { id: "2", name: "Movie", played_at: "2026-11-03T10:00:00Z" }];
   const b = [{ id: "x", series: "show", episode: "S1E2", played_at: "2026-11-02T10:00:00Z" }, { id: "y", name: "Other" }];
-  assert.deepEqual(mergeResume([a, b]).map((x) => x.id), ["2", "x", "y"]);
-  assert.equal(mergeResume([a, b], 2).length, 2);
+  assert.deepEqual(mergeResume([{ items: a }, { items: b }]).map((x) => x.id), ["2", "x", "y"]);
+  assert.equal(mergeResume([{ items: a }, { items: b }], 2).length, 2);
 });
 
 test("all-day events parse in the given zone, not UTC", () => {
@@ -183,16 +183,21 @@ test("row subtitle: track artist and album, album artist, type label added by ca
   assert.equal(itemSub({ artist: "X" }, "radio"), "");
 });
 
-test("resume items are tagged with their source, plain entities default to Litefin", () => {
-  const r = mergeResume([{ ...resumeSource({ entity: "e", server: "aiostreams" }), items: [{ id: "a", name: "A" }] }, [{ id: "b", name: "B" }]]);
-  assert.deepEqual(r.map((x) => [x.id, x.server, x.app, x.client]), [["a", "aiostreams", "AIOStreams", "AIOStreams webOS"], ["b", "jellyfin", "Litefin", "Litefin"]]);
-  assert.deepEqual(resumeSource("sensor.x"), { entity: "sensor.x", server: "jellyfin", app: "Litefin", client: "Litefin" });
+test("resume items are tagged with their source and user", () => {
+  const r = mergeResume([{ ...resumeSource({ entity: "e", server: "aiostreams", user: "u" }), items: [{ id: "a", name: "A" }] }, { ...resumeSource("s"), items: [{ id: "b", name: "B" }, null] }]);
+  assert.deepEqual(r.map((x) => [x.id, x.server, x.app, x.client, x.user]), [["a", "aiostreams", "AIOStreams", "AIOStreams", "u"], ["b", "jellyfin", "Litefin", "Litefin", undefined]]);
 });
 
-test("session pick prefers fresh client session, falls back to newest, null when none", () => {
-  const s = [{ Client: "T", Id: "old", LastActivityDate: "2026-01-01T10:00:00Z" }, { Client: "T", Id: "new", LastActivityDate: "2026-01-01T10:05:00Z" }, { Client: "X", Id: "x", LastActivityDate: "2026-01-01T11:00:00Z" }];
-  assert.equal(pickSession(s, "T", Date.parse("2026-01-01T10:04:58Z")).Id, "new");
-  assert.equal(pickSession(s, "T", Date.parse("2026-01-01T12:00:00Z")).Id, "new");
-  assert.equal(pickSession(s, "Q", 0), null);
-  assert.equal(pickSession(null, "T", 0), null);
+test("session pick matches client and device, needs newer activity than the baseline", () => {
+  const s = [{ Client: "T", DeviceName: "TV", Id: "old", LastActivityDate: "2026-01-01T10:00:00Z" }, { Client: "T", DeviceName: "TV", Id: "new", LastActivityDate: "2026-01-01T10:05:00Z" }, { Client: "T", DeviceName: "Phone", Id: "p", LastActivityDate: "2026-01-01T11:00:00Z" }];
+  assert.equal(pickSession(s, "T", "TV").Id, "new");
+  assert.equal(pickSession(s, "T", "TV", Date.parse("2026-01-01T10:04:00Z")).Id, "new");
+  assert.equal(pickSession(s, "T", "TV", Date.parse("2026-01-01T10:05:00Z")), null);
+  assert.equal(pickSession(s, "Q", "TV"), null);
+  assert.equal(pickSession(null, "T", "TV"), null);
+});
+
+test("ids must be 32 hex", () => {
+  assert.ok(isId("a12102000000ec42d2ffffffff000000"));
+  assert.ok(!isId("@evil.example/x") && !isId("../..") && !isId(null) && !isId("abc"));
 });

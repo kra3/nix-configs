@@ -22,6 +22,7 @@ sections:
       receiver: media_player.home_theater_2
       apps:
       - source: YouTube AdFree
+        default: true
         image: /local/tv-icons/youtube-adfree.png
       - source: Litefin
         image: /local/tv-icons/litefin.png
@@ -42,13 +43,17 @@ sections:
     - entity: sensor.jellyfin_resume_kra3
       server: jellyfin
       app: Litefin
+      user: 59f021f97be1428884f11cf6aa103495
     - entity: sensor.jellyfin_resume_home
       server: jellyfin
       app: Litefin
+      user: 21cd98d4f9fa4ea79d25df3289a82e7e
     - entity: sensor.jellyfin_resume_aiostreams
       server: aiostreams
       app: AIOStreams
+      user: ec2cd866a20b4d5984df697f19621110
     tv: media_player.lg_webos_tv_oled77c35la
+    device: OLED77C35LA
     grid_options:
       columns: full
 - type: grid

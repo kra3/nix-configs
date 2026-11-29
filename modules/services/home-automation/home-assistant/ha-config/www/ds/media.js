@@ -37,26 +37,27 @@ export const resumeSource = (s) => {
   const o = typeof s === "string" ? { entity: s } : s;
   const server = o.server === "aiostreams" ? "aiostreams" : "jellyfin";
   const app = o.app || (server === "aiostreams" ? "AIOStreams" : "Litefin");
-  return { entity: o.entity, server, app, client: o.client || (server === "aiostreams" ? "AIOStreams webOS" : app) };
+  return { entity: o.entity, server, app, client: o.client || app, user: o.user };
 };
 
 export const mergeResume = (lists, limit = 10) => {
   const seen = new Map();
   const t = (x) => Date.parse(x.played_at) || 0;
-  for (const l of lists) {
-    const src = Array.isArray(l) ? resumeSource("") : l;
-    for (const it of Array.isArray(l) ? l : l.items || []) {
-      const k = resumeKey(it);
-      if (it && !(seen.has(k) && t(seen.get(k)) >= t(it))) seen.set(k, { ...it, server: src.server, app: src.app, client: src.client });
+  for (const { items, server, app, client, user } of lists) {
+    for (const it of items || []) {
+      const k = it && resumeKey(it);
+      if (it && !(seen.has(k) && t(seen.get(k)) >= t(it))) seen.set(k, { ...it, server, app, client, user });
     }
   }
   return [...seen.values()].sort((a, b) => t(b) - t(a)).slice(0, limit);
 };
 
-export const pickSession = (sessions, client, since, slack = 5000) => {
+export const isId = (x) => typeof x === "string" && /^[0-9a-f]{32}$/i.test(x);
+
+export const pickSession = (sessions, client, device, after = 0) => {
   const t = (x) => Date.parse(x.LastActivityDate) || 0;
-  const mine = (Array.isArray(sessions) ? sessions : []).filter((x) => x.Client === client).sort((a, b) => t(b) - t(a));
-  return mine.find((x) => t(x) >= since - slack) || mine[0] || null;
+  const mine = (Array.isArray(sessions) ? sessions : []).filter((x) => x.Client === client && x.DeviceName === device).sort((a, b) => t(b) - t(a));
+  return mine.length && t(mine[0]) > after ? mine[0] : null;
 };
 
 export const stepVolume = (v, dir, step = 0.02) => Math.min(1, Math.max(0, Math.round(((v ?? 0) + dir * step) * 100) / 100));

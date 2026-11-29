@@ -75,8 +75,14 @@ rest_command:
     content_type: application/json
     timeout: 15
     payload: '{"message_id": "ha", "command": {{ command | tojson }}, "args": {{ args | default({}) | tojson }}}'
-  jellyfin_get:
-    url: https://jellyfin.karunagath.in{{ path }}
+  jellyfin_sessions:
+    url: https://jellyfin.karunagath.in/Sessions
+    method: get
+    headers:
+      Authorization: !secret jellyfin_auth_header
+    timeout: 10
+  jellyfin_item:
+    url: https://jellyfin.karunagath.in/Users/{{ user | urlencode }}/Items/{{ item | urlencode }}
     method: get
     headers:
       Authorization: !secret jellyfin_auth_header
@@ -87,8 +93,14 @@ rest_command:
     headers:
       Authorization: !secret jellyfin_auth_header
     timeout: 10
-  aiostreams_get:
-    url: https://aiostreams.karunagath.in/jellyfin{{ path }}
+  aiostreams_sessions:
+    url: https://aiostreams.karunagath.in/jellyfin/Sessions
+    method: get
+    headers:
+      Authorization: !secret aiostreams_auth_header
+    timeout: 10
+  aiostreams_item:
+    url: https://aiostreams.karunagath.in/jellyfin/Users/{{ user | urlencode }}/Items/{{ item | urlencode }}
     method: get
     headers:
       Authorization: !secret aiostreams_auth_header

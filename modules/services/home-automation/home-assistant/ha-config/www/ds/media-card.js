@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=31";
-import { primitives } from "./primitives.js?v=31";
-import { mount } from "./dom.js?v=31";
-import { clock, dayIn } from "./time.js?v=31";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=31";
+import { sheet, tokens } from "./tokens.js?v=32";
+import { primitives } from "./primitives.js?v=32";
+import { mount } from "./dom.js?v=32";
+import { clock, dayIn } from "./time.js?v=32";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=32";
 
 const own = sheet(`
 :host { display: block; }
@@ -31,6 +31,9 @@ input[type=search] { width: 100%; }
 .app, button.chip, button.tab { min-height: var(--ds-touch); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2); padding: 0 var(--ds-space-3); border: 0; border-radius: 999px; cursor: pointer; touch-action: manipulation;
   background: color-mix(in srgb, var(--secondary-text-color) 12%, var(--card-background-color)); color: var(--primary-text-color); font: var(--ds-label); --mdc-icon-size: 20px; }
 .app { min-width: var(--ds-touch); padding: 0; } .app img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.app.pend, button.p.pend, button.rp.pend { animation: pend 1.2s ease-in-out infinite; box-shadow: 0 0 0 2px var(--primary-color); }
+@keyframes pend { 50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 25%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .app.pend, button.p.pend, button.rp.pend { animation: none; } }
 .app.on, button.tab.on, button.chip.on { background: color-mix(in srgb, var(--primary-color) 22%, var(--card-background-color)); color: var(--primary-text-color); }
 .cmp { display: flex; align-items: center; gap: var(--ds-space-3); width: 100%; min-height: var(--ds-touch); padding: var(--ds-space-1) 0; border: 0; background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; }
 .cmp + .cmp { border-top: 1px solid var(--divider-color); }
@@ -182,7 +185,7 @@ class MediaCard extends HTMLElement {
 
   setConfig(c) {
     if (!["now", "speakers", "compact", "library", "upcoming", "resume"].includes(c?.mode)) throw new Error("media-card: mode must be now, speakers, compact, library, upcoming or resume");
-    if (c.mode === "resume" && (!Array.isArray(c.sources) || !c.tv)) throw new Error("media-card: sources and tv are required");
+    if (c.mode === "resume" && (!Array.isArray(c.sources) || !c.tv || !c.device)) throw new Error("media-card: sources, tv and device are required");
     if (!["upcoming", "resume"].includes(c.mode) && !Array.isArray(c.players)) throw new Error("media-card: players is required");
     if (c.mode === "upcoming" && !Array.isArray(c.calendars)) throw new Error("media-card: calendars is required");
     this._config = c;
@@ -237,7 +240,7 @@ class MediaCard extends HTMLElement {
     if (m === "upcoming") return this._upcomingTick();
     this._sheetRefresh?.();
     if (this._grp && !this._players.some((p) => p.entity === this._grp)) this._grp = null;
-    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._grp, m === "speakers" ? this._tgt() : null, this._compact, this._players.length]);
+    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._grp, m === "speakers" ? this._tgt() : null, this._compact, this._players.length, this._pend]);
     if (key === this._key) return;
     if (this._focused()) { this._pending = true; return; }
     this._key = key;
@@ -343,7 +346,7 @@ class MediaCard extends HTMLElement {
     const m = h("div", "meta");
     const off = s?.state === "off";
     const title = a.media_title || a.app_name || a.source || cap(s?.state || "unavailable");
-    m.append(h("div", "tile__label", p.name), h("div", off ? "tile__sub" : "tile__title", off ? "Off" : title), h("div", "tile__sub", off ? (p.apps ? "TV is off — pick an app to turn it on" : "") : a.media_artist || (a.media_title ? a.app_name || a.source : "") || ""));
+    m.append(h("div", "tile__label", p.name), h("div", off ? "tile__sub" : "tile__title", off ? "Off" : title), h("div", "tile__sub", this._pend?.e === p.entity ? this._pend.text : off ? (p.apps ? "TV is off — pick an app to turn it on" : "") : a.media_artist || (a.media_title ? a.app_name || a.source : "") || ""));
     if (!off && (supports(a, 16) || supports(a, 32))) {
       ar.dataset.swipe = "";
       let x0, y0;
@@ -448,12 +451,43 @@ class MediaCard extends HTMLElement {
   _apps(p, a) {
     const box = h("div", "apps");
     for (const app of p.apps) {
-      const b = h("button", `app${a.source === app.source ? " on" : ""}`); b.type = "button"; b.setAttribute("aria-label", app.source);
+      const pend = this._pend?.e === p.entity && this._pend.source === app.source;
+      const b = h("button", `app${a.source === app.source ? " on" : ""}${pend ? " pend" : ""}`); b.type = "button"; b.setAttribute("aria-label", app.source);
+      if (pend) b.setAttribute("aria-busy", "true");
       if (app.image) { const i = h("img"); i.src = app.image; i.alt = ""; b.append(i); } else b.append(icon(app.icon || "mdi:application"));
-      b.addEventListener("click", () => this._whenOn(p.entity, 20000, () => this._call("media_player", "select_source", { entity_id: p.entity, source: app.source })));
+      b.addEventListener("click", () => this._busy({ e: p.entity, source: app.source }, (say) => this._openApp(p.entity, app.source, say)));
       box.append(b);
     }
     return box;
+  }
+
+  _setPend(v) { this._pend = v; this._key = null; this.hass = this._hass; }
+
+  async _busy(pend, fn) {
+    if (this._pend) return this._toast(`Still opening ${this._pend.source}…`);
+    const say = (text) => { this._setPend({ ...pend, text }); this._toast(text); clearTimeout(this._tt); };
+    say("");
+    let msg = "";
+    try { msg = await fn(say); } catch (x) { msg = x?.message || String(x); }
+    this._setPend(null);
+    this._toast(msg || "");
+  }
+
+  async _openApp(e, src, say) {
+    const st = () => this._hass.states[e];
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const call = (service, data) => this._hass.callService("media_player", service, { entity_id: e, ...data });
+    if (["off", "unavailable"].includes(st()?.state)) {
+      say("Turning on TV…");
+      await call("turn_on");
+      for (const t0 = Date.now(); st()?.state !== "on"; await sleep(500)) if (Date.now() - t0 > 20000) throw new Error("The TV did not turn on");
+    }
+    const source = typeof src === "function" ? src(st().attributes.source) : src;
+    if (!source) return;
+    say(`Opening ${source}…`);
+    if (st().attributes.source === source) return;
+    try { await call("select_source", { source }); } catch (x) { await sleep(2000); await call("select_source", { source }); }
+    for (const t0 = Date.now(); st()?.attributes.source !== source; await sleep(500)) if (Date.now() - t0 > 10000) throw new Error(`The TV did not open ${source}`);
   }
 
   async _whenOn(e, ms, fn) {
@@ -468,11 +502,8 @@ class MediaCard extends HTMLElement {
 
   _power(e, name, apps) {
     const on = this._s(e)?.state !== "off";
-    const wake = () => this._whenOn(e, 20000, () => {
-      const s = this._s(e)?.attributes.source;
-      const def = (apps.find((x) => x.default) || apps.find((x) => x.source === "Litefin") || apps[0]).source;
-      if (!apps.some((x) => x.source === s && !x.console)) return this._call("media_player", "select_source", { entity_id: e, source: def });
-    });
+    const def = apps?.length && (apps.find((x) => x.default) || apps[0]).source;
+    const wake = () => this._busy({ e, source: def }, (say) => this._openApp(e, (s) => (apps.some((x) => x.source === s && !x.console) ? null : def), say));
     return ibtn("mdi:power", `${name} power ${on ? "off" : "on"}`, () => (on || !apps?.length ? this._call("media_player", on ? "turn_off" : "turn_on", { entity_id: e }) : wake()), on ? "pw on" : "pw");
   }
 
@@ -639,7 +670,7 @@ class MediaCard extends HTMLElement {
     if (!it) return this._lastRow.replaceChildren();
     const sp = this._name(this._tgt()), mt = it.media_type, label = `Play ${it.name} on ${sp}`;
     const r = h("div", "tr"); r.style.borderTop = "0";
-    const b = h("button", "rp"); b.type = "button"; b.setAttribute("aria-label", label);
+    const b = h("button", `rp${pendCls(it)}`); b.type = "button"; if (pendCls(it)) b.setAttribute("aria-busy", "true"); b.setAttribute("aria-label", label);
     const m = h("div", "meta"); m.append(h("b", "", it.name), h("small", "", `Last played · ${sp}`));
     b.append(this._thumb(it, mt, "art sm"), m);
     b.addEventListener("click", () => this._playItem(it, mt));
@@ -894,14 +925,15 @@ class MediaCard extends HTMLElement {
   _renderResume() {
     const items = mergeResume(this._config.sources.map(resumeSource).map((s) => ({ ...s, items: this._hass.states[s.entity]?.attributes?.items || [] })));
     const c = this._compact, open = teaserOpen(store.get(this._openPref()), c);
-    const key = JSON.stringify([items, c, open]);
+    const key = JSON.stringify([items, c, open, this._pend?.id]);
     if (key === this._key) return;
     this._key = key;
     const t = h("div", `tile${c ? " cpt" : ""}`);
     const title = "Continue watching";
     t.append(c ? this._hdr(`${title} · ${items.length}`, open, () => { store.set(this._openPref(), open ? "0" : "1"); this._renderResume(); }) : h("div", "tile__title", title));
     if (!items.length) { t.append(h("div", "note", "Nothing in progress")); this._wrap.replaceChildren(t); return; }
-    const go = (it) => this._whenOn(this._config.tv, 20000, () => this._resume(it));
+    const go = (it) => this._busy({ e: this._config.tv, source: it.app, id: it.id }, (say) => this._resume(it, say));
+    const pendCls = (it) => (this._pend?.id === it.id ? " pend" : "");
     const label = (it) => `Resume ${it.series || it.name} ${it.episode || ""}, ${it.pct || 0}%`;
     const poster = (it, cls) => {
       const a = h("div", cls);
@@ -923,7 +955,7 @@ class MediaCard extends HTMLElement {
     } else {
       const g = h("div", "posters");
       for (const it of items) {
-        const b = h("button", "p"); b.type = "button";
+        const b = h("button", `p${pendCls(it)}`); b.type = "button"; if (pendCls(it)) b.setAttribute("aria-busy", "true");
         b.append(poster(it, "art"), bar(it), h("b", "", it.series || it.name), h("small", "", it.episode ? `${it.episode} · ${it.name}` : ""));
         b.setAttribute("aria-label", label(it));
         b.addEventListener("click", () => go(it));
@@ -934,25 +966,25 @@ class MediaCard extends HTMLElement {
     this._wrap.replaceChildren(t);
   }
 
-  async _resume(it) {
-    const say = (m) => this._toast(m);
-    const rc = (svc, data) => this._resp("rest_command", `${it.server}_${svc}`, data).then((r) => unwrap(r));
-    const since = Date.now();
-    say(`Opening ${it.app}…`);
-    await this._call("media_player", "select_source", { entity_id: this._config.tv, source: it.app });
+  async _resume(it, say) {
+    const tv = this._config.tv, dev = this._config.device;
+    const rc = (svc, data) => this._resp("rest_command", `${it.server}_${svc}`, data).then(unwrap);
+    const sessions = () => rc("sessions", {});
+    if (!isId(it.id) || !isId(it.user)) throw new Error("Could not read the saved position");
+    const warm = this._s(tv)?.state === "on" && this._s(tv).attributes.source === it.app;
+    const base = warm ? 0 : Date.parse(pickSession(await sessions().catch(() => null), it.client, dev)?.LastActivityDate) || 0;
+    await this._openApp(tv, it.app, say);
     let ses = null;
-    try {
-      for (let n = 0; n < 13 && !ses; n++) {
-        await new Promise((r) => setTimeout(r, 2000));
-        const l = await rc("get", { path: "/Sessions" }).catch(() => null);
-        const cand = pickSession(l, it.client, since);
-        if (cand && Date.parse(cand.LastActivityDate) >= since - 5000) ses = cand;
-      }
-      if (!ses) throw new Error("no session");
-      const d = await rc("get", { path: `/Users/${encodeURIComponent(ses.UserId)}/Items/${encodeURIComponent(it.id)}` });
-      await this._resp("rest_command", `${it.server}_play`, { session: ses.Id, item: it.id, ticks: d?.UserData?.PlaybackPositionTicks || 0 });
-      say(`Resuming ${it.series || it.name} on TV`);
-    } catch (e) { say(`Could not reach ${it.app} on the TV`); }
+    for (let n = 0; n < 13 && !ses; n++) {
+      if (n) await new Promise((r) => setTimeout(r, 2000));
+      ses = pickSession(await sessions().catch(() => null), it.client, dev, base);
+    }
+    if (!ses || !isId(ses.Id)) throw new Error(`Could not reach ${it.app} on the TV`);
+    const d = await rc("item", { user: it.user, item: it.id }).catch(() => null);
+    const ticks = d?.UserData?.PlaybackPositionTicks;
+    if (!Number.isInteger(ticks)) throw new Error("Could not read the saved position");
+    try { await this._resp("rest_command", `${it.server}_play`, { session: ses.Id, item: it.id, ticks }); } catch (x) { throw new Error("The TV did not accept play"); }
+    return `Resuming ${it.series || it.name} on TV`;
   }
 
   _upcomingTick() {

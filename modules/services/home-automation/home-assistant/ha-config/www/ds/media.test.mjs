@@ -130,8 +130,8 @@ test("tracks parse with joined artists and proxied image", () => {
   assert.equal(parseTracks([TRACK], BASE, "podcast_episode")[0].media_type, "podcast_episode");
 });
 
-test("up next slices after current_index using item index, with media_item fallbacks", () => {
-  const q = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ queue_item_id: `q${i}`, index: i, name: `n${i}`, media_item: i === 3 ? TRACK : { artists: [] } }));
+test("up next slices after current_index by queue position, with media_item fallbacks", () => {
+  const q = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ queue_item_id: `q${i}`, name: `n${i}`, media_item: i === 3 ? TRACK : { artists: [] } }));
   const r = upNextItems(q, 2, BASE, 3);
   assert.deepEqual(r.map((x) => x.id), ["q3", "q4", "q5"]);
   assert.equal(r[0].artist, "A, B");

@@ -103,5 +103,5 @@ export const DETAIL = {
 export const detailArgs = (uri) => { const u = parseUri(uri); return u && { item_id: u.id, provider_instance_id_or_domain: u.provider }; };
 
 export const upNextItems = (items, currentIndex, base, n = 5) =>
-  (Array.isArray(items) ? items : []).filter((x) => x.index > currentIndex).slice(0, n)
+  (Array.isArray(items) ? items : []).map((x, i) => ({ ...x, index: i })).filter((x) => x.index > currentIndex).slice(0, n)
     .map((x) => ({ id: x.queue_item_id, index: x.index, name: x.name || x.media_item?.name, artist: names(x), image: imageUrl(base, x) }));

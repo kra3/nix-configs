@@ -22,11 +22,11 @@ resources:
     type: module
   - url: /local/mode-switch-card.js?v=20
     type: module
-  - url: /local/comfort-card.js?v=25
+  - url: /local/comfort-card.js?v=26
     type: module
-  - url: /local/maintenance-cards.js?v=25
+  - url: /local/maintenance-cards.js?v=26
     type: module
-  - url: /local/climate-room-card.js?v=25
+  - url: /local/climate-room-card.js?v=26
     type: module
   - url: /local/home-hero-card.js?v=28
     type: module
@@ -48,25 +48,25 @@ resources:
     type: module
   - url: /local/community/lovelace-auto-entities/auto-entities.js?v=@lovelace-auto-entities@
     type: module
-  - url: /local/ds/command-centre-view.js?v=25
+  - url: /local/ds/command-centre-view.js?v=26
     type: module
-  - url: /local/ds/attention-pills-card.js?v=25
+  - url: /local/ds/attention-pills-card.js?v=26
     type: module
-  - url: /local/ds/room-rows-card.js?v=25
+  - url: /local/ds/room-rows-card.js?v=26
     type: module
-  - url: /local/ds/area-room-card.js?v=25
+  - url: /local/ds/area-room-card.js?v=26
     type: module
-  - url: /local/ds/cost-list-card.js?v=25
+  - url: /local/ds/cost-list-card.js?v=26
     type: module
-  - url: /local/ds/situation-stack-card.js?v=25
+  - url: /local/ds/situation-stack-card.js?v=26
     type: module
-  - url: /local/ds/living-plan-card.js?v=25
+  - url: /local/ds/living-plan-card.js?v=26
     type: module
-  - url: /local/ds/glance-strip-card.js?v=25
+  - url: /local/ds/glance-strip-card.js?v=26
     type: module
-  - url: /local/ds/action-row-card.js?v=25
+  - url: /local/ds/action-row-card.js?v=26
     type: module
-  - url: /local/ds/media-card.js?v=25
+  - url: /local/ds/media-card.js?v=26
     type: module
 dashboards:
   lovelace-map:

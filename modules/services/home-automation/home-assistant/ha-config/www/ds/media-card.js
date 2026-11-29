@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=25";
-import { primitives } from "./primitives.js?v=25";
-import { mount } from "./dom.js?v=25";
-import { clock, dayIn } from "./time.js?v=25";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems } from "./media.js?v=25";
+import { sheet, tokens } from "./tokens.js?v=26";
+import { primitives } from "./primitives.js?v=26";
+import { mount } from "./dom.js?v=26";
+import { clock, dayIn } from "./time.js?v=26";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems } from "./media.js?v=26";
 
 const own = sheet(`
 :host { display: block; }
@@ -529,7 +529,7 @@ class MediaCard extends HTMLElement {
       const nodes = [];
       for (const [label, items] of sections) if (items.length) { if (label) nodes.push(h("div", "tile__label sec", label)); nodes.push(this._tiles(items, tab)); }
       if (!nodes.length) nodes.push(h("div", "note", "Nothing here yet"));
-      if (tab !== "recent") nodes.push(this._browseBlock(tab));
+      if (tab !== "recent") nodes.unshift(this._browseBlock(tab));
       this._body.replaceChildren(...nodes);
     } catch (e) {
       if (!stale()) this._body.replaceChildren(h("div", "note", `Could not load: ${e?.message || e}`));
@@ -664,7 +664,6 @@ class MediaCard extends HTMLElement {
 
   _browseBlock(tab) {
     const box = h("div");
-    const b = h("button", "chip", "Browse all"); b.type = "button"; b.style.marginTop = "var(--ds-space-3)";
     const res = h("div");
     const q = h("input"); q.type = "search"; q.placeholder = "Search"; q.setAttribute("aria-label", "Search");
     let filter = "all", seq = 0;
@@ -691,8 +690,8 @@ class MediaCard extends HTMLElement {
     };
     let timer;
     q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 300); });
-    b.addEventListener("click", () => { b.remove(); q.style.margin = "var(--ds-space-3) 0 var(--ds-space-2)"; box.prepend(q, chips); paint(); run(); });
-    box.append(b, res);
+    q.style.marginBottom = "var(--ds-space-2)";
+    box.append(q, chips, res); paint();
     return box;
   }
 

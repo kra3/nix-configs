@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=33";
-import { primitives } from "./primitives.js?v=33";
-import { mount } from "./dom.js?v=33";
-import { clock, dayIn } from "./time.js?v=33";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=33";
+import { sheet, tokens } from "./tokens.js?v=34";
+import { primitives } from "./primitives.js?v=34";
+import { mount } from "./dom.js?v=34";
+import { clock, dayIn } from "./time.js?v=34";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=34";
 
 const own = sheet(`
 :host { display: block; }
@@ -465,7 +465,7 @@ class MediaCard extends HTMLElement {
 
   async _busy(pend, fn) {
     if (this._pend) return this._toast(`Still opening ${this._pend.source}…`);
-    const say = (text) => { this._setPend({ ...pend, text }); this._toast(text); clearTimeout(this._tt); };
+    const say = (text) => { this._setPend({ ...pend, text }); this._toast(this._config.mode === "resume" ? text : ""); clearTimeout(this._tt); };
     say("");
     let msg = "";
     try { msg = await fn(say); } catch (x) { msg = x?.message || String(x); }

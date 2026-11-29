@@ -161,9 +161,12 @@ sections:
         name: Bedtime
         icon: mdi:shield-moon
         when:
-          entities:
+        - entities:
           - alarm_control_panel.vasudha_secure
           state: disarmed
+        - entities:
+          - binary_sensor.bedtime_window
+          state: 'on'
         tap:
           service: script.alarm_force_arm_night
           confirm: Arm the alarm for the night? Any open door or window is bypassed.

@@ -31,7 +31,8 @@ sections:
         icon: mdi:sony-playstation
     - entity: media_player.ma_home_theater
       name: Living room
-      icon: mdi:home-theater
+      icon: mdi:theater
+      receiver: media_player.home_theater_2
       ma: true
     - entity: media_player.kitchen_speaker
       name: Kitchen
@@ -40,10 +41,6 @@ sections:
     - entity: media_player.office_speaker
       name: Office
       icon: mdi:speaker-wireless
-      ma: true
-    - entity: media_player.ma_lg_webos_tv_oled77c35la
-      name: TV speakers
-      icon: mdi:television-speaker
       ma: true
     grid_options:
       columns: full
@@ -61,9 +58,6 @@ sections:
       ma: true
     - entity: media_player.office_speaker
       name: Office
-      ma: true
-    - entity: media_player.ma_lg_webos_tv_oled77c35la
-      name: TV speakers
       ma: true
     grid_options:
       columns: full

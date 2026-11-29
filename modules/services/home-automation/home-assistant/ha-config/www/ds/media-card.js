@@ -27,6 +27,9 @@ input[type=range] { flex: 1; min-width: 120px; min-height: var(--ds-touch); acce
 select, input[type=search] { min-height: var(--ds-touch); box-sizing: border-box; padding: 0 var(--ds-space-3); border-radius: 999px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font: var(--ds-body); max-width: 100%; }
 input[type=search] { width: 100%; }
 .apps, .chips, .tabs { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
+.tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.tabs::-webkit-scrollbar { display: none; }
+button.tab { flex: none; scroll-snap-align: start; }
 .app, button.chip, button.tab { min-height: var(--ds-touch); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2); padding: 0 var(--ds-space-3); border: 0; border-radius: 999px; cursor: pointer; touch-action: manipulation;
   background: color-mix(in srgb, var(--secondary-text-color) 12%, var(--card-background-color)); color: var(--primary-text-color); font: var(--ds-label); --mdc-icon-size: 20px; }
 .app { min-width: var(--ds-touch); padding: 0; } .app img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
@@ -47,6 +50,7 @@ button.p .bar { margin-top: var(--ds-space-1); }
 button.p b, button.p small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } button.p small { font-weight: 400; color: var(--secondary-text-color); }
 .ev { display: flex; gap: var(--ds-space-3); align-items: baseline; min-height: var(--ds-touch); padding: var(--ds-space-2) 0; border-top: 1px solid var(--divider-color); }
 .ev:first-of-type { border-top: 0; }
+.ev .what ha-icon { --mdc-icon-size: 18px; vertical-align: -3px; margin-right: var(--ds-space-2); color: var(--secondary-text-color); }
 .ev .when { flex: none; width: 96px; color: var(--secondary-text-color); } .ev .what { min-width: 0; overflow-wrap: anywhere; }
 `);
 
@@ -55,6 +59,9 @@ const TABS = [["radio", "Radio"], ["playlist", "Playlists"], ["audiobook", "Audi
 const TTL = 5 * 60 * 1000;
 const VIEW = ["media_title", "media_artist", "app_name", "source", "volume_level", "is_volume_muted", "group_members", "entity_picture", "sound_mode"];
 const view = (s) => s && [s.state, ...VIEW.map((k) => s.attributes?.[k])];
+const CAL_ICON = { radarr: "mdi:movie-open", sonarr: "mdi:television-classic" };
+const cap = (x) => (x ? x[0].toUpperCase() + x.slice(1) : "");
+const listsKey = (e) => `media-card:lists:${e}`;
 const live = (s) => s?.state === "playing" || s?.state === "paused";
 
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -191,7 +198,9 @@ class MediaCard extends HTMLElement {
     const ar = h("div", "art");
     if (art) { const i = h("img"); i.src = art; i.alt = ""; i.style.cssText = "width:100%;height:100%;object-fit:cover"; ar.append(i); } else ar.append(icon(p.icon || "mdi:speaker"));
     const m = h("div", "meta");
-    m.append(h("div", "tile__label", p.name), h("div", "tile__title", a.media_title || (live(s) ? "Playing" : s?.state || "unavailable")), h("div", "tile__sub", a.media_artist || a.app_name || a.source || ""));
+    const off = s?.state === "off";
+    const title = a.media_title || a.app_name || a.source || cap(s?.state || "unavailable");
+    m.append(h("div", "tile__label", p.name), h("div", off ? "tile__sub" : "tile__title", off ? "Off" : title), h("div", "tile__sub", off ? (p.apps ? "TV is off — pick an app to turn it on" : "") : a.media_artist || (a.media_title ? a.app_name || a.source : "") || ""));
     top.append(ar, m);
     t.append(top);
     if (a.media_duration && a.media_position != null) {
@@ -201,12 +210,12 @@ class MediaCard extends HTMLElement {
       const f = h("i"); f.style.width = `${(100 * pos) / a.media_duration}%`; bar.append(f); t.append(bar);
     }
     const ctl = h("div", "ctl");
-    ctl.append(
+    if (!off) ctl.append(
       ibtn("mdi:skip-previous", "Previous", () => this._call("media_player", "media_previous_track", { entity_id: p.entity })),
       ibtn(s?.state === "playing" ? "mdi:pause" : "mdi:play", s?.state === "playing" ? "Pause" : "Play", () => this._call("media_player", "media_play_pause", { entity_id: p.entity }), "main"),
       ibtn("mdi:skip-next", "Next", () => this._call("media_player", "media_next_track", { entity_id: p.entity })),
     );
-    if (a.volume_level != null) {
+    if (!off && a.volume_level != null) {
       const v = h("input"); v.type = "range"; v.min = 0; v.max = 100; v.value = Math.round(a.volume_level * 100); v.setAttribute("aria-label", `${p.name} volume`);
       v.addEventListener("change", () => { this._call("media_player", "volume_set", { entity_id: p.entity, volume_level: v.value / 100 }); v.blur(); });
       ctl.append(v);
@@ -215,7 +224,7 @@ class MediaCard extends HTMLElement {
     t.append(ctl);
     if (p.apps) t.append(this._apps(p, a));
     if (p.receiver) t.append(this._receiver(p.receiver));
-    if (p.ma) t.append(this._moveGroup(p, a));
+    if (p.ma && !off) t.append(this._moveGroup(p, a));
     return t;
   }
 
@@ -224,15 +233,25 @@ class MediaCard extends HTMLElement {
     for (const app of p.apps) {
       const b = h("button", `app${a.source === app.source ? " on" : ""}`); b.type = "button"; b.setAttribute("aria-label", app.source);
       if (app.image) { const i = h("img"); i.src = app.image; i.alt = ""; b.append(i); } else b.append(icon(app.icon || "mdi:application"));
-      b.addEventListener("click", () => this._call("media_player", "select_source", { entity_id: p.entity, source: app.source }));
+      b.addEventListener("click", () => this._whenOn(p.entity, 20000, () => this._call("media_player", "select_source", { entity_id: p.entity, source: app.source })));
       box.append(b);
     }
     return box;
   }
 
-  _select(label, options, value, fn) {
+  async _whenOn(e, ms, fn) {
+    try {
+      if (this._hass.states[e]?.state === "off") {
+        await this._call("media_player", "turn_on", { entity_id: e });
+        for (const t0 = Date.now(); this._hass.states[e]?.state !== "on"; await new Promise((r) => setTimeout(r, 500))) if (Date.now() - t0 > ms) throw new Error("did not turn on");
+      }
+      await fn();
+    } catch (x) { this._toast(`Could not do that: ${x?.message || x}`); }
+  }
+
+  _select(label, options, value, fn, empty = label) {
     const s = h("select"); s.setAttribute("aria-label", label);
-    const ph = h("option", "", label); ph.value = ""; s.append(ph);
+    const ph = h("option", "", empty); ph.value = ""; s.append(ph);
     for (const [v, n] of options) { const o = h("option", "", n); o.value = v; s.append(o); }
     s.value = value && options.some(([v]) => v === value) ? value : "";
     s.addEventListener("change", () => { if (s.value) fn(s.value); s.blur(); });
@@ -244,15 +263,25 @@ class MediaCard extends HTMLElement {
     return ibtn("mdi:power", `${name} power ${on ? "off" : "on"}`, () => this._call("media_player", on ? "turn_off" : "turn_on", { entity_id: e }), on ? "pw on" : "pw");
   }
 
+  _lists(r, a) {
+    const k = listsKey(r);
+    try {
+      if (a.source_list?.length || a.sound_mode_list?.length) localStorage.setItem(k, JSON.stringify({ source_list: a.source_list, sound_mode_list: a.sound_mode_list }));
+      else return JSON.parse(localStorage.getItem(k)) || {};
+    } catch (e) { /* storage unavailable */ }
+    return a;
+  }
+
   _receiver(r) {
     const s = this._s(r);
     const a = s?.attributes || {};
+    const l = this._lists(r, a);
+    const on = s?.state === "on";
     const box = h("div", "ctl");
     box.append(h("span", "tile__label", "Receiver"), this._power(r, "Receiver"));
-    if (s?.state !== "on") return box;
-    const call = (service, data) => this._call("media_player", service, { entity_id: r, ...data });
-    if (a.source_list?.length) box.append(this._select("Input", a.source_list.map((x) => [x, x]), a.source, (v) => call("select_source", { source: v })));
-    if (a.sound_mode_list?.length) box.append(this._select("Sound mode", a.sound_mode_list.map((x) => [x, x]), a.sound_mode, (v) => call("select_sound_mode", { sound_mode: v })));
+    const call = (service, data) => this._whenOn(r, 15000, () => this._call("media_player", service, { entity_id: r, ...data }));
+    if (l.source_list?.length) box.append(this._select("Input", l.source_list.map((x) => [x, x]), on ? a.source : "", (v) => call("select_source", { source: v }), on ? "Input" : "Input · Off"));
+    if (l.sound_mode_list?.length) box.append(this._select("Sound", l.sound_mode_list.map((x) => [x, x]), on ? a.sound_mode : "", (v) => call("select_sound_mode", { sound_mode: v }), on ? "Sound" : "Sound · Off"));
     return box;
   }
 
@@ -387,19 +416,7 @@ class MediaCard extends HTMLElement {
       const bar = h("div", "bar"); const f = h("i"); f.style.width = `${it.pct || 0}%`; bar.append(f);
       b.append(a, bar, h("b", "", it.series || it.name), h("small", "", it.episode ? `${it.episode} · ${it.name}` : ""));
       b.setAttribute("aria-label", `Resume ${it.series || it.name} ${it.episode || ""}, ${it.pct || 0}%`);
-      b.addEventListener("click", async () => {
-        const tv = this._config.tv;
-        try {
-          if (this._hass.states[tv]?.state === "off") {
-            await this._call("media_player", "turn_on", { entity_id: tv });
-            for (let n = 0; this._hass.states[tv]?.state !== "on"; n++) {
-              if (n >= 40) throw new Error("TV did not turn on");
-              await new Promise((r) => setTimeout(r, 500));
-            }
-          }
-          await this._call("media_player", "select_source", { entity_id: tv, source: this._config.app || "Litefin" });
-        } catch (e) { this._toast(`Could not start: ${e?.message || e}`); }
-      });
+      b.addEventListener("click", () => this._whenOn(this._config.tv, 20000, () => this._call("media_player", "select_source", { entity_id: this._config.tv, source: this._config.app || "Litefin" })));
       g.append(b);
     }
     this._wrap.replaceChildren(g);
@@ -431,7 +448,7 @@ class MediaCard extends HTMLElement {
     const ymd = allDay ? e.start : ymdIn(d, tz);
     const label = ymd === today ? "Today" : ymd === ymdIn(new Date(startMs(today, tz) + 36 * 36e5), tz) ? "Tomorrow" : dayIn(d, tz, { weekday: "short", day: "numeric", month: "short" });
     const row = h("div", "ev");
-    row.append(h("span", "when", allDay ? label : `${label} ${clock(d, tz)}`), h("span", "what", `${e.summary} · ${e.calendar.split(".")[1]}`));
+    row.append(h("span", "when", allDay ? label : `${label} ${clock(d, tz)}`), h("span", "what", icon(CAL_ICON[e.calendar.split(".")[1]] || "mdi:calendar"), document.createTextNode(e.summary)));
     return row;
   }
 }

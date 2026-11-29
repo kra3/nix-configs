@@ -213,7 +213,7 @@ sections:
         icon: mdi:television
       - entity: media_player.ma_home_theater
         name: Living room
-        icon: mdi:home-theater
+        icon: mdi:theater
       - entity: media_player.kitchen_speaker
         name: Kitchen
         icon: mdi:speaker

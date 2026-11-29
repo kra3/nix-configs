@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.audiobookshelf = {
         containerConfig = {
-          image = "ghcr.io/advplyr/audiobookshelf:v3@sha256:bd07e1b01842f8f44d3447e6dc412e6e9c1c0e89a85f8b0defb76d68f7a131d1";
+          image = "ghcr.io/advplyr/audiobookshelf:v3@sha256:a47847471532e2a47f3ff9bc17723d406404f07628b0a5d41b5c0572e38da3ca";
           user = "1000:2000";
           dropCapabilities = [ "ALL" ];
           # No publishPorts: see services/media/acquisition/radarr.nix — nginx

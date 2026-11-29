@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=28";
-import { primitives } from "./primitives.js?v=28";
-import { mount } from "./dom.js?v=28";
-import { clock, dayIn } from "./time.js?v=28";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=28";
+import { sheet, tokens } from "./tokens.js?v=29";
+import { primitives } from "./primitives.js?v=29";
+import { mount } from "./dom.js?v=29";
+import { clock, dayIn } from "./time.js?v=29";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=29";
 
 const own = sheet(`
 :host { display: block; }
@@ -623,7 +623,7 @@ class MediaCard extends HTMLElement {
       try {
         const lists = await Promise.all(Object.keys(ICON).map(async (t) => (await this._cached(`recent:${t}`, async () => (await this._lib({ media_type: t, order_by: "last_played_desc", limit: 10 }))?.items || [])).map((x) => ({ ...x, media_type: x.media_type || t }))));
         this._last = pickLast(lists);
-      } catch (e) { this._last = null; }
+      } catch (e) { return; }
     }
     this._paintLast();
   }
@@ -946,7 +946,7 @@ class MediaCard extends HTMLElement {
       const r = await this._cached(`upcoming:${day}`, () => this._resp("calendar", "get_events", { start_date_time: new Date(from).toISOString(), end_date_time: new Date(from + 14 * 864e5).toISOString() }, { entity_id: this._config.calendars }));
       const ev = mergeEvents(r, 5, tz);
       t.replaceChildren(head, ...(ev.length ? ev.map((e) => this._event(e, tz, day)) : [h("div", "note", "Nothing in the next 14 days")]));
-    } catch (e) { t.replaceChildren(head, h("div", "note", `Could not load: ${e?.message || e}`)); }
+    } catch (e) { this._upAt = 0; t.replaceChildren(head, h("div", "note", `Could not load: ${e?.message || e}`)); }
     this._wrap.replaceChildren(t);
   }
 
@@ -955,7 +955,8 @@ class MediaCard extends HTMLElement {
     const ymd = allDay ? e.start : ymdIn(d, tz);
     const label = ymd === today ? "Today" : ymd === ymdIn(new Date(startMs(today, tz) + 36 * 36e5), tz) ? "Tomorrow" : dayIn(d, tz, { weekday: "short", day: "numeric", month: "short" });
     const row = h("div", "ev");
-    row.append(h("span", "when", allDay ? label : `${label} ${clock(d, tz)}`), h("span", "what", icon(CAL_ICON[e.calendar.split(".")[1]] || "mdi:calendar"), document.createTextNode(e.summary)));
+    const what = h("span", "what"); what.append(icon(CAL_ICON[e.calendar.split(".")[1]] || "mdi:calendar"), document.createTextNode(e.summary));
+    row.append(h("span", "when", allDay ? label : `${label} ${clock(d, tz)}`), what);
     return row;
   }
 }

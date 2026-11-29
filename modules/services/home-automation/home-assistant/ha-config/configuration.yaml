@@ -74,7 +74,7 @@ rest_command:
       Authorization: !secret ma_api_auth
     content_type: application/json
     timeout: 15
-    payload: '{"message_id": "ha", "command": "{{ command }}", "args": {{ args | default({}) | tojson }}}'
+    payload: '{"message_id": "ha", "command": {{ command | tojson }}, "args": {{ args | default({}) | tojson }}}'
   announce_hallway:
     url: http://10.3.2.1:8098/say
     method: post

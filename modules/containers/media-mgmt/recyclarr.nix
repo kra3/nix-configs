@@ -266,7 +266,6 @@
       }
       // flakeLib.quadlet.mkNetworkDeps {
         networkServices = [ "media-mgmt-network.service" ];
-        restart = "on-failure";
       };
     };
 }

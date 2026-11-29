@@ -7,8 +7,11 @@ cc_rail: collapsed
 sections:
 - !include ../rail.yaml
 - type: grid
-  column_span: 2
   cards:
+  - type: heading
+    heading: Watch
+    icon: mdi:television
+    heading_style: title
   - type: custom:media-card
     mode: now
     ma_base: https://ma.karunagath.in
@@ -30,10 +33,31 @@ sections:
         image: /local/tv-icons/aiostreams.png
       - source: PlayStation 5
         icon: mdi:sony-playstation
+    grid_options:
+      columns: full
+  - type: custom:media-card
+    mode: resume
+    sources:
+    - sensor.jellyfin_resume_kra3
+    - sensor.jellyfin_resume_home
+    - sensor.jellyfin_resume_aiostreams
+    tv: media_player.lg_webos_tv_oled77c35la
+    app: Litefin
+    grid_options:
+      columns: full
+- type: grid
+  cards:
+  - type: heading
+    heading: Listen
+    icon: mdi:music
+    heading_style: title
+  - type: custom:media-card
+    mode: speakers
+    ma_base: https://ma.karunagath.in
+    players:
     - entity: media_player.ma_home_theater
       name: Living room
       icon: mdi:theater
-      receiver: media_player.home_theater_2
       ma: true
     - entity: media_player.kitchen_speaker
       name: Kitchen
@@ -45,8 +69,6 @@ sections:
       ma: true
     grid_options:
       columns: full
-- type: grid
-  cards:
   - type: custom:media-card
     mode: library
     ma_base: https://ma.karunagath.in
@@ -65,20 +87,6 @@ sections:
       columns: full
 - type: grid
   cards:
-  - type: heading
-    heading: Continue watching
-    icon: mdi:play-circle-outline
-    heading_style: title
-  - type: custom:media-card
-    mode: resume
-    sources:
-    - sensor.jellyfin_resume_kra3
-    - sensor.jellyfin_resume_home
-    - sensor.jellyfin_resume_aiostreams
-    tv: media_player.lg_webos_tv_oled77c35la
-    app: Litefin
-    grid_options:
-      columns: full
   - type: custom:media-card
     mode: upcoming
     calendars:

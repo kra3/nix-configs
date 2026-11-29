@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=26";
-import { primitives } from "./primitives.js?v=26";
-import { mount } from "./dom.js?v=26";
-import { clock, dayIn } from "./time.js?v=26";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems } from "./media.js?v=26";
+import { sheet, tokens } from "./tokens.js?v=27";
+import { primitives } from "./primitives.js?v=27";
+import { mount } from "./dom.js?v=27";
+import { clock, dayIn } from "./time.js?v=27";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js?v=27";
 
 const own = sheet(`
 :host { display: block; }
@@ -26,10 +26,8 @@ const own = sheet(`
 input[type=range] { flex: 1; min-width: 120px; min-height: var(--ds-touch); accent-color: var(--primary-color); }
 select, input[type=search] { min-height: var(--ds-touch); box-sizing: border-box; padding: 0 var(--ds-space-3); border-radius: 999px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font: var(--ds-body); max-width: 100%; }
 input[type=search] { width: 100%; }
+[hidden] { display: none !important; }
 .apps, .chips, .tabs { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
-.tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
-.tabs::-webkit-scrollbar { display: none; }
-button.tab { flex: none; scroll-snap-align: start; }
 .app, button.chip, button.tab { min-height: var(--ds-touch); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2); padding: 0 var(--ds-space-3); border: 0; border-radius: 999px; cursor: pointer; touch-action: manipulation;
   background: color-mix(in srgb, var(--secondary-text-color) 12%, var(--card-background-color)); color: var(--primary-text-color); font: var(--ds-label); --mdc-icon-size: 20px; }
 .app { min-width: var(--ds-touch); padding: 0; } .app img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
@@ -41,6 +39,7 @@ button.tab { flex: none; scroll-snap-align: start; }
 button.t { display: flex; flex-direction: column; gap: var(--ds-space-1); min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: var(--ds-label); text-align: left; cursor: pointer; touch-action: manipulation; }
 button.t .art { width: 100%; height: auto; aspect-ratio: 1; }
 button.t span:last-child { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.stack { display: flex; flex-direction: column; gap: var(--ds-space-3); min-width: 0; }
 .sec { margin: var(--ds-space-2) 0 var(--ds-space-2); }
 .note { color: var(--secondary-text-color); }
 .posters { color: var(--primary-text-color); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr)); gap: var(--ds-space-3); }
@@ -72,13 +71,26 @@ button.si.on { background: color-mix(in srgb, var(--primary-color) 22%, var(--ca
 .tr .mb { position: static; flex: none; background: none; width: var(--ds-touch); height: var(--ds-touch); }
 button.rp { flex: 1; min-width: 0; min-height: var(--ds-touch); display: flex; align-items: center; gap: var(--ds-space-3); padding: 0; border: 0; background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; }
 button.rp .meta b, button.un .meta b { display: block; font-weight: 600; } button.rp .meta small, button.un .meta small { display: block; color: var(--secondary-text-color); font-weight: 400; }
-.upn { display: flex; gap: var(--ds-space-2); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
-.upn::-webkit-scrollbar { display: none; }
-button.un { flex: none; width: 160px; min-height: var(--ds-touch); display: flex; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-1); border: 0; border-radius: var(--ds-space-3); scroll-snap-align: start; cursor: pointer; touch-action: manipulation; text-align: left;
+.upn { display: flex; flex-direction: column; gap: var(--ds-space-1); }
+button.un { width: 100%; min-height: var(--ds-touch); display: flex; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-1); border: 0; border-radius: var(--ds-space-3); cursor: pointer; touch-action: manipulation; text-align: left;
   background: color-mix(in srgb, var(--secondary-text-color) 12%, var(--card-background-color)); color: inherit; font: var(--ds-label); }
 button.un .meta { min-width: 0; }
 .menu { position: absolute; top: 46px; right: 4px; z-index: 3; min-width: 160px; padding: var(--ds-space-1); border-radius: var(--ds-space-3); background: var(--card-background-color);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--primary-text-color) 30%, transparent); border: 1px solid var(--divider-color); }
+.hdr { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-2); width: 100%; min-height: var(--ds-touch); padding: 0; border: 0; background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; --mdc-icon-size: 24px; }
+.hdr > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbar { display: flex; align-items: center; gap: var(--ds-space-2); width: 100%; min-height: var(--ds-touch); box-sizing: border-box; padding: 0 var(--ds-space-3); border-radius: 999px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--secondary-text-color); font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; --mdc-icon-size: 20px; }
+.art.md { width: 48px; height: 48px; border-radius: var(--ds-space-2); --mdc-icon-size: 24px; }
+.art.po { width: 32px; height: 48px; border-radius: var(--ds-space-1); --mdc-icon-size: 18px; }
+.sheet.full { max-width: 640px; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+.sheet.full .sl { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--ds-space-2); }
+.srow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-1) 0; border-top: 1px solid var(--divider-color); }
+.srow > b { flex: 1; min-width: 80px; }
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--primary-color); transform-origin: bottom; animation: eq 900ms ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-delay: -300ms; } .eq i:nth-child(3) { animation-delay: -600ms; }
+@keyframes eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .eq i { animation: none; } }
 .ev { display: flex; gap: var(--ds-space-3); align-items: baseline; min-height: var(--ds-touch); padding: var(--ds-space-2) 0; border-top: 1px solid var(--divider-color); }
 .ev:first-of-type { border-top: 0; }
 .ev .what ha-icon { --mdc-icon-size: 18px; vertical-align: -3px; margin-right: var(--ds-space-2); color: var(--secondary-text-color); }
@@ -94,6 +106,9 @@ const CAL_ICON = { radarr: "mdi:movie-open", sonarr: "mdi:television-classic" };
 const cap = (x) => (x ? x[0].toUpperCase() + x.slice(1) : "");
 const listsKey = (e) => `media-card:lists:${e}`;
 const live = (s) => s?.state === "playing" || s?.state === "paused";
+const TARGET = "media-card:target";
+const SEARCHES = "media-card:searches";
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } } };
 
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const icon = (name, cls = "") => { const i = document.createElement("ha-icon"); i.setAttribute("icon", name); if (cls) i.className = cls; i.setAttribute("aria-hidden", "true"); return i; };
@@ -106,21 +121,65 @@ class MediaCard extends HTMLElement {
     r.innerHTML = `<div class="wrap"></div><div class="note" role="status" hidden></div>`;
     r.addEventListener("focusout", () => setTimeout(() => this._pending && !this._focused() && this._flush()));
     this._cache = new Map();
-    this._open = null;
     this._grp = null;
   }
 
+  connectedCallback() {
+    this._onTarget = (e) => { if (e.detail !== this._picked) { this._picked = e.detail; this._targetChanged(); } };
+    window.addEventListener("media-target", this._onTarget);
+    this._ro = new ResizeObserver(() => this._measure());
+    this._ro.observe(this);
+    this._measure();
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener("media-target", this._onTarget);
+    this._ro?.disconnect();
+  }
+
+  _measure() {
+    const c = isCompact(this.getBoundingClientRect().width);
+    if (c === this._compact) return;
+    this._compact = c;
+    if (this._hass) this._relayout();
+  }
+
+  _relayout() {
+    const m = this._config.mode;
+    if (m === "library") this._applyLib();
+    else if (m === "resume") { this._key = null; this._renderResume(); }
+    else if (m === "speakers") this._flush();
+  }
+
+  _targetChanged() {
+    if (!this._hass) return;
+    if (this._config.mode === "speakers") this._flush();
+    else if (this._config.mode === "library") { this._paintLast(); this._searchUpdate?.(); }
+  }
+
+  _pick(e) {
+    this._picked = e;
+    store.set(TARGET, e);
+    window.dispatchEvent(new CustomEvent("media-target", { detail: e }));
+    this._targetChanged();
+  }
+
+  _tgt() {
+    const pool = this._players.filter((p) => this._config.mode === "speakers" || p.ma);
+    return pool.some((p) => p.entity === this._picked) ? this._picked : defaultTarget(pool.filter((p) => p.ma), this._hass.states);
+  }
+
   setConfig(c) {
-    if (!["now", "compact", "library", "upcoming", "resume"].includes(c?.mode)) throw new Error("media-card: mode must be now, compact, library, upcoming or resume");
+    if (!["now", "speakers", "compact", "library", "upcoming", "resume"].includes(c?.mode)) throw new Error("media-card: mode must be now, speakers, compact, library, upcoming or resume");
     if (c.mode === "resume" && (!Array.isArray(c.sources) || !c.tv)) throw new Error("media-card: sources and tv are required");
     if (!["upcoming", "resume"].includes(c.mode) && !Array.isArray(c.players)) throw new Error("media-card: players is required");
     if (c.mode === "upcoming" && !Array.isArray(c.calendars)) throw new Error("media-card: calendars is required");
     this._config = c;
     this._key = null;
     this._tab = "radio";
-    this._picked = null;
-    this._browse = false;
-    this._q = "";
+    this._picked = store.get(TARGET);
+    this._filled = false;
+    this._last = undefined;
     this._built = false;
     this._upAt = 0;
   }
@@ -129,7 +188,7 @@ class MediaCard extends HTMLElement {
   getGridOptions() { return { columns: "full", min_columns: 3 }; }
 
   get _wrap() { return this.shadowRoot.querySelector(".wrap"); }
-  get _players() { const c = this._config.players; return this._config.mode === "now" && this._hass ? [...c, ...extraPlayers(this._hass.states, c)] : c; }
+  get _players() { const c = this._config.players; return this._config.mode === "speakers" && this._hass ? [...c, ...extraPlayers(this._hass.states, c)] : c; }
   _s(e) { return this._hass.states[e]; }
   _name(e) { return this._players.find((p) => p.entity === e)?.name || this._s(e)?.attributes?.friendly_name || e; }
   _art(s) {
@@ -165,13 +224,13 @@ class MediaCard extends HTMLElement {
     if (m === "library") return this._libHass();
     if (m === "resume") return this._renderResume();
     if (m === "upcoming") return this._upcomingTick();
-    if (live(h.states[this._open]) || (this._open && !this._players.some((p) => p.entity === this._open))) this._open = null;
+    this._sheetRefresh?.();
     if (this._grp && !this._players.some((p) => p.entity === this._grp)) this._grp = null;
-    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._open, this._grp, this._players.length]);
+    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._grp, m === "speakers" ? this._tgt() : null, this._compact, this._players.length]);
     if (key === this._key) return;
     if (this._focused()) { this._pending = true; return; }
     this._key = key;
-    if (m === "compact") this._renderCompact(); else this._renderNow();
+    if (m === "compact") this._renderCompact(); else if (m === "speakers") this._renderSpeakers(); else this._renderNow();
   }
 
   _renderCompact() {
@@ -217,14 +276,22 @@ class MediaCard extends HTMLElement {
   }
 
   _renderNow() {
+    const g = h("div", "np");
+    g.append(...this._players.map((p) => this._card(p)));
+    this._wrap.replaceChildren(g);
+  }
+
+  _eq() {
+    const e = h("span", "eq"); e.setAttribute("aria-hidden", "true");
+    e.append(h("i"), h("i"), h("i"));
+    return e;
+  }
+
+  _renderSpeakers() {
     const st = this._hass.states;
     const ps = this._players;
-    const ordered = orderPlayers(ps, st);
-    const act = ordered.filter((p) => live(st[p.entity]) || p.entity === this._open);
-    const idle = ordered.filter((p) => !live(st[p.entity]));
-    const out = [];
-    if (act.length) { const g = h("div", "np"); g.append(...act.map((p) => this._card(p))); out.push(g); }
-    const row = h("div", "chips");
+    const cur = ps.find((p) => p.entity === this._tgt());
+    const row = h("div", "chips"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Speakers");
     if (this._grp) {
       const lead = ps.find((p) => p.entity === this._grp);
       const members = st[lead.entity]?.attributes?.group_members || [];
@@ -240,21 +307,21 @@ class MediaCard extends HTMLElement {
       done.addEventListener("click", () => { this._grp = null; this._flush(); });
       row.append(done);
     } else {
-      for (const p of idle) {
+      for (const p of ps) {
         const n = (st[p.entity]?.attributes?.group_members?.length || 0) - 1;
-        const b = this._chip(p, `chip${p.entity === this._open ? " on" : ""}`, `${p.name}, ${st[p.entity]?.state || "unavailable"}${p.ma ? ", hold to group" : ""}`,
-          () => { this._open = this._open === p.entity ? null : p.entity; this._flush(); });
-        b.setAttribute("aria-pressed", p.entity === this._open);
+        const on = p.entity === cur?.entity;
+        const b = this._chip(p, `chip${on ? " on" : ""}`, `${p.name}, ${st[p.entity]?.state || "unavailable"}${p.ma ? ", hold to group" : ""}`, () => this._pick(p.entity));
+        b.setAttribute("aria-pressed", on);
+        if (st[p.entity]?.state === "playing") b.append(this._eq());
         if (n > 0) b.append(h("span", "n", `+${n}`));
         if (p.ma) this._hold(b, () => { this._grp = p.entity; this._flush(); });
         row.append(b);
       }
     }
-    if (row.children.length) out.push(row);
-    this._wrap.replaceChildren(...out);
+    this._wrap.replaceChildren(row, ...(cur ? [this._card(cur, true)] : []));
   }
 
-  _card(p) {
+  _card(p, spk) {
     const s = this._s(p.entity);
     const a = s?.attributes || {};
     const t = h("div", "tile");
@@ -293,11 +360,15 @@ class MediaCard extends HTMLElement {
     );
     if (!off && a.volume_level != null) ctl.append(...this._stepper(p, a, t));
     if (p.apps) ctl.append(this._power(p.entity, p.name));
+    if (spk && p.ma && !off && this._players.some((x) => x.ma && x.entity !== p.entity)) {
+      const b = h("button", "chip", "Speakers ▾"); b.type = "button"; b.setAttribute("aria-haspopup", "dialog");
+      b.addEventListener("click", () => this._speakersSheet(p, b));
+      ctl.append(b);
+    }
     t.append(ctl);
     if (p.apps) t.append(this._apps(p, a));
     if (p.receiver) t.append(this._receiver(p.receiver));
-    if (p.ma && !off && live(s) && this._api()) t.append(this._upNext(p, a));
-    if (p.ma && !off) t.append(this._moveGroup(p, a));
+    if (spk && p.ma && !off && live(s) && this._api()) t.append(this._upNext(p, a));
     return t;
   }
 
@@ -316,7 +387,7 @@ class MediaCard extends HTMLElement {
         pct.textContent = `${Math.round(v * 100)}%`;
         this._call("media_player", "volume_set", { entity_id: p.entity, volume_level: v });
       });
-      if (can) this._hold(b, (e) => this._volOverlay(p, a, tile, e.pointerId), 400);
+      if (can && tile) this._hold(b, (e) => this._volOverlay(p, a, tile, e.pointerId), 400);
       return b;
     };
     return [btn(-1), pct, btn(1)];
@@ -380,15 +451,6 @@ class MediaCard extends HTMLElement {
     } catch (x) { this._toast(`Could not do that: ${x?.message || x}`); }
   }
 
-  _select(label, options, value, fn, empty = label) {
-    const s = h("select"); s.setAttribute("aria-label", label);
-    const ph = h("option", "", empty); ph.value = ""; s.append(ph);
-    for (const [v, n] of options) { const o = h("option", "", n); o.value = v; s.append(o); }
-    s.value = value && options.some(([v]) => v === value) ? value : "";
-    s.addEventListener("change", () => { if (s.value) fn(s.value); s.blur(); });
-    return s;
-  }
-
   _power(e, name) {
     const on = this._s(e)?.state !== "off";
     return ibtn("mdi:power", `${name} power ${on ? "off" : "on"}`, () => this._call("media_player", on ? "turn_off" : "turn_on", { entity_id: e }), on ? "pw on" : "pw");
@@ -417,21 +479,39 @@ class MediaCard extends HTMLElement {
   }
 
   _picker(label, list, value, fn) {
-    const b = h("button", "chip", value ? `${label}: ${value}` : `${label} · Off`); b.type = "button";
+    const b = h("button", "chip", `${label} · ${value || "Off"} ▾`); b.type = "button";
     b.setAttribute("aria-haspopup", "dialog");
     b.addEventListener("click", () => this._openSheet(label, list, value, fn, b));
     return b;
   }
 
-  _openSheet(title, list, value, fn, opener) {
-    if (this._sheetOpen) return;
+  _shell(title, opener, cls = "") {
+    if (this._sheetOpen) return null;
     this._sheetOpen = true;
-    const bg = h("div", "sheet-bg"), panel = h("div", "sheet"), sl = h("div", "sl");
-    panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); panel.setAttribute("aria-label", title);
-    const sh = h("div", "sh"); sh.append(h("span", "tile__title", title), ibtn("mdi:close", "Close", () => close()));
+    const bg = h("div", "sheet-bg"), panel = h("div", `sheet ${cls}`), sl = h("div", "sl"), sh = h("div", "sh");
+    panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); panel.setAttribute("aria-label", typeof title === "string" ? title : "Search");
+    sh.append(typeof title === "string" ? h("span", "tile__title", title) : title, ibtn("mdi:close", "Close", () => close()));
+    panel.append(sh, sl);
+    bg.append(panel);
+    const key = (e) => { if (e.key === "Escape") close(); };
+    const close = () => {
+      window.removeEventListener("keydown", key);
+      bg.remove(); this._sheetOpen = false; this._sheetRefresh = null; this._onPlayed = null; this._searchUpdate = null;
+      if (this._pending) this._flush();
+      opener?.isConnected && opener.focus();
+    };
+    bg.addEventListener("pointerdown", (e) => { if (e.target === bg) close(); });
+    window.addEventListener("keydown", key);
+    this.shadowRoot.append(bg);
+    return { panel, sl, close };
+  }
+
+  _openSheet(title, list, value, fn, opener) {
+    const sh = this._shell(title, opener);
+    if (!sh) return;
+    const { panel, sl, close } = sh;
     const items = list.map((x) => { const b = h("button", `si${x === value ? " on" : ""}`, x); b.type = "button"; if (x === value) b.setAttribute("aria-current", "true"); b.addEventListener("click", () => { close(); fn(x); }); return b; });
     sl.append(...items);
-    panel.append(sh, sl);
     if (list.length > 12) {
       sl.classList.add("az");
       const idx = letterIndex(list), letters = Object.keys(idx).sort(), az = h("div", "azs");
@@ -446,63 +526,103 @@ class MediaCard extends HTMLElement {
       az.addEventListener("pointermove", (e) => { if (az.hasPointerCapture(e.pointerId)) go(e); });
       panel.append(az);
     }
-    bg.append(panel);
-    const key = (e) => { if (e.key === "Escape") close(); };
-    const close = () => {
-      window.removeEventListener("keydown", key);
-      bg.remove(); this._sheetOpen = false;
-      if (this._pending) this._flush();
-      opener?.isConnected && opener.focus();
-    };
-    bg.addEventListener("pointerdown", (e) => { if (e.target === bg) close(); });
-    window.addEventListener("keydown", key);
-    this.shadowRoot.append(bg);
     (items.find((b) => b.classList.contains("on")) || items[0])?.focus();
   }
 
-  _moveGroup(p, a) {
-    const box = h("div", "ctl");
-    const others = this._players.filter((x) => x.ma && x.entity !== p.entity);
-    box.append(this._select("Move to", others.map((x) => [x.entity, x.name]), "", (v) => this._call("music_assistant", "transfer_queue", { entity_id: v, source_player: p.entity })));
-    const members = a.group_members || [];
-    box.append(this._select("Group with", others.filter((x) => !members.includes(x.entity)).map((x) => [x.entity, x.name]), "", (v) => this._call("media_player", "join", { entity_id: p.entity, group_members: [v] })));
-    if (members.length > 1) {
-      const b = h("button", "chip", "Ungroup"); b.type = "button";
-      b.addEventListener("click", () => this._call("media_player", "unjoin", { entity_id: p.entity }));
-      box.append(b);
-    }
-    return box;
+  _speakersSheet(p, opener) {
+    const sh = this._shell("Speakers", opener);
+    if (!sh) return;
+    let last;
+    const paint = () => {
+      const members = this._s(p.entity)?.attributes?.group_members || [];
+      const others = this._players.filter((x) => x.ma && x.entity !== p.entity);
+      const key = JSON.stringify([members, others.map((x) => view(this._s(x.entity)))]);
+      if (key === last) return;
+      last = key;
+      sh.sl.replaceChildren(...others.map((x) => {
+        const xa = this._s(x.entity)?.attributes || {};
+        const inG = members.includes(x.entity);
+        const r = h("div", "srow");
+        const g = h("button", `chip${inG ? " on" : ""}`, inG ? "Grouped" : "Group"); g.type = "button"; g.setAttribute("aria-pressed", inG); g.setAttribute("aria-label", `${x.name}, ${inG ? "in group, tap to remove" : "tap to add"}`);
+        g.addEventListener("click", () => (inG ? this._call("media_player", "unjoin", { entity_id: x.entity }) : this._call("media_player", "join", { entity_id: p.entity, group_members: [x.entity] })));
+        const mv = h("button", "chip", "Move here"); mv.type = "button"; mv.setAttribute("aria-label", `Move queue to ${x.name}`);
+        mv.addEventListener("click", () => { sh.close(); this._call("music_assistant", "transfer_queue", { entity_id: x.entity, source_player: p.entity }); });
+        r.append(h("b", "", x.name), g, ...(xa.volume_level != null ? this._stepper(x, xa, null) : []), mv);
+        return r;
+      }));
+    };
+    this._sheetRefresh = paint;
+    paint();
+    sh.sl.querySelector("button")?.focus();
   }
 
   _libHass() {
     if (!this._built) { this._built = true; this._buildLib(); }
-    const d = defaultTarget(this._players.filter((p) => p.ma), this._hass.states);
-    if (!this._picked && this._sel && this._sel.value !== d) this._sel.value = d;
+    const t = this._tgt();
+    if (t !== this._lastT) { this._lastT = t; this._paintLast(); this._searchUpdate?.(); }
   }
 
-  get _target() { return this._sel?.value || this._picked; }
+  _hdr(title, open, toggle) {
+    const b = h("button", "hdr"); b.type = "button"; b.setAttribute("aria-expanded", open);
+    b.append(h("span", "tile__title", title), icon(open ? "mdi:chevron-up" : "mdi:chevron-down"));
+    b.addEventListener("click", toggle);
+    return b;
+  }
+
+  _openPref() { return `media-card:open:${this._config.mode}`; }
 
   _buildLib() {
-    const head = h("div", "head");
-    head.append(h("div", "tile__title", "Play something"));
-    const ma = this._players.filter((p) => p.ma);
-    this._sel = h("select"); this._sel.setAttribute("aria-label", "Play in");
-    for (const p of ma) { const o = h("option", "", p.name); o.value = p.entity; this._sel.append(o); }
-    this._sel.value = defaultTarget(ma, this._hass.states);
-    this._sel.addEventListener("change", () => { this._picked = this._sel.value; });
-    head.append(this._sel);
+    this._hd = h("div");
+    const bar = h("button", "sbar"); bar.type = "button"; bar.setAttribute("aria-haspopup", "dialog");
+    bar.append(icon("mdi:magnify"), h("span", "", "Search music, radio, podcasts"));
+    bar.addEventListener("click", () => this._openSearch(bar));
+    this._lastRow = h("div");
     const tabs = h("div", "tabs"); tabs.setAttribute("role", "tablist");
     for (const [id, label] of TABS) {
       const b = h("button", "tab", label); b.type = "button"; b.dataset.id = id; b.setAttribute("role", "tab");
-      b.addEventListener("click", () => { this._tab = id; this._browse = false; this._q = ""; this._fillLib(); });
+      b.addEventListener("click", () => { this._tab = id; this._fillLib(); });
       tabs.append(b);
     }
     this._tabs = tabs;
     this._body = h("div");
+    this._full = h("div", "stack"); this._full.append(tabs, this._body);
     this._status = h("div", "note"); this._status.setAttribute("role", "status");
-    const t = h("div", "tile"); t.append(head, tabs, this._body, this._status);
+    const t = h("div", "tile"); t.append(this._hd, bar, this._lastRow, this._full, this._status);
     this._wrap.replaceChildren(t);
-    this._fillLib();
+    this._applyLib();
+  }
+
+  _applyLib() {
+    const c = this._compact, open = teaserOpen(store.get(this._openPref()), c);
+    this._hd.replaceChildren(c ? this._hdr("Play something", open, () => { store.set(this._openPref(), open ? "0" : "1"); this._applyLib(); }) : h("div", "tile__title", "Play something"));
+    this._lastRow.hidden = !(c && !open);
+    this._full.hidden = !open;
+    if (open && !this._filled) { this._filled = true; this._fillLib(); }
+    if (c && !open) this._loadLast();
+  }
+
+  async _loadLast() {
+    if (this._last === undefined) {
+      try {
+        const lists = await Promise.all(Object.keys(ICON).map(async (t) => (await this._cached(`recent:${t}`, async () => (await this._lib({ media_type: t, order_by: "last_played_desc", limit: 10 }))?.items || [])).map((x) => ({ ...x, media_type: x.media_type || t }))));
+        this._last = pickLast(lists);
+      } catch (e) { this._last = null; }
+    }
+    this._paintLast();
+  }
+
+  _paintLast() {
+    const it = this._last;
+    if (!this._lastRow) return;
+    if (!it) return this._lastRow.replaceChildren();
+    const sp = this._name(this._tgt()), mt = it.media_type, label = `Play ${it.name} on ${sp}`;
+    const r = h("div", "tr"); r.style.borderTop = "0";
+    const b = h("button", "rp"); b.type = "button"; b.setAttribute("aria-label", label);
+    const m = h("div", "meta"); m.append(h("b", "", it.name), h("small", "", `Last played · ${sp}`));
+    b.append(this._thumb(it, mt, "art sm"), m);
+    b.addEventListener("click", () => this._playItem(it, mt));
+    r.append(b, ibtn("mdi:play", label, () => this._playItem(it, mt)));
+    this._lastRow.replaceChildren(r);
   }
 
   async _fillLib() {
@@ -529,7 +649,6 @@ class MediaCard extends HTMLElement {
       const nodes = [];
       for (const [label, items] of sections) if (items.length) { if (label) nodes.push(h("div", "tile__label sec", label)); nodes.push(this._tiles(items, tab)); }
       if (!nodes.length) nodes.push(h("div", "note", "Nothing here yet"));
-      if (tab !== "recent") nodes.unshift(this._browseBlock(tab));
       this._body.replaceChildren(...nodes);
     } catch (e) {
       if (!stale()) this._body.replaceChildren(h("div", "note", `Could not load: ${e?.message || e}`));
@@ -543,12 +662,13 @@ class MediaCard extends HTMLElement {
   _closeMenu() { this._menuClose?.(); }
 
   async _playItem(it, mt, enqueue = "replace") {
-    const target = this._target;
+    const target = this._tgt();
     const verb = { replace: "Playing", next: "Playing next", add: "Added to queue" }[enqueue];
     try {
       await this._hass.callService("music_assistant", "play_media", { entity_id: target, media_id: it.uri, media_type: mt, ...(enqueue === "replace" ? {} : { enqueue }) });
       for (const k of this._cache.keys()) if (k.startsWith("upnext:")) this._cache.delete(k);
       this._status.textContent = `${verb}: ${it.name} · ${this._name(target)}`;
+      this._onPlayed?.();
     } catch (e) { this._status.textContent = `Could not play: ${e?.message || e}`; }
   }
 
@@ -585,34 +705,34 @@ class MediaCard extends HTMLElement {
     return a;
   }
 
-  _tile(it, tab) {
+  _tile(it, tab, drillTo) {
     const mt = it.media_type || tab;
     const w = h("div", "tw");
     const b = h("button", "t"); b.type = "button";
     b.append(this._thumb(it, mt), h("span", "", it.name));
     const drill = this._api() && DETAIL[mt] && detailArgs(it.uri);
     b.setAttribute("aria-label", `${drill ? "Open" : "Play"} ${it.name}`);
-    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } if (drill) this._detail(it, mt); else this._playItem(it, mt); });
+    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } if (drill) (drillTo || ((x, t) => this._detail(x, t)))(it, mt); else this._playItem(it, mt); });
     this._hold(b, () => this._openMenu(w, it, mt));
     w.append(b, this._more(w, it, mt));
     return w;
   }
 
-  _tiles(items, tab) {
+  _tiles(items, tab, drillTo) {
     const g = h("div", "grid");
-    g.append(...items.map((it) => this._tile(it, tab)));
+    g.append(...items.map((it) => this._tile(it, tab, drillTo)));
     return g;
   }
 
-  async _detail(it, mt) {
+  async _detail(it, mt, body = this._body, onBack = () => this._fillLib()) {
     const cfg = DETAIL[mt], args = detailArgs(it.uri), base = this._config.ma_base || "", tok = (this._tok = {});
-    const back = ibtn("mdi:arrow-left", "Back", () => { this._closeMenu(); this._fillLib(); });
+    const back = ibtn("mdi:arrow-left", "Back", () => { this._closeMenu(); onBack(); });
     const all = h("button", "chip on", "Play all"); all.type = "button";
     all.addEventListener("click", () => this._playItem(it, mt));
     const t = h("div", "tile__title", it.name); t.style.cssText = "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
     const head = h("div", "head"); head.style.flexWrap = "nowrap"; head.append(back, t, all);
     const list = h("div"); list.append(h("div", "note", "Loading"));
-    this._body.replaceChildren(head, list);
+    body.replaceChildren(head, list);
     try {
       const [tracks, albums] = await Promise.all([
         this._cached(`d:${it.uri}`, async () => parseTracks(await this._ma(cfg.tracks[0], args), base, cfg.tracks[1])),
@@ -620,7 +740,7 @@ class MediaCard extends HTMLElement {
       ]);
       if (tok !== this._tok) return;
       const out = [];
-      if (albums.length) out.push(h("div", "tile__label sec", "Albums"), this._tiles(albums, "album"));
+      if (albums.length) out.push(h("div", "tile__label sec", "Albums"), this._tiles(albums, "album", (a, t) => this._detail(a, t, body, () => this._detail(it, mt, body, onBack))));
       if (tracks.length) out.push(h("div", "tile__label sec", mt === "artist" ? "Top tracks" : mt === "podcast" ? "Episodes" : "Tracks"), ...tracks.map((x) => this._row(x)));
       list.replaceChildren(...(out.length ? out : [h("div", "note", "Nothing here")]));
     } catch (e) { if (tok === this._tok) list.replaceChildren(h("div", "note", `Could not load: ${e?.message || e}`)); }
@@ -640,7 +760,7 @@ class MediaCard extends HTMLElement {
   }
 
   _upNext(p, a) {
-    const box = h("div", "upn"); box.hidden = true;
+    const box = h("div"); box.hidden = true;
     const base = this._config.ma_base || "";
     this._cached(`upnext:${p.entity}:${a.media_title}`, async () => {
       const qid = await this._qid(p.entity);
@@ -649,72 +769,147 @@ class MediaCard extends HTMLElement {
       return { qid, list: upNextItems(items, q?.current_index ?? -1, base) };
     }).then(({ qid, list }) => {
       if (!list.length) return;
-      box.hidden = false; box.setAttribute("aria-label", "Up next");
-      box.append(...list.map((x) => {
+      box.hidden = false;
+      const rows = h("div", "upn"); rows.setAttribute("aria-label", "Up next");
+      rows.append(...list.map((x) => {
         const b = h("button", "un"); b.type = "button"; b.setAttribute("aria-label", `Play ${x.name} now`);
         const m = h("div", "meta"); m.append(h("b", "", x.name), h("small", "", x.artist));
-        m.firstChild.style.cssText = m.lastChild.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
         b.append(this._thumb(x, "track", "art sm"), m);
         b.addEventListener("click", () => this._ma("player_queues/play_index", { queue_id: qid, index: x.index }).catch((e) => this._toast(`Could not skip: ${e?.message || e}`)));
         return b;
       }));
+      if (!this._compact) return box.append(rows);
+      rows.hidden = !this._unOpen;
+      const line = h("button", "hdr"); line.type = "button"; line.setAttribute("aria-expanded", !rows.hidden);
+      const ch = icon(rows.hidden ? "mdi:chevron-right" : "mdi:chevron-down");
+      line.append(h("span", "", `Up next: ${[list[0].name, list[0].artist].filter(Boolean).join(" · ")}`), ch);
+      line.addEventListener("click", () => { this._unOpen = !this._unOpen; rows.hidden = !this._unOpen; line.setAttribute("aria-expanded", this._unOpen); ch.setAttribute("icon", this._unOpen ? "mdi:chevron-down" : "mdi:chevron-right"); });
+      box.append(line, rows);
     }).catch(() => {});
     return box;
   }
 
-  _browseBlock(tab) {
-    const box = h("div");
-    const res = h("div");
-    const q = h("input"); q.type = "search"; q.placeholder = "Search"; q.setAttribute("aria-label", "Search");
-    let filter = "all", seq = 0;
+  _openSearch(opener) {
+    const who = h("button", "chip"); who.type = "button"; who.setAttribute("aria-expanded", "false");
+    const sh = this._shell(who, opener, "full");
+    if (!sh) return;
+    this._onPlayed = sh.close;
+    const spk = h("div", "chips"); spk.hidden = true;
+    for (const p of this._players.filter((x) => x.ma)) {
+      const c = this._chip(p, "chip", p.name, () => { this._pick(p.entity); spk.hidden = true; who.setAttribute("aria-expanded", "false"); });
+      c.dataset.e = p.entity;
+      spk.append(c);
+    }
+    const paintWho = () => {
+      who.textContent = `Playing on ${this._name(this._tgt())} ▾`;
+      for (const c of spk.children) { const on = c.dataset.e === this._tgt(); c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); }
+    };
+    who.addEventListener("click", () => { spk.hidden = !spk.hidden; who.setAttribute("aria-expanded", !spk.hidden); });
+    this._searchUpdate = paintWho;
+    const q = h("input"); q.type = "search"; q.placeholder = "Search music, radio, podcasts"; q.setAttribute("aria-label", "Search");
     const chips = h("div", "chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "Filter results");
-    const paint = () => { for (const c of chips.children) { c.classList.toggle("on", c.dataset.f === filter); c.setAttribute("aria-pressed", c.dataset.f === filter); } };
+    const ctrls = h("div", "stack"), res = h("div");
+    let filter = "all", fav = false, seq = 0, timer, recents = [];
+    try { const r = JSON.parse(store.get(SEARCHES)); if (Array.isArray(r)) recents = r; } catch (e) { /* none yet */ }
+    const paint = () => { for (const c of chips.children) { const on = c.dataset.fav ? fav : c.dataset.f === filter; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); } };
     for (const [id, label] of FILTERS) {
       const c = h("button", "chip", label); c.type = "button"; c.dataset.f = id;
       c.addEventListener("click", () => { filter = id; paint(); run(); });
       chips.append(c);
     }
+    const fc = h("button", "chip", "★ Favourites"); fc.type = "button"; fc.dataset.fav = "1";
+    fc.addEventListener("click", () => { fav = !fav; paint(); run(); });
+    chips.append(fc);
+    const row = (it) => {
+      const mt = it.media_type, r = h("div", "tr"), b = h("button", "rp"); b.type = "button";
+      const m = h("div", "meta");
+      m.append(h("b", "", it.name), h("small", "", [itemSub(it, mt), filter === "all" ? FILTERS.find((f) => f[0] === mt)?.[1] : ""].filter(Boolean).join(" · ")));
+      b.append(this._thumb(it, mt, "art md"), m);
+      const drill = this._api() && DETAIL[mt] && detailArgs(it.uri);
+      b.setAttribute("aria-label", `${drill ? "Open" : "Play"} ${it.name}`);
+      b.addEventListener("click", () => {
+        if (b._held) { b._held = false; return; }
+        if (drill) { ctrls.hidden = true; this._detail(it, mt, res, () => { ctrls.hidden = false; run(); }); } else this._playItem(it, mt);
+      });
+      this._hold(b, () => this._openMenu(r, it, mt));
+      r.append(b, ibtn("mdi:play", `Play ${it.name}`, () => this._playItem(it, mt)), this._more(r, it, mt));
+      return r;
+    };
     const run = async () => {
-      const mine = ++seq, term = q.value.trim();
-      const show = (n) => { if (mine === seq) res.replaceChildren(n); };
+      const mine = ++seq, term = q.value.trim(), type = searchTypes(filter);
+      const show = (...n) => { if (mine === seq) res.replaceChildren(...n); };
+      show(h("div", "note", "Loading"));
       try {
-        let items;
         if (term) {
-          const type = searchTypes(filter);
-          items = parseSearch(await this._cached(`s:${filter}:${term}`, () => this._resp("music_assistant", "search", { config_entry_id: this._config.ma_entry, name: term, ...(type ? { media_type: [type] } : {}), limit: 20 })));
-        } else if (filter === "all") {
-          items = await this._cached(`all:${tab}`, async () => (await this._lib({ media_type: tab, order_by: "name", limit: 60 }))?.items || []);
-        } else return show(h("div", "note", "Type to search"));
-        show(items.length ? this._tiles(items, tab) : h("div", "note", "No matches"));
+          let items = parseSearch(await this._cached(`s:${filter}:${term}`, () => this._resp("music_assistant", "search", { config_entry_id: this._config.ma_entry, name: term, ...(type ? { media_type: [type] } : {}), limit: 20 })));
+          if (fav) items = favOnly(items);
+          if (mine !== seq) return;
+          if (!items.length) return show(h("div", "note", "No matches"));
+          recents = pushRecent(recents, term);
+          store.set(SEARCHES, JSON.stringify(recents));
+          return show(...items.map(row));
+        }
+        const nodes = [];
+        if (recents.length) {
+          const rc = h("div", "chips");
+          for (const t of recents) { const b = h("button", "chip", t); b.type = "button"; b.addEventListener("click", () => { q.value = t; run(); }); rc.append(b); }
+          nodes.push(h("div", "tile__label sec", "Recent searches"), rc);
+        }
+        const types = type ? [type] : FILTERS.slice(1).map((f) => f[2]);
+        const lists = await Promise.all(types.map(async (t) => (await this._cached(`sfav:${t}`, async () => (await this._lib({ media_type: t, favorite: true, order_by: "name", limit: type ? 30 : 6 }))?.items || [])).map((x) => ({ ...x, media_type: x.media_type || t, favorite: true }))));
+        const favs = mergeRecent(lists, 30);
+        nodes.push(h("div", "tile__label sec", "Favourites"), ...(favs.length ? favs.map(row) : [h("div", "note", "No favourites yet")]));
+        show(...nodes);
       } catch (e) { show(h("div", "note", `Could not load: ${e?.message || e}`)); }
     };
-    let timer;
     q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 300); });
-    q.style.marginBottom = "var(--ds-space-2)";
-    box.append(q, chips, res); paint();
-    return box;
+    ctrls.append(q, chips);
+    sh.sl.append(spk, ctrls, res);
+    paint(); paintWho(); run();
+    q.focus();
   }
 
   _renderResume() {
     const items = mergeResume(this._config.sources.map((e) => this._hass.states[e]?.attributes?.items || []));
-    const key = JSON.stringify(items);
+    const c = this._compact, open = teaserOpen(store.get(this._openPref()), c);
+    const key = JSON.stringify([items, c, open]);
     if (key === this._key) return;
     this._key = key;
-    if (!items.length) { this._wrap.replaceChildren(h("div", "note", "Nothing in progress")); return; }
-    const g = h("div", "posters");
-    for (const it of items) {
-      const b = h("button", "p"); b.type = "button";
-      const a = h("div", "art");
+    const t = h("div", "tile");
+    const title = "Continue watching";
+    t.append(c ? this._hdr(`${title} · ${items.length}`, open, () => { store.set(this._openPref(), open ? "0" : "1"); this._renderResume(); }) : h("div", "tile__title", title));
+    if (!items.length) { t.append(h("div", "note", "Nothing in progress")); this._wrap.replaceChildren(t); return; }
+    const go = () => this._whenOn(this._config.tv, 20000, () => this._call("media_player", "select_source", { entity_id: this._config.tv, source: this._config.app || "Litefin" }));
+    const label = (it) => `Resume ${it.series || it.name} ${it.episode || ""}, ${it.pct || 0}%`;
+    const poster = (it, cls) => {
+      const a = h("div", cls);
       const i = h("img"); i.src = it.image; i.alt = ""; i.loading = "lazy"; i.style.cssText = "width:100%;height:100%;object-fit:cover";
       i.addEventListener("error", () => a.replaceChildren(icon("mdi:movie")));
       a.append(i);
-      const bar = h("div", "bar"); const f = h("i"); f.style.width = `${it.pct || 0}%`; bar.append(f);
-      b.append(a, bar, h("b", "", it.series || it.name), h("small", "", it.episode ? `${it.episode} · ${it.name}` : ""));
-      b.setAttribute("aria-label", `Resume ${it.series || it.name} ${it.episode || ""}, ${it.pct || 0}%`);
-      b.addEventListener("click", () => this._whenOn(this._config.tv, 20000, () => this._call("media_player", "select_source", { entity_id: this._config.tv, source: this._config.app || "Litefin" })));
-      g.append(b);
+      return a;
+    };
+    const bar = (it) => { const b = h("div", "bar"); const f = h("i"); f.style.width = `${it.pct || 0}%`; b.append(f); return b; };
+    if (c && !open) {
+      const it = items[0];
+      const r = h("div", "tr"); r.style.borderTop = "0";
+      const b = h("button", "rp"); b.type = "button"; b.setAttribute("aria-label", label(it));
+      const m = h("div", "meta"); m.append(h("b", "", it.series || it.name), h("small", "", [it.episode, `${it.pct || 0}%`].filter(Boolean).join(" · ")), bar(it));
+      b.append(poster(it, "art po"), m);
+      b.addEventListener("click", go);
+      r.append(b, ibtn("mdi:play", label(it), go));
+      t.append(r);
+    } else {
+      const g = h("div", "posters");
+      for (const it of items) {
+        const b = h("button", "p"); b.type = "button";
+        b.append(poster(it, "art"), bar(it), h("b", "", it.series || it.name), h("small", "", it.episode ? `${it.episode} · ${it.name}` : ""));
+        b.setAttribute("aria-label", label(it));
+        b.addEventListener("click", go);
+        g.append(b);
+      }
+      t.append(g);
     }
-    this._wrap.replaceChildren(g);
+    this._wrap.replaceChildren(t);
   }
 
   _upcomingTick() {

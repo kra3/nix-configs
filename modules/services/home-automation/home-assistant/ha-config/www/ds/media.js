@@ -69,7 +69,7 @@ export const extraPlayers = (states, players, now = Date.now()) => {
     .map(([e, s]) => ({ entity: e, name: s.attributes?.friendly_name || e, icon: s.attributes?.icon, ma: e.startsWith("media_player.ma_") }));
 };
 
-export const FILTERS = [["all", "All", null], ["artist", "Artist", "artist"], ["album", "Album", "album"], ["track", "Track", "track"], ["playlist", "Playlist", "playlist"], ["radio", "Radio", "radio"], ["podcast", "Podcast", "podcast"]];
+export const FILTERS = [["all", "All", null], ["artist", "Artist", "artist"], ["album", "Album", "album"], ["track", "Track", "track"], ["playlist", "Playlist", "playlist"], ["radio", "Radio", "radio"], ["podcast", "Podcast", "podcast"], ["audiobook", "Audiobook", "audiobook"]];
 
 const PLURAL = { artists: "artist", albums: "album", tracks: "track", playlists: "playlist", radio: "radio", podcasts: "podcast", audiobooks: "audiobook" };
 
@@ -105,3 +105,29 @@ export const detailArgs = (uri) => { const u = parseUri(uri); return u && { item
 export const upNextItems = (items, currentIndex, base, n = 5) =>
   (Array.isArray(items) ? items : []).map((x, i) => ({ ...x, index: i })).filter((x) => x.index > currentIndex).slice(0, n)
     .map((x) => ({ id: x.queue_item_id, index: x.index, name: x.name || x.media_item?.name, artist: names(x), image: imageUrl(base, x) }));
+
+export const isCompact = (w, th = 600) => w > 0 && w < th;
+
+export const teaserOpen = (stored, compact) => !compact || stored === "1";
+
+export const pushRecent = (list, term, max = 8) => {
+  const t = (term || "").trim();
+  if (!t) return list;
+  return [t, ...list.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, max);
+};
+
+export const favOnly = (items) => items.filter((x) => x.favorite);
+
+export const pickLast = (lists) => {
+  const all = lists.flat();
+  const t = (x) => Date.parse(x.last_played) || 0;
+  return all.reduce((best, x) => (!best || t(x) > t(best) ? x : best), null);
+};
+
+const artistOf = (x) => x.artist || (x.artists || []).map((a) => a.name).join(", ");
+
+export const itemSub = (x, type) => {
+  const album = typeof x.album === "string" ? x.album : x.album?.name;
+  const parts = type === "track" ? [artistOf(x), album] : type === "album" ? [artistOf(x)] : [];
+  return parts.filter(Boolean).join(" · ");
+};

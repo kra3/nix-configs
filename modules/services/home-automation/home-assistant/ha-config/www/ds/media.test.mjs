@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -97,7 +97,7 @@ test("extra players: playing or recently paused, minus configured, twins, hidden
 test("search types map filter chips, All is unfiltered", () => {
   assert.equal(searchTypes("all"), null);
   assert.equal(searchTypes("album"), "album");
-  assert.equal(FILTERS.length, 7);
+  assert.equal(FILTERS.length, 8);
 });
 
 test("search response flattens by plural key and fills media_type", () => {
@@ -142,4 +142,43 @@ test("up next slices after current_index by queue position, with media_item fall
 test("detail commands cover the four kinds", () => {
   assert.equal(DETAIL.artist.albums, "music/artists/artist_albums");
   assert.equal(DETAIL.podcast.tracks[1], "podcast_episode");
+});
+
+test("compact is card width under 600, unknown width is not compact", () => {
+  assert.equal(isCompact(390), true);
+  assert.equal(isCompact(600), false);
+  assert.equal(isCompact(0), false);
+});
+
+test("teaser open: always wide, stored flag on compact", () => {
+  assert.equal(teaserOpen(null, false), true);
+  assert.equal(teaserOpen(null, true), false);
+  assert.equal(teaserOpen("1", true), true);
+  assert.equal(teaserOpen("0", true), false);
+});
+
+test("recent searches dedupe case-insensitively, cap at 8, ignore blanks", () => {
+  assert.deepEqual(pushRecent(["a", "b"], " B "), ["B", "a"]);
+  assert.deepEqual(pushRecent(["a"], "  "), ["a"]);
+  const l = pushRecent(["1", "2", "3", "4", "5", "6", "7", "8"], "9");
+  assert.equal(l.length, 8);
+  assert.equal(l[0], "9");
+  assert.equal(l.includes("8"), false);
+});
+
+test("favourites filter keeps only favourites", () => {
+  assert.deepEqual(favOnly([{ name: "a", favorite: true }, { name: "b" }, { name: "c", favorite: false }]).map((x) => x.name), ["a"]);
+});
+
+test("last pick: newest last_played across lists, else first item", () => {
+  const a = [{ name: "a", last_played: "2026-01-01T00:00:00Z" }], b = [{ name: "b", last_played: "2026-02-01T00:00:00Z" }];
+  assert.equal(pickLast([a, b]).name, "b");
+  assert.equal(pickLast([[{ name: "x" }], [{ name: "y" }]]).name, "x");
+  assert.equal(pickLast([[], []]), null);
+});
+
+test("row subtitle: track artist and album, album artist, type label added by caller", () => {
+  assert.equal(itemSub({ artists: [{ name: "A" }, { name: "B" }], album: { name: "Alb" } }, "track"), "A, B · Alb");
+  assert.equal(itemSub({ artist: "X" }, "album"), "X");
+  assert.equal(itemSub({ artist: "X" }, "radio"), "");
 });

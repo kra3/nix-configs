@@ -1,8 +1,8 @@
 // Segmented control over boolean helpers: the first mode needs no entity and means "all others off"; the selected mode explains itself in one sentence.
 
-import { sheet, tokens } from "/local/ds/tokens.js?v=26";
-import { primitives } from "/local/ds/primitives.js?v=26";
-import { esc, mount } from "/local/ds/dom.js?v=26";
+import { sheet, tokens } from "/local/ds/tokens.js?v=27";
+import { primitives } from "/local/ds/primitives.js?v=27";
+import { esc, mount } from "/local/ds/dom.js?v=27";
 
 const own = sheet(`
   :host { display: block; }

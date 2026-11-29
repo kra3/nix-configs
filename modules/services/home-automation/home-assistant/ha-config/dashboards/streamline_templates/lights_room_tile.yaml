@@ -8,7 +8,6 @@ default:
 - approx: ""
 - area: ""
 - illuminance: ""
-- plan_rect: ""
 card:
   type: custom:room-tile-card
   name: "[[name]]"
@@ -18,7 +17,6 @@ card:
   humidity: "[[humidity]]"
   illuminance: "[[illuminance]]"
   comfort: "[[comfort]]"
-  plan_rect: "[[plan_rect]]"
   slider: true
   tap:
     type: custom:streamline-card

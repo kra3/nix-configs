@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=35";
-import { primitives } from "./primitives.js?v=35";
-import { drillOr, mount } from "./dom.js?v=35";
-import { brightnessPct, climateParts, comfortPill, cropGeometry, glowAlpha, lightColor, lightLabel, sinceText, sliderCall } from "./room-tile.js?v=35";
+import { sheet, tokens } from "./tokens.js?v=36";
+import { primitives } from "./primitives.js?v=36";
+import { drillOr, mount } from "./dom.js?v=36";
+import { brightnessPct, climateParts, comfortPill, cropGeometry, glowAlpha, lightColor, lightLabel, sinceText, sliderCall } from "./room-tile.js?v=36";
 
 const own = sheet(`
 :host { display: block; height: 100%; }
@@ -33,7 +33,9 @@ const own = sheet(`
 .lt.on .ic { color: color-mix(in srgb, var(--c) 65%, #000); }
 .nm { font: var(--ds-title); }
 .sub { color: var(--secondary-text-color); }
-.meta { position: relative; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-height: 26px; padding-right: 40%; pointer-events: none; }
+.meta { position: relative; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-height: 26px; pointer-events: none; }
+.pa .meta { padding-right: 40%; }
+.s { display: inline-flex; align-items: center; gap: 2px; --mdc-icon-size: 14px; }
 .t { font: var(--ds-value); font-variant-numeric: tabular-nums; line-height: 1; }
 .s { font: var(--ds-label); font-weight: 400; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
 .pill { font: var(--ds-label); padding: 3px 10px; border-radius: 999px; color: var(--pc); background: color-mix(in srgb, var(--pc) 14%, transparent); }
@@ -96,7 +98,7 @@ class RoomTileCard extends HTMLElement {
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const icon = (n) => { const i = el("ha-icon"); i.setAttribute("icon", n); return i; };
 
-    const tile = el("div", `tile ${on ? "on" : "off"}${lt ? " lt" : ""}`);
+    const tile = el("div", `tile ${on ? "on" : "off"}${lt ? " lt" : ""}${c.plan_rect ? " pa" : ""}`);
     tile.style.setProperty("--c", lightColor(light));
     tile.style.setProperty("--g", glowAlpha(pct, lt));
     tile.style.setProperty("--pc", pill ? pill.color : "inherit");
@@ -122,8 +124,13 @@ class RoomTileCard extends HTMLElement {
 
     const row = el("div", "meta");
     if (temp) row.append(el("span", "t", temp));
-    const small = [hum, lux].filter(Boolean).join(" · ");
-    if (small) row.append(el("span", "s", small));
+    if (hum || lux) {
+      const sm = el("span", "s");
+      if (hum) sm.append(icon("mdi:water-percent"), hum);
+      if (hum && lux) sm.append(" · ");
+      if (lux) sm.append(icon("mdi:brightness-5"), lux);
+      row.append(sm);
+    }
     if (pill) row.append(el("span", "pill", pill.word));
     for (const x of c.extras || []) {
       const s = S(x.entity);
@@ -136,7 +143,7 @@ class RoomTileCard extends HTMLElement {
       row.append(b);
     }
     if (row.childNodes.length) tile.append(row);
-    if (c.slider && light) tile.append(this._slider(c.light, pct, light.state === "unavailable"));
+    if (c.slider && light && c.light.startsWith("light.")) tile.append(this._slider(c.light, pct, light.state === "unavailable"));
     else if (on) { const bar = el("div", "bar"); const i = el("i"); i.style.width = `${pct}%`; bar.append(i); tile.append(bar); }
     this._root.replaceChildren(tile);
     this._ro.disconnect();

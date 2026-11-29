@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=35";
-import { primitives } from "./primitives.js?v=35";
-import { mount } from "./dom.js?v=35";
-import { clock, dayIn } from "./time.js?v=35";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, nowPlaying, progress } from "./media.js?v=35";
+import { sheet, tokens } from "./tokens.js?v=36";
+import { primitives } from "./primitives.js?v=36";
+import { mount } from "./dom.js?v=36";
+import { clock, dayIn } from "./time.js?v=36";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, nowPlaying, progress } from "./media.js?v=36";
 
 const own = sheet(`
 :host { display: block; }

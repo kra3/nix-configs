@@ -8,59 +8,28 @@ default:
 - area: ""
 - light: ""
 - scene: ""
+- plan_rect: ""
 card:
-  type: vertical-stack
-  card_mod:
-    style: |
-      :host { --vertical-stack-card-gap: 0px; --stack-card-gap: 0px; height: 100%; }
-  cards:
-  - type: custom:streamline-card
-    template: home_room_status
+  type: custom:room-tile-card
+  name: "[[name]]"
+  icon: "[[icon]]"
+  presence: "[[presence]]"
+  temperature: "[[temperature]]"
+  humidity: "[[humidity]]"
+  illuminance: "[[illuminance]]"
+  comfort: "[[comfort]]"
+  plan_rect: "[[plan_rect]]"
+  tap:
+    type: custom:streamline-card
+    template: room_detail
     variables:
-      presence: "[[presence]]"
-  - type: custom:mushroom-template-card
-    entity: "[[presence]]"
-    primary: "[[name]]"
-    secondary: >-
-      {{ ('Occupied' if is_state('[[presence]]', 'on') else 'Clear') ~ ('' if states('[[comfort]]') in ['Cool', 'Cold', 'Warm', 'Hot', 'Humid', 'Dry'] else ' · ' ~ relative_time(states['[[presence]]'].last_changed)) }}
-    icon: "[[icon]]"
-    icon_color: primary
-    color: primary
-    tap_action:
-      action: fire-dom-event
-      cc_detail:
-        type: custom:streamline-card
-        template: room_detail
-        variables:
-          name: "[[name]]"
-          icon: "[[icon]]"
-          light: "[[light]]"
-          scene: "[[scene]]"
-          comfort: "[[comfort]]"
-          temperature: "[[temperature]]"
-          humidity: "[[humidity]]"
-          dew: "[[dew]]"
-          approx: "[[approx]]"
-          area: "[[area]]"
-    card_mod:
-      style: |
-        ha-card {
-          border-bottom: none;
-          border-radius: var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px) 0 0;
-          box-shadow: none;
-          min-height: 59px;
-        }
-        :host {
-          --mush-spacing: 12px;
-          --mush-card-primary-font-size: 14.5px;
-          --mush-card-secondary-font-size: 12px;
-        }
-        ha-tile-info > span:nth-of-type(1) { padding-right: {{ 26 if is_state('[[presence]]', 'on') else 0 }}px; }
-        ha-tile-info > span:nth-of-type(2) { padding-right: {{ 64 if states('[[comfort]]') in ['Cool', 'Cold', 'Warm', 'Hot', 'Humid', 'Dry'] else 0 }}px; }
-  - type: custom:streamline-card
-    template: home_room_stats
-    variables:
+      name: "[[name]]"
+      icon: "[[icon]]"
+      light: "[[light]]"
+      scene: "[[scene]]"
+      comfort: "[[comfort]]"
       temperature: "[[temperature]]"
       humidity: "[[humidity]]"
-      illuminance: "[[illuminance]]"
-      comfort: "[[comfort]]"
+      dew: "[[dew]]"
+      approx: "[[approx]]"
+      area: "[[area]]"

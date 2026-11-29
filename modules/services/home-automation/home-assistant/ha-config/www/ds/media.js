@@ -148,3 +148,37 @@ export const itemSub = (x, type) => {
   const parts = type === "track" ? [artistOf(x), album] : type === "album" ? [artistOf(x)] : [];
   return parts.filter(Boolean).join(" · ");
 };
+
+const BRANDS = [["youtube", "#ff0033"], ["aiostreams", "#7c4dff"], ["litefin", "#00a4dc"], ["svt", "#00c46a"], ["moonfin", "#e91e8c"], ["playstation", "#0070d1"]];
+
+export const brandColor = (app) => {
+  const k = String(app || "").toLowerCase();
+  return BRANDS.find(([n]) => k.includes(n))?.[1] || "var(--primary-color)";
+};
+
+export const progress = (a, state, now = Date.now()) => {
+  if (!a?.media_duration || a.media_position == null) return null;
+  const upd = a.media_position_updated_at ? Date.parse(a.media_position_updated_at) : now;
+  const pos = a.media_position + (state === "playing" ? Math.max(0, now - upd) / 1000 : 0);
+  return Math.min(1, Math.max(0, pos / a.media_duration));
+};
+
+export const sessionNowPlaying = (ses) => {
+  const i = ses?.NowPlayingItem;
+  if (!i?.Id) return null;
+  const sec = (t) => (Number.isFinite(t) ? t / 1e7 : null);
+  return { series: i.SeriesName || "", season: i.ParentIndexNumber ?? null, episode: i.IndexNumber ?? null, title: i.Name || "", durationSec: sec(i.RunTimeTicks), positionSec: sec(ses.PlayState?.PositionTicks), paused: !!ses.PlayState?.IsPaused, itemId: i.Id, imageId: i.SeriesId && i.SeriesPrimaryImageTag ? i.SeriesId : i.ImageTags?.Primary ? i.Id : null };
+};
+
+export const nowPlaying = (p, s) => {
+  const a = s?.attributes || {};
+  const app = a.app_name || a.source || "";
+  const ep = a.media_season != null && a.media_episode != null ? `S${a.media_season}E${a.media_episode}` : a.media_episode != null ? `E${a.media_episode}` : "";
+  const series = a.media_series_title;
+  const title = series ? [series, ep].filter(Boolean).join(" · ") : a.media_title || app || "Playing";
+  const sub = series ? a.media_title || "" : a.media_artist || "";
+  const tv = !!p.apps;
+  const where = tv ? [p.name, app].filter((x) => x && x !== title).join(" · ") : p.name;
+  const n = (a.group_members?.length || 0) - 1;
+  return { title, sub, where, group: n > 0 ? n : 0, app, brand: brandColor(app), next: !!p.ma && supports(a, 32), progress: progress(a, s?.state) };
+};

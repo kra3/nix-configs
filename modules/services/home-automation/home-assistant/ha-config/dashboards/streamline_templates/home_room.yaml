@@ -7,6 +7,7 @@ default:
 - scene: ""
 - approx: ""
 - area: ""
+- plan_rect: ""
 - extra_light_1: ""
 - extra_light_1_name: ""
 - extra_light_1_icon: ""
@@ -14,79 +15,40 @@ default:
 - extra_light_2_name: ""
 - extra_light_2_icon: ""
 card:
-  type: vertical-stack
-  card_mod:
-    style: |
-      :host { --vertical-stack-card-gap: 0px; --stack-card-gap: 0px; height: 100%; }
-  cards:
-  - type: custom:streamline-card
-    template: home_room_status
+  type: custom:room-tile-card
+  name: "[[name]]"
+  icon: "[[icon]]"
+  light: "[[light]]"
+  presence: "[[presence]]"
+  temperature: "[[temperature]]"
+  humidity: "[[humidity]]"
+  illuminance: "[[illuminance]]"
+  comfort: "[[comfort]]"
+  plan_rect: "[[plan_rect]]"
+  extras:
+  - entity: "[[extra_light_1]]"
+    name: "[[extra_light_1_name]]"
+    icon: "[[extra_light_1_icon]]"
+  - entity: "[[extra_light_2]]"
+    name: "[[extra_light_2_name]]"
+    icon: "[[extra_light_2_icon]]"
+  tap:
+    type: custom:streamline-card
+    template: room_detail
     variables:
-      presence: "[[presence]]"
-  - type: custom:mushroom-template-card
-    entity: "[[light]]"
-    primary: "[[name]]"
-    secondary: >-
-      {{ ('Lights ' ~ ((state_attr('[[light]]', 'brightness') | float(0) / 2.55) | round(0) | int) ~ '%') if is_state('[[light]]', 'on') and state_attr('[[light]]', 'brightness') is not none else ('Lights on' if is_state('[[light]]', 'on') else 'Lights off') }}
-    icon: "[[icon]]"
-    icon_color: >-
-      {% set rgb = state_attr('[[light]]', 'rgb_color') %}
-      {{ ('rgb(%d,%d,%d)' % (rgb[0], rgb[1], rgb[2])) if is_state('[[light]]', 'on') and rgb else 'amber' if is_state('[[light]]', 'on') else 'disabled' }}
-    icon_tap_action:
-      action: toggle
-    tap_action:
-      action: fire-dom-event
-      cc_detail:
-        type: custom:streamline-card
-        template: room_detail
-        variables:
-          name: "[[name]]"
-          icon: "[[icon]]"
-          light: "[[light]]"
-          scene: "[[scene]]"
-          comfort: "[[comfort]]"
-          extra_light_1: "[[extra_light_1]]"
-          extra_light_1_name: "[[extra_light_1_name]]"
-          extra_light_1_icon: "[[extra_light_1_icon]]"
-          extra_light_2: "[[extra_light_2]]"
-          extra_light_2_name: "[[extra_light_2_name]]"
-          extra_light_2_icon: "[[extra_light_2_icon]]"
-          temperature: "[[temperature]]"
-          humidity: "[[humidity]]"
-          dew: "[[dew]]"
-          approx: "[[approx]]"
-          area: "[[area]]"
-    card_mod:
-      style:
-        .: |
-          {% set rgb = state_attr('[[light]]', 'rgb_color') %}
-          {% set c = ('rgb(%d,%d,%d)' % (rgb[0], rgb[1], rgb[2])) if rgb else 'var(--state-light-active-color)' %}
-          ha-card {
-            background: {{ ('color-mix(in srgb, ' ~ c ~ ' 12%, var(--card-background-color))') if is_state('[[light]]', 'on') else 'var(--card-background-color)' }};
-            {% if '[[temperature]][[humidity]][[illuminance]][[extra_light_1]][[extra_light_2]]' %}
-            border-bottom: none;
-            border-radius: var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px) 0 0;
-            {% endif %}
-            box-shadow: none;
-          }
-          :host {
-            --mush-spacing: 12px;
-            --mush-card-primary-font-size: 14.5px;
-            --mush-card-secondary-font-size: 12px;
-          }
-        mushroom-state-item mushroom-state-info$: |
-          .primary { padding-right: {{ 26 if is_state('[[presence]]', 'on') else 0 }}px; }
-  - type: custom:streamline-card
-    template: home_room_stats
-    variables:
-      temperature: "[[temperature]]"
-      humidity: "[[humidity]]"
-      illuminance: "[[illuminance]]"
-      comfort: "[[comfort]]"
+      name: "[[name]]"
+      icon: "[[icon]]"
       light: "[[light]]"
+      scene: "[[scene]]"
+      comfort: "[[comfort]]"
       extra_light_1: "[[extra_light_1]]"
       extra_light_1_name: "[[extra_light_1_name]]"
       extra_light_1_icon: "[[extra_light_1_icon]]"
       extra_light_2: "[[extra_light_2]]"
       extra_light_2_name: "[[extra_light_2_name]]"
       extra_light_2_icon: "[[extra_light_2_icon]]"
+      temperature: "[[temperature]]"
+      humidity: "[[humidity]]"
+      dew: "[[dew]]"
+      approx: "[[approx]]"
+      area: "[[area]]"

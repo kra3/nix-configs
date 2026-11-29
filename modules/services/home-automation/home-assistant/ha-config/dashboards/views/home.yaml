@@ -230,10 +230,33 @@ sections:
     - &m_now
       type: custom:media-card
       mode: compact
+      device: OLED77C35LA
+      sessions:
+      - source: AIOStreams
+        server: aiostreams
+        client: AIOStreams webOS
+        image: https://aiostreams.karunagath.in/jellyfin
+      - source: Litefin
+        server: jellyfin
+        client: Litefin
+        image: https://jellyfin.karunagath.in
       players:
       - entity: media_player.lg_webos_tv_oled77c35la
         name: TV
         icon: mdi:television
+        apps:
+        - source: YouTube AdFree
+          image: /local/tv-icons/youtube-adfree.png
+        - source: Litefin
+          image: /local/tv-icons/litefin.png
+        - source: SVT Play
+          image: /local/tv-icons/svt-play.png
+        - source: Moonfin
+          image: /local/tv-icons/moonfin.png
+        - source: AIOStreams
+          image: /local/tv-icons/aiostreams.png
+        - source: PlayStation 5
+          icon: mdi:sony-playstation
       - entity: media_player.ma_home_theater
         name: Living room
         icon: mdi:theater
@@ -353,6 +376,7 @@ sections:
         columns: 6
       variables:
         name: Kitchen
+        plan_rect: "104,240,190,118"
         area: kitchen
         icon: mdi:fridge
         presence: binary_sensor.room_presence_kitchen
@@ -380,6 +404,7 @@ sections:
         columns: 6
       variables:
         name: Kitchen Dining
+        plan_rect: "9,240,95,118"
         area: kitchen_dining_room
         icon: mdi:silverware-fork-knife
         light: light.kitchen_dining_lights
@@ -399,6 +424,7 @@ sections:
         columns: 6
       variables:
         name: Living Room
+        plan_rect: "254,6,190,174"
         area: living_room
         icon: mdi:sofa
         presence: binary_sensor.room_presence_living
@@ -434,6 +460,7 @@ sections:
         columns: 6
       variables:
         name: Hall
+        plan_rect: "254,180,475,60"
         area: hall
         icon: mdi:road
         presence: binary_sensor.room_presence_hall
@@ -458,6 +485,7 @@ sections:
         columns: 6
       variables:
         name: Bedroom
+        plan_rect: "449,6,275,174"
         area: bedroom
         icon: mdi:bed
         presence: binary_sensor.bedroom_occupancy_presence
@@ -483,6 +511,7 @@ sections:
         columns: 6
       variables:
         name: Bathroom
+        plan_rect: "544,240,80,118"
         area: bathroom
         icon: mdi:bathtub
         presence: binary_sensor.bathroom_occupancy_presence
@@ -502,6 +531,7 @@ sections:
         columns: 6
       variables:
         name: Laundry
+        plan_rect: "299,240,80,118"
         area: laundry
         icon: mdi:tumble-dryer
         presence: binary_sensor.laundry_occupancy_presence
@@ -521,6 +551,7 @@ sections:
         columns: 6
       variables:
         name: Toilet
+        plan_rect: "491,268,53,90"
         area: toilet
         icon: mdi:toilet
         presence: binary_sensor.toilet_occupancy_presence
@@ -540,6 +571,7 @@ sections:
         columns: 6
       variables:
         name: Dining Room
+        plan_rect: "9,6,245,234"
         area: dining_room
         icon: mdi:silverware
         presence: binary_sensor.room_presence_dining
@@ -563,6 +595,7 @@ sections:
         columns: 6
       variables:
         name: Office
+        plan_rect: "629,240,100,118"
         area: office
         icon: mdi:laptop
         presence: binary_sensor.room_presence_office

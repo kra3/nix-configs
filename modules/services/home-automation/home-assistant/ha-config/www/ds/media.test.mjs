@@ -202,3 +202,45 @@ test("ids must be 32 hex", () => {
   assert.ok(isId("a12102000000ec42d2ffffffff000000"));
   assert.ok(!isId("@evil.example/x") && !isId("../..") && !isId(null) && !isId("abc"));
 });
+
+import { brandColor, progress, nowPlaying, sessionNowPlaying } from "./media.js";
+
+test("now playing never uses the device name as title", () => {
+  const tv = { name: "TV", apps: [] };
+  const np = nowPlaying(tv, { state: "playing", attributes: { app_name: "YouTube AdFree" } });
+  assert.equal(np.title, "YouTube AdFree");
+  assert.equal(np.where, "TV");
+  assert.equal(np.brand, "#ff0033");
+});
+
+test("series shows series and episode, episode name below", () => {
+  const np = nowPlaying({ name: "TV", apps: [] }, { state: "playing", attributes: { media_series_title: "Eyes", media_season: 1, media_episode: 1, media_title: "The Threat Returns", source: "AIOStreams" } });
+  assert.deepEqual([np.title, np.sub, np.where], ["Eyes · S1E1", "The Threat Returns", "TV · AIOStreams"]);
+});
+
+test("speaker shows artist, group count and next only for MA", () => {
+  const s = { state: "paused", attributes: { media_title: "Bye Bye Bye", media_artist: "*NSYNC", group_members: ["a", "b"], supported_features: 32 } };
+  const np = nowPlaying({ name: "Kitchen", ma: true }, s);
+  assert.deepEqual([np.title, np.sub, np.where, np.group, np.next], ["Bye Bye Bye", "*NSYNC", "Kitchen", 1, true]);
+  assert.equal(nowPlaying({ name: "Kitchen" }, s).next, false);
+});
+
+test("brand colour falls back to primary", () => {
+  assert.equal(brandColor("Unknown"), "var(--primary-color)");
+  assert.equal(brandColor(undefined), "var(--primary-color)");
+});
+
+test("progress advances only while playing and clamps", () => {
+  const a = { media_duration: 100, media_position: 10, media_position_updated_at: "2026-01-01T00:00:00Z" };
+  const now = Date.parse("2026-01-01T00:00:20Z");
+  assert.equal(progress(a, "playing", now), 0.3);
+  assert.equal(progress(a, "paused", now), 0.1);
+  assert.equal(progress(a, "playing", now + 1e6), 1);
+  assert.equal(progress({}, "playing", now), null);
+});
+
+test("sessionNowPlaying maps a Jellyfin session", () => {
+  const n = sessionNowPlaying({ NowPlayingItem: { Id: "e1", Name: "The Threat Returns", SeriesName: "Eyes", SeriesId: "s1", SeriesPrimaryImageTag: "t", ParentIndexNumber: 1, IndexNumber: 1, RunTimeTicks: 36000000000 }, PlayState: { PositionTicks: 600000000, IsPaused: true } });
+  assert.deepEqual(n, { series: "Eyes", season: 1, episode: 1, title: "The Threat Returns", durationSec: 3600, positionSec: 60, paused: true, itemId: "e1", imageId: "s1" });
+  assert.equal(sessionNowPlaying({}), null);
+});

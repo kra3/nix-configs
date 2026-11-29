@@ -65,14 +65,16 @@ function planModel(states, areaOf, cfg, camMotion = () => false) {
     ]);
     const occupied = [...presenceIds].some((id) => states[id] && states[id].state === "on");
     const person = mine.some((s) => PERSON.test(s.entity_id) && personFor(s.entity_id, away, states) && s.state === "on");
-    const lights = mine.filter((s) => s.entity_id.startsWith("light.") && !s.attributes.entity_id && !s.attributes.is_hue_group);
+    const isGroup = (s) => !!(s.attributes.entity_id || s.attributes.group_entities || s.attributes.is_hue_group);
+    const lights = mine.filter((s) => s.entity_id.startsWith("light.") && !isGroup(s));
+    const group = mine.find((s) => s.entity_id.startsWith("light.") && isGroup(s));
     const on = lights.filter((s) => s.state === "on");
     const glow = on.length ? Math.max(...on.map((s) => (s.attributes.brightness == null ? 255 : s.attributes.brightness))) / 255 : 0;
     const posOf = cfg.positions || {};
     for (const b of badges) if (posOf[b.id]) (b.pos = posOf[b.id]), (b.swing = (cfg.swing || {})[b.id]);
     const status = badges.some((b) => b.tone === "alert") ? "alert" : badges.some((b) => b.tone === "open") ? "open" : occupied ? "occ" : "";
     if (person) for (const b of badges) if (b.kind === "camera") b.seen = true;
-    return { name: r.name || [...areas][0] || "", short: r.short, rect: r.rect, outdoor: !!r.outdoor, badges, occupied, person, status, lights: lights.map((s) => s.entity_id), lit: on.length, glow };
+    return { name: r.name || [...areas][0] || "", short: r.short, rect: r.rect, outdoor: !!r.outdoor, badges, occupied, person, status, lights: lights.map((s) => s.entity_id), group: group?.entity_id, lit: on.length, glow };
   });
   for (const s of all) {
     const hit = SOUND.exec(s.entity_id);
@@ -215,7 +217,7 @@ class LivingPlanCard extends HTMLElement {
       }
     }
     const detail = (r) => {
-      const variables = { name: r.name, ...(r.lights[0] ? { light: r.lights[0] } : {}) };
+      const variables = { name: r.name, ...(r.group || r.lights[0] ? { light: r.group || r.lights[0] } : {}) };
       if (!drill(this, { type: "custom:streamline-card", template: "room_detail", variables }) && r.lights[0]) moreInfo(this, r.lights[0]);
     };
     const open = (el) => {

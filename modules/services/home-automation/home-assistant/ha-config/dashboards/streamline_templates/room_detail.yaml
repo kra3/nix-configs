@@ -32,7 +32,6 @@ card:
         perform_action: light.turn_off
         target:
           entity_id: "[[light]]"
-          area_id: "[[area]]"
   - type: conditional
     conditions:
     - condition: state

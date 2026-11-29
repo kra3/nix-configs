@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=24";
-import { primitives } from "./primitives.js?v=24";
-import { mount } from "./dom.js?v=24";
-import { clock, dayIn } from "./time.js?v=24";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch } from "./media.js?v=24";
+import { sheet, tokens } from "./tokens.js?v=25";
+import { primitives } from "./primitives.js?v=25";
+import { mount } from "./dom.js?v=25";
+import { clock, dayIn } from "./time.js?v=25";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems } from "./media.js?v=25";
 
 const own = sheet(`
 :host { display: block; }
@@ -68,6 +68,15 @@ button.si.on { background: color-mix(in srgb, var(--primary-color) 22%, var(--ca
 .tw { position: relative; min-width: 0; }
 .mb { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation; color: var(--primary-text-color);
   background: color-mix(in srgb, var(--card-background-color) 75%, transparent); --mdc-icon-size: 20px; }
+.tr { display: flex; align-items: center; gap: var(--ds-space-3); position: relative; border-top: 1px solid var(--divider-color); padding: var(--ds-space-1) 0; }
+.tr .mb { position: static; flex: none; background: none; width: var(--ds-touch); height: var(--ds-touch); }
+button.rp { flex: 1; min-width: 0; min-height: var(--ds-touch); display: flex; align-items: center; gap: var(--ds-space-3); padding: 0; border: 0; background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; }
+button.rp .meta b, button.un .meta b { display: block; font-weight: 600; } button.rp .meta small, button.un .meta small { display: block; color: var(--secondary-text-color); font-weight: 400; }
+.upn { display: flex; gap: var(--ds-space-2); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.upn::-webkit-scrollbar { display: none; }
+button.un { flex: none; width: 160px; min-height: var(--ds-touch); display: flex; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-1); border: 0; border-radius: var(--ds-space-3); scroll-snap-align: start; cursor: pointer; touch-action: manipulation; text-align: left;
+  background: color-mix(in srgb, var(--secondary-text-color) 12%, var(--card-background-color)); color: inherit; font: var(--ds-label); }
+button.un .meta { min-width: 0; }
 .menu { position: absolute; top: 46px; right: 4px; z-index: 3; min-width: 160px; padding: var(--ds-space-1); border-radius: var(--ds-space-3); background: var(--card-background-color);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--primary-text-color) 30%, transparent); border: 1px solid var(--divider-color); }
 .ev { display: flex; gap: var(--ds-space-3); align-items: baseline; min-height: var(--ds-touch); padding: var(--ds-space-2) 0; border-top: 1px solid var(--divider-color); }
@@ -287,6 +296,7 @@ class MediaCard extends HTMLElement {
     t.append(ctl);
     if (p.apps) t.append(this._apps(p, a));
     if (p.receiver) t.append(this._receiver(p.receiver));
+    if (p.ma && !off && live(s) && this._api()) t.append(this._upNext(p, a));
     if (p.ma && !off) t.append(this._moveGroup(p, a));
     return t;
   }
@@ -526,6 +536,10 @@ class MediaCard extends HTMLElement {
     }
   }
 
+  _api() { return !!this._hass.services?.rest_command?.ma_api; }
+  async _ma(command, args) { return unwrap(await this._resp("rest_command", "ma_api", { command, args })); }
+  _qid(e) { return this._cached(`qid:${e}`, async () => (await this._resp("music_assistant", "get_queue", {}, { entity_id: [e] }))?.[e]?.queue_id); }
+
   _closeMenu() { this._menuClose?.(); }
 
   async _playItem(it, mt, enqueue = "replace") {
@@ -533,6 +547,7 @@ class MediaCard extends HTMLElement {
     const verb = { replace: "Playing", next: "Playing next", add: "Added to queue" }[enqueue];
     try {
       await this._hass.callService("music_assistant", "play_media", { entity_id: target, media_id: it.uri, media_type: mt, ...(enqueue === "replace" ? {} : { enqueue }) });
+      for (const k of this._cache.keys()) if (k.startsWith("upnext:")) this._cache.delete(k);
       this._status.textContent = `${verb}: ${it.name} · ${this._name(target)}`;
     } catch (e) { this._status.textContent = `Could not play: ${e?.message || e}`; }
   }
@@ -575,8 +590,9 @@ class MediaCard extends HTMLElement {
     const w = h("div", "tw");
     const b = h("button", "t"); b.type = "button";
     b.append(this._thumb(it, mt), h("span", "", it.name));
-    b.setAttribute("aria-label", `Play ${it.name}`);
-    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } this._playItem(it, mt); });
+    const drill = this._api() && DETAIL[mt] && detailArgs(it.uri);
+    b.setAttribute("aria-label", `${drill ? "Open" : "Play"} ${it.name}`);
+    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } if (drill) this._detail(it, mt); else this._playItem(it, mt); });
     this._hold(b, () => this._openMenu(w, it, mt));
     w.append(b, this._more(w, it, mt));
     return w;
@@ -586,6 +602,64 @@ class MediaCard extends HTMLElement {
     const g = h("div", "grid");
     g.append(...items.map((it) => this._tile(it, tab)));
     return g;
+  }
+
+  async _detail(it, mt) {
+    const cfg = DETAIL[mt], args = detailArgs(it.uri), base = this._config.ma_base || "", tok = (this._tok = {});
+    const back = ibtn("mdi:arrow-left", "Back", () => { this._closeMenu(); this._fillLib(); });
+    const all = h("button", "chip on", "Play all"); all.type = "button";
+    all.addEventListener("click", () => this._playItem(it, mt));
+    const t = h("div", "tile__title", it.name); t.style.cssText = "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    const head = h("div", "head"); head.style.flexWrap = "nowrap"; head.append(back, t, all);
+    const list = h("div"); list.append(h("div", "note", "Loading"));
+    this._body.replaceChildren(head, list);
+    try {
+      const [tracks, albums] = await Promise.all([
+        this._cached(`d:${it.uri}`, async () => parseTracks(await this._ma(cfg.tracks[0], args), base, cfg.tracks[1])),
+        cfg.albums ? this._cached(`da:${it.uri}`, async () => parseAlbums(await this._ma(cfg.albums, args), base)) : [],
+      ]);
+      if (tok !== this._tok) return;
+      const out = [];
+      if (albums.length) out.push(h("div", "tile__label sec", "Albums"), this._tiles(albums, "album"));
+      if (tracks.length) out.push(h("div", "tile__label sec", mt === "artist" ? "Top tracks" : mt === "podcast" ? "Episodes" : "Tracks"), ...tracks.map((x) => this._row(x)));
+      list.replaceChildren(...(out.length ? out : [h("div", "note", "Nothing here")]));
+    } catch (e) { if (tok === this._tok) list.replaceChildren(h("div", "note", `Could not load: ${e?.message || e}`)); }
+  }
+
+  _row(x) {
+    const r = h("div", "tr");
+    const b = h("button", "rp"); b.type = "button";
+    const m = h("div", "meta"); m.append(h("b", "", x.name), h("small", "", x.artist));
+    m.firstChild.style.cssText = m.lastChild.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    b.append(this._thumb(x, x.media_type, "art sm"), m);
+    b.setAttribute("aria-label", `Play ${x.name}`);
+    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } this._playItem(x, x.media_type); });
+    this._hold(b, () => this._openMenu(r, x, x.media_type));
+    r.append(b, this._more(r, x, x.media_type));
+    return r;
+  }
+
+  _upNext(p, a) {
+    const box = h("div", "upn"); box.hidden = true;
+    const base = this._config.ma_base || "";
+    this._cached(`upnext:${p.entity}:${a.media_title}`, async () => {
+      const qid = await this._qid(p.entity);
+      const q = await this._ma("player_queues/get", { queue_id: qid });
+      const items = await this._ma("player_queues/items", { queue_id: qid, limit: 200, offset: 0 });
+      return { qid, list: upNextItems(items, q?.current_index ?? -1, base) };
+    }).then(({ qid, list }) => {
+      if (!list.length) return;
+      box.hidden = false; box.setAttribute("aria-label", "Up next");
+      box.append(...list.map((x) => {
+        const b = h("button", "un"); b.type = "button"; b.setAttribute("aria-label", `Play ${x.name} now`);
+        const m = h("div", "meta"); m.append(h("b", "", x.name), h("small", "", x.artist));
+        m.firstChild.style.cssText = m.lastChild.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+        b.append(this._thumb(x, "track", "art sm"), m);
+        b.addEventListener("click", () => this._ma("player_queues/play_index", { queue_id: qid, index: x.index }).catch((e) => this._toast(`Could not skip: ${e?.message || e}`)));
+        return b;
+      }));
+    }).catch(() => {});
+    return box;
   }
 
   _browseBlock(tab) {

@@ -171,6 +171,9 @@
         + lib.optionalString (config.virtualisation.quadlet.containers ? sonarr) ''
           sonarr_api_key: ${config.sops.placeholder."media.sonarr.api_key"}
         ''
+        + lib.optionalString (config.sops.secrets ? "music-assistant.sync_token") ''
+          ma_api_auth: 'Bearer ${config.sops.placeholder."music-assistant.sync_token"}'
+        ''
         + lib.optionalString (config.virtualisation.quadlet.containers ? aiostreams) ''
           aiostreams_auth_header: 'MediaBrowser Token="${
             config.sops.placeholder."media.aiostreams.jellyfin_api_key"

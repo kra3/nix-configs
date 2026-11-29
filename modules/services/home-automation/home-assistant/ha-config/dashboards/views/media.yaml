@@ -11,6 +11,7 @@ sections:
   cards:
   - type: custom:media-card
     mode: now
+    ma_base: https://ma.karunagath.in
     players:
     - entity: media_player.lg_webos_tv_oled77c35la
       name: TV
@@ -48,6 +49,7 @@ sections:
   cards:
   - type: custom:media-card
     mode: library
+    ma_base: https://ma.karunagath.in
     ma_entry: 01KQJ09XTGXHMD4JRVZBRRXN65
     players:
     - entity: media_player.ma_home_theater

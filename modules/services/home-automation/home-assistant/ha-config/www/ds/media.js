@@ -77,3 +77,31 @@ export const searchTypes = (filter) => FILTERS.find((f) => f[0] === filter)?.[2]
 
 export const parseSearch = (resp) =>
   Object.entries(PLURAL).flatMap(([k, t]) => (resp?.[k] || []).map((x) => ({ ...x, media_type: x.media_type || t })));
+
+export const parseUri = (uri) => { const m = /^([^:]+):\/\/([^/]+)\/(.+)$/.exec(uri || ""); return m ? { provider: m[1], type: m[2], id: m[3] } : null; };
+
+export const unwrap = (r) => { let c = r?.content; if (typeof c === "string") { try { c = JSON.parse(c); } catch (e) { return null; } } return c ?? null; };
+
+const proxy = (x) => x?.image?.proxy_id || x?.metadata?.images?.[0]?.proxy_id || x?.media_item?.metadata?.images?.[0]?.proxy_id || null;
+
+export const imageUrl = (base, x) => { const id = proxy(x); return id ? `${base}/imageproxy/${id}` : null; };
+
+const names = (x) => (x?.artists || x?.media_item?.artists || []).map((a) => a.name).join(", ");
+
+export const parseTracks = (list, base, mediaType = "track") =>
+  (Array.isArray(list) ? list : []).map((x) => ({ name: x.name, uri: x.uri, artist: names(x), image: imageUrl(base, x), duration: x.duration, media_type: mediaType }));
+
+export const parseAlbums = (list, base) => parseTracks(list, base, "album").map((x) => ({ ...x, artist: x.artist }));
+
+export const DETAIL = {
+  album: { tracks: ["music/albums/album_tracks", "track"] },
+  artist: { tracks: ["music/artists/artist_tracks", "track"], albums: "music/artists/artist_albums" },
+  playlist: { tracks: ["music/playlists/playlist_tracks", "track"] },
+  podcast: { tracks: ["music/podcasts/podcast_episodes", "podcast_episode"] },
+};
+
+export const detailArgs = (uri) => { const u = parseUri(uri); return u && { item_id: u.id, provider_instance_id_or_domain: u.provider }; };
+
+export const upNextItems = (items, currentIndex, base, n = 5) =>
+  (Array.isArray(items) ? items : []).filter((x) => x.index > currentIndex).slice(0, n)
+    .map((x) => ({ id: x.queue_item_id, index: x.index, name: x.name || x.media_item?.name, artist: names(x), image: imageUrl(base, x) }));

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -104,4 +104,42 @@ test("search response flattens by plural key and fills media_type", () => {
   const r = { artists: [{ name: "A", uri: "u1" }], tracks: [{ name: "T", uri: "u2", media_type: "track" }], radio: [{ name: "R", uri: "u3" }], albums: null };
   assert.deepEqual(parseSearch(r).map((x) => [x.name, x.media_type]), [["A", "artist"], ["T", "track"], ["R", "radio"]]);
   assert.deepEqual(parseSearch(undefined), []);
+});
+
+const BASE = "https://ma.example";
+const TRACK = { uri: "library://track/7", name: "Song", duration: 215, artists: [{ name: "A" }, { name: "B" }], metadata: { images: [{ proxy_id: "abc123", type: "thumb" }] } };
+
+test("parseUri splits provider, type, id", () => {
+  assert.deepEqual(parseUri("library://album/42"), { provider: "library", type: "album", id: "42" });
+  assert.deepEqual(parseUri("spotify://artist/xyz"), { provider: "spotify", type: "artist", id: "xyz" });
+  assert.equal(parseUri("nope"), null);
+  assert.deepEqual(detailArgs("library://album/42"), { item_id: "42", provider_instance_id_or_domain: "library" });
+});
+
+test("rest_command content unwraps object, list or JSON string", () => {
+  assert.deepEqual(unwrap({ status: 200, content: [1] }), [1]);
+  assert.deepEqual(unwrap({ status: 200, content: '{"a":1}' }), { a: 1 });
+  assert.equal(unwrap({ status: 200, content: "not json" }), null);
+  assert.equal(unwrap(undefined), null);
+});
+
+test("tracks parse with joined artists and proxied image", () => {
+  assert.deepEqual(parseTracks([TRACK], BASE), [{ name: "Song", uri: "library://track/7", artist: "A, B", image: `${BASE}/imageproxy/abc123`, duration: 215, media_type: "track" }]);
+  assert.equal(parseTracks([{ ...TRACK, metadata: {} }], BASE)[0].image, null);
+  assert.deepEqual(parseTracks(null, BASE), []);
+  assert.equal(parseTracks([TRACK], BASE, "podcast_episode")[0].media_type, "podcast_episode");
+});
+
+test("up next slices after current_index using item index, with media_item fallbacks", () => {
+  const q = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ queue_item_id: `q${i}`, index: i, name: `n${i}`, media_item: i === 3 ? TRACK : { artists: [] } }));
+  const r = upNextItems(q, 2, BASE, 3);
+  assert.deepEqual(r.map((x) => x.id), ["q3", "q4", "q5"]);
+  assert.equal(r[0].artist, "A, B");
+  assert.equal(r[0].image, `${BASE}/imageproxy/abc123`);
+  assert.deepEqual(upNextItems(q, 7, BASE), []);
+});
+
+test("detail commands cover the four kinds", () => {
+  assert.equal(DETAIL.artist.albums, "music/artists/artist_albums");
+  assert.equal(DETAIL.podcast.tracks[1], "podcast_episode");
 });

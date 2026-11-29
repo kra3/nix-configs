@@ -11,6 +11,14 @@
       network = config.virtualisation.quadlet.networks.media-mgmt;
       ip = config.vars.network.podmanAddresses.recyclarr;
 
+      recyclarrSettings = pkgs.writeText "settings.yml" ''
+        server:
+          schedule:
+            cron: "0 4 * * *"
+          logging:
+            format: text
+      '';
+
       recyclarrConfig = pkgs.writeText "recyclarr.yml" ''
         radarr:
           movie:
@@ -235,12 +243,20 @@
         '';
       };
 
+      sops.secrets."media.recyclarr.server_api_key" = {
+        group = "media";
+        mode = "0440";
+      };
+
       virtualisation.quadlet.containers.recyclarr = {
         containerConfig = {
           networks = [ "${network.ref}:ip=${ip}" ];
+          environments.RECYCLARR_API_KEY_FILE = "/run/secrets/api-key";
           volumes = [
             "${recyclarrConfig}:/config/recyclarr.yml:ro"
+            "${recyclarrSettings}:/config/settings.yml:ro"
             "${config.sops.templates."media.recyclarr.secrets.yml".path}:/config/secrets.yml:ro"
+            "${config.sops.secrets."media.recyclarr.server_api_key".path}:/run/secrets/api-key:ro"
             "/srv/appdata/media-mgmt/recyclarr:/config"
           ];
           # Floored above the formula: this window likely caught it idle, not mid-sync.
@@ -250,7 +266,6 @@
       }
       // flakeLib.quadlet.mkNetworkDeps {
         networkServices = [ "media-mgmt-network.service" ];
-        restart = "on-failure";
       };
     };
 }

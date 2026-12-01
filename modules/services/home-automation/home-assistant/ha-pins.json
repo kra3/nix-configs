@@ -30,10 +30,10 @@
     },
     "battery_notes": {
       "repo": "andrew-codechimp/HA-Battery-Notes",
-      "version": "3.8.1",
+      "version": "3.9.1",
       "kind": "zip",
       "asset": "battery_notes.zip",
-      "hash": "sha256-C1Ldpid6RNxSh9w7YI84rPNKg/fLH4qyQp+kK1A+uMo="
+      "hash": "sha256-wC+pVyW/JixMiXuu2dlkXq3d2yFEEDoTUF9n5RV+uuk="
     },
     "fresh_intellivent_sky": {
       "repo": "Spit68/Fresh-Intellivent-Sky",

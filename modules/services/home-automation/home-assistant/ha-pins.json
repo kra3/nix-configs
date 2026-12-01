@@ -12,7 +12,7 @@
       "version": "v1.10.20",
       "kind": "zip",
       "asset": "alarmo.zip",
-      "hash": "sha256-0n6Ys5Rpj1i2V9qDmiwreJNN+YjME/VNGDKMCGB64zM="
+      "hash": "sha256-EA/nhsPNU+dMdmB9DLGiAwd39piy8rx7eUmEhMs7IxE="
     },
     "area_occupancy": {
       "repo": "Hankanman/Area-Occupancy-Detection",

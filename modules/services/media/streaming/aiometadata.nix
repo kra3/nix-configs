@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.aiometadata = {
         containerConfig = {
-          image = "ghcr.io/cedya77/aiometadata:4.2.1@sha256:89266fd5dfd85ba9074dedead302f2f6b720fcd00734f8581450f55b7aee83cb";
+          image = "ghcr.io/cedya77/aiometadata:4.2.3@sha256:3e4f0b479de6c58b4ceac513df0b29e0adcd3e26afdc729f2b1f709072becf74";
           user = "1000:2000";
           dropCapabilities = [ "ALL" ];
           # No publishPorts: see services/media/acquisition/radarr.nix — nginx

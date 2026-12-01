@@ -9,7 +9,7 @@
     },
     "alarmo": {
       "repo": "nielsfaber/alarmo",
-      "version": "v1.10.19",
+      "version": "v1.10.20",
       "kind": "zip",
       "asset": "alarmo.zip",
       "hash": "sha256-0n6Ys5Rpj1i2V9qDmiwreJNN+YjME/VNGDKMCGB64zM="

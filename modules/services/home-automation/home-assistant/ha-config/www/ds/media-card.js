@@ -262,7 +262,7 @@ class MediaCard extends HTMLElement {
     this._tab = "recent";
     this._picked = store.get(TARGET);
     this._last = undefined;
-    this._built = false;
+    this._built = this._drilled = false;
     this._upAt = 0;
   }
 
@@ -750,7 +750,7 @@ class MediaCard extends HTMLElement {
     this._hd.replaceChildren(c ? this._hdr("Play something", open, () => { store.set(this._openPref(), open ? "0" : "1"); this._applyLib(); }) : h("div", "tile__title", "Play something"));
     this._lastRow.hidden = !(c && !open);
     this._full.hidden = !open;
-    if (open) this._fillLib();
+    if (open && !this._drilled) this._fillLib();
     if (c && !open) this._loadLast();
   }
 
@@ -785,6 +785,7 @@ class MediaCard extends HTMLElement {
   async _merged(types, favorite, each, total) { return mergeRecent(await Promise.all(types.map((t) => this._libList(t, favorite, each))), total); }
 
   async _fillLib() {
+    this._drilled = false;
     for (const b of this._tabs.children) { const on = b.dataset.id === this._tab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); }
     const tab = this._tab, token = (this._tok = {});
     const stale = () => token !== this._tok;
@@ -888,6 +889,7 @@ class MediaCard extends HTMLElement {
   }
 
   async _detail(it, mt, body = this._body, onBack = () => this._fillLib()) {
+    if (body === this._body) this._drilled = true;
     const cfg = DETAIL[mt], args = detailArgs(it.uri), base = this._config.ma_base || "", tok = (this._tok = {});
     const back = ibtn("mdi:arrow-left", "Back", () => { this._closeMenu(); onBack(); });
     const all = h("button", "chip on", "Play all"); all.type = "button";

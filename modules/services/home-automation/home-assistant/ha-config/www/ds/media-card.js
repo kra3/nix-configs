@@ -1010,13 +1010,13 @@ class MediaCard extends HTMLElement {
       tabs.append(c);
     }
     const fc = ibtn("mdi:star-outline", "Favourites", () => { fav = !fav; run(); }, "pw");
-    const row = (it) => this._row(it, (x, mt) => { ctrls.hidden = true; this._detail(x, mt, res, () => { ctrls.hidden = false; run(); }); },
+    const row = (it) => this._row(it, (x, mt) => { const at = res.scrollTop; ++seq; clearTimeout(timer); ctrls.hidden = true; this._detail(x, mt, res, () => { ctrls.hidden = false; run(at); }); },
       [itemSub(it, it.media_type), tab === "recent" ? FILTERS.find((f) => f[0] === it.media_type)?.[1] : ""].filter(Boolean).join(" · "));
-    const run = async () => {
+    const run = async (back) => {
       paint();
       const mine = ++seq, term = q.value.trim(), type = searchTypes(tab);
       const view = JSON.stringify([tab, fav, order, albumType, term]);
-      const at = view === shown ? res.scrollTop : 0;
+      const at = back ?? (view === shown ? res.scrollTop : 0);
       if (view !== shown) limit = 50;
       shown = view;
       const show = (...n) => { if (mine === seq) { res.replaceChildren(...n); res.scrollTop = at; } };

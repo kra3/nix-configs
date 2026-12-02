@@ -20,9 +20,9 @@ const loadPresets = () => {
 };
 
 
-import { sheet, tokens } from "/local/ds/tokens.js?v=36";
-import { primitives } from "/local/ds/primitives.js?v=36";
-import { esc, mount } from "/local/ds/dom.js?v=36";
+import { sheet, tokens } from "/local/ds/tokens.js?v=37";
+import { primitives } from "/local/ds/primitives.js?v=37";
+import { esc, mount } from "/local/ds/dom.js?v=37";
 
 const own = sheet(`
   :host { display: block; }
@@ -31,6 +31,7 @@ const own = sheet(`
   .rm { position: relative; font: var(--ds-label); padding: 6px 12px; min-height: var(--ds-touch); border-radius: 999px; border: 1px solid var(--divider-color); background: none; color: var(--secondary-text-color); cursor: pointer; }
   .rm.sel { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
   .rm.act::after { content: ""; position: absolute; top: 2px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--warning-color, orange); }
+  .rn { font: var(--ds-label); text-transform: uppercase; color: var(--secondary-text-color); margin-bottom: var(--ds-space-2); }
   .bs { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
   .b { position: relative; font: inherit; height: 56px; border-radius: 12px; overflow: hidden; cursor: pointer; border: 2px solid transparent; background: var(--secondary-background-color) center / cover; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--primary-text-color); text-align: left; }
   .b.on { border-color: var(--primary-color); box-shadow: 0 0 0 1px var(--primary-color); }
@@ -175,7 +176,9 @@ class ScenePickerCard extends HTMLElement {
     const picker =
       this._rooms.length > 1
         ? `<div class="rooms">${this._rooms.map((r, i) => `<button class="rm${i === this._sel ? " sel" : ""}${this._value(r.entity) !== "Auto" ? " act" : ""}" data-room="${i}">${esc(r.name)}</button>`).join("")}</div>`
-        : "";
+        : room.name
+          ? `<div class="rn">${esc(room.name)}</div>`
+          : "";
     this.shadowRoot.innerHTML =
       `<ha-card>${picker}<div class="bs">` +
       `<button class="b auto${auto ? " on" : ""}"><ha-icon icon="mdi:theme-light-dark"></ha-icon><span class="lb">Auto</span></button>` +

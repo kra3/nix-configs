@@ -1,0 +1,11 @@
+type: panel
+title: Anjali
+path: map-anjali
+subview: true
+back_path: /dashboard-home/home
+cards:
+- type: map
+  entities:
+  - person.anjalipc
+  default_zoom: 15
+  hours_to_show: 12

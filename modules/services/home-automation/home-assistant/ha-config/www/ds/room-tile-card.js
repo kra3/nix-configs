@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=36";
-import { primitives } from "./primitives.js?v=36";
-import { drillOr, mount } from "./dom.js?v=36";
-import { brightnessPct, climateParts, comfortPill, cropGeometry, glowAlpha, lightColor, lightLabel, sinceText, sliderCall } from "./room-tile.js?v=36";
+import { sheet, tokens } from "./tokens.js?v=37";
+import { primitives } from "./primitives.js?v=37";
+import { drillOr, mount } from "./dom.js?v=37";
+import { brightnessPct, climateParts, comfortPill, cropGeometry, glowAlpha, lightColor, lightLabel, sinceText, sliderCall } from "./room-tile.js?v=37";
 
 const own = sheet(`
 :host { display: block; height: 100%; }

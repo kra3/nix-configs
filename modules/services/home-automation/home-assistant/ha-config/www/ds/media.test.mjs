@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -243,4 +243,12 @@ test("sessionNowPlaying maps a Jellyfin session", () => {
   const n = sessionNowPlaying({ NowPlayingItem: { Id: "e1", Name: "The Threat Returns", SeriesName: "Eyes", SeriesId: "s1", SeriesPrimaryImageTag: "t", ParentIndexNumber: 1, IndexNumber: 1, RunTimeTicks: 36000000000 }, PlayState: { PositionTicks: 600000000, IsPaused: true } });
   assert.deepEqual(n, { series: "Eyes", season: 1, episode: 1, title: "The Threat Returns", durationSec: 3600, positionSec: 60, paused: true, itemId: "e1", imageId: "s1" });
   assert.equal(sessionNowPlaying({}), null);
+});
+
+test("a speaker group is one card on its leader, members in config order", () => {
+  const players = [{ entity: "tv", name: "TV" }, { entity: "a", name: "Living room" }, { entity: "b", name: "Kitchen" }];
+  const g = { attributes: { group_members: ["b", "a", "x"] } };
+  const states = { tv: {}, a: g, b: g, x: { attributes: { friendly_name: "Bath" } } };
+  const r = groupPlayers(players, players, states);
+  assert.deepEqual(r.map((c) => [c.player.entity, c.members]), [["tv", []], ["b", ["Living room", "Kitchen", "Bath"]]]);
 });

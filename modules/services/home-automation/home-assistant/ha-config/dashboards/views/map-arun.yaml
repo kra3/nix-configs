@@ -1,0 +1,11 @@
+type: panel
+title: Arun
+path: map-arun
+subview: true
+back_path: /dashboard-home/home
+cards:
+- type: map
+  entities:
+  - person.arun_karunagath
+  default_zoom: 15
+  hours_to_show: 12

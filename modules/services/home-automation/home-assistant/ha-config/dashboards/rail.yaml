@@ -28,11 +28,17 @@ cards:
   chips:
   - type: template
     entity: person.arun_karunagath
+    tap_action:
+      action: navigate
+      navigation_path: /dashboard-home/map-arun
     picture: "{{ state_attr('person.arun_karunagath', 'entity_picture') }}"
     content: >-
       {% from 'presence.jinja' import status %}Arun · {{ status('arun', 'person.arun_karunagath') }}
   - type: template
     entity: person.anjalipc
+    tap_action:
+      action: navigate
+      navigation_path: /dashboard-home/map-anjali
     picture: "{{ state_attr('person.anjalipc', 'entity_picture') }}"
     content: >-
       {% from 'presence.jinja' import status %}Anjali · {{ status('anjali', 'person.anjalipc') }}

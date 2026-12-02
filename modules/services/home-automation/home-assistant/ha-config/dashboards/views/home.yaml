@@ -1242,6 +1242,9 @@ sections:
 badges:
 - type: custom:mushroom-template-badge
   entity: person.anjalipc
+  tap_action:
+    action: navigate
+    navigation_path: /dashboard-home/map-anjali
   picture: "{{ state_attr('person.anjalipc', 'entity_picture') }}"
   label: Anjali
   visibility: &phone_only
@@ -1251,6 +1254,9 @@ badges:
     {% from 'presence.jinja' import status %}{{ status('anjali', 'person.anjalipc') }}
 - type: custom:mushroom-template-badge
   entity: person.arun_karunagath
+  tap_action:
+    action: navigate
+    navigation_path: /dashboard-home/map-arun
   picture: "{{ state_attr('person.arun_karunagath', 'entity_picture') }}"
   label: Arun
   visibility: *phone_only

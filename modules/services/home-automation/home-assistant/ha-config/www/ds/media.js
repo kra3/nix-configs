@@ -10,6 +10,19 @@ export const defaultTarget = (players, states) => {
   return (active[0] || ma[0] || players[0])?.entity;
 };
 
+export const groupPlayers = (active, players, states) => {
+  const out = new Map();
+  for (const p of active) {
+    const g = states[p.entity]?.attributes?.group_members || [];
+    const key = g.length > 1 ? g[0] : p.entity;
+    if (out.has(key)) continue;
+    const names = players.filter((x) => g.includes(x.entity)).map((x) => x.name);
+    const extra = g.filter((e) => !players.some((x) => x.entity === e)).map((e) => states[e]?.attributes?.friendly_name || e);
+    out.set(key, { player: players.find((x) => x.entity === key) || p, members: g.length > 1 ? [...names, ...extra] : [] });
+  }
+  return [...out.values()];
+};
+
 export const ymdIn = (d, tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
 
 export const startMs = (v, tz = "UTC") => {

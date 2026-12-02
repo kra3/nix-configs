@@ -270,9 +270,7 @@
           title: Home
           message: Everyone left — lights off, alarm armed
     default:
-    - action: light.turn_off
-      target:
-        entity_id: all
+    - action: script.lights_all_off
     - action: script.notify
       data:
         title: Home

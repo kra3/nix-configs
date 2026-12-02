@@ -439,7 +439,7 @@ lights_hand_back:
 
 lights_all_off:
   alias: "Lights: all off"
-  description: Turns off every light and the Focus and Shelf light plugs.
+  description: Turns off every light, the Focus and Shelf light plugs and the front entrance switches.
   sequence:
   - action: light.turn_off
     target:
@@ -449,6 +449,8 @@ lights_all_off:
       entity_id:
       - switch.hue_light_switch_1
       - switch.hue_light_switch_2
+      - switch.front_entrance_double_switch_left
+      - switch.front_entrance_double_switch_right
   mode: single
 
 laundry_notify:

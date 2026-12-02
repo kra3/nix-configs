@@ -10,6 +10,19 @@ export const defaultTarget = (players, states) => {
   return (active[0] || ma[0] || players[0])?.entity;
 };
 
+export const groupPlayers = (active, players, states) => {
+  const out = new Map();
+  for (const p of active) {
+    const g = states[p.entity]?.attributes?.group_members || [];
+    const key = g.length > 1 ? g[0] : p.entity;
+    if (out.has(key)) continue;
+    const names = players.filter((x) => g.includes(x.entity)).map((x) => x.name);
+    const extra = g.filter((e) => !players.some((x) => x.entity === e)).map((e) => states[e]?.attributes?.friendly_name || e);
+    out.set(key, { player: players.find((x) => x.entity === key) || p, members: g.length > 1 ? [...names, ...extra] : [] });
+  }
+  return [...out.values()];
+};
+
 export const ymdIn = (d, tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
 
 export const startMs = (v, tz = "UTC") => {
@@ -140,6 +153,15 @@ export const pickLast = (lists) => {
   const t = (x) => Date.parse(x.last_played) || 0;
   return all.reduce((best, x) => (!best || t(x) > t(best) ? x : best), null);
 };
+
+export const SEARCH_TABS = [["recent", "Recent"], ["radio", "Radio"], ["playlist", "Playlists"], ["album", "Albums"], ["artist", "Artists"], ["track", "Tracks"], ["podcast", "Podcasts"], ["audiobook", "Audiobooks"]];
+
+export const ALBUM_TYPES = [["", "All types"], ["album", "Albums"], ["single", "Singles"], ["ep", "EPs"], ["compilation", "Compilations"]];
+
+// Music Assistant answers 500 to a year sort on anything but albums
+export const sortsFor = (type) => [["last_played_desc", "Recently played"], ["play_count_desc", "Most played"], ["timestamp_added_desc", "Recently added"], ["sort_name", "A–Z"], ...(type === "album" ? [["year_desc", "Newest year"]] : []), ["random", "Random"]];
+
+export const libQuery = (type, { order, fav, albumType, limit = 50 }) => ({ media_type: type, order_by: sortsFor(type).some(([v]) => v === order) ? order : "last_played_desc", limit, ...(fav ? { favorite: true } : {}), ...(type === "album" && albumType ? { album_type: [albumType] } : {}) });
 
 const artistOf = (x) => x.artist || (x.artists || []).map((a) => a.name).join(", ");
 

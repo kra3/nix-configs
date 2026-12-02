@@ -20,9 +20,9 @@ const loadPresets = () => {
 };
 
 
-import { sheet, tokens } from "/local/ds/tokens.js?v=36";
-import { primitives } from "/local/ds/primitives.js?v=36";
-import { esc, mount } from "/local/ds/dom.js?v=36";
+import { sheet, tokens } from "/local/ds/tokens.js?v=39";
+import { primitives } from "/local/ds/primitives.js?v=39";
+import { esc, mount } from "/local/ds/dom.js?v=39";
 
 const own = sheet(`
   :host { display: block; }
@@ -31,6 +31,7 @@ const own = sheet(`
   .rm { position: relative; font: var(--ds-label); padding: 6px 12px; min-height: var(--ds-touch); border-radius: 999px; border: 1px solid var(--divider-color); background: none; color: var(--secondary-text-color); cursor: pointer; }
   .rm.sel { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
   .rm.act::after { content: ""; position: absolute; top: 2px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--warning-color, orange); }
+  .rn { font: var(--ds-label); text-transform: uppercase; color: var(--secondary-text-color); margin-bottom: var(--ds-space-2); }
   .bs { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
   .b { position: relative; font: inherit; height: 56px; border-radius: 12px; overflow: hidden; cursor: pointer; border: 2px solid transparent; background: var(--secondary-background-color) center / cover; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--primary-text-color); text-align: left; }
   .b.on { border-color: var(--primary-color); box-shadow: 0 0 0 1px var(--primary-color); }
@@ -57,7 +58,8 @@ const PICKER_STYLE = `
   .ov { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
   .dg { display: flex; flex-direction: column; background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color, #eee); width: min(960px, 100%); max-height: 90vh; height: 760px; border-radius: 16px; overflow: hidden; }
   .hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 8px; }
-  .ti { font-size: 18px; font-weight: 600; }
+  .ti { flex: 1; font-size: 18px; font-weight: 600; }
+  .au { min-height: 44px; border-radius: 22px; }
   .x { font: inherit; font-size: 22px; line-height: 1; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
   .q { margin: 0 16px 8px; font: inherit; font-size: 15px; padding: 10px 14px; min-height: 44px; box-sizing: border-box; border-radius: 22px; border: 1px solid var(--divider-color, #444); background: var(--secondary-background-color, #2a2a2a); color: inherit; }
   .cs { display: flex; gap: 6px; padding: 0 16px 10px; overflow-x: auto; flex: none; scrollbar-width: none; }
@@ -99,7 +101,7 @@ class ScenePickerCard extends HTMLElement {
         const b = e.target.closest(".b");
         if (!b || !this._hass) return;
         if (b.classList.contains("auto")) this._set(this._room().entity, "Auto");
-        else this._openPicker();
+        else this.openPicker();
       });
     }
   }
@@ -175,7 +177,9 @@ class ScenePickerCard extends HTMLElement {
     const picker =
       this._rooms.length > 1
         ? `<div class="rooms">${this._rooms.map((r, i) => `<button class="rm${i === this._sel ? " sel" : ""}${this._value(r.entity) !== "Auto" ? " act" : ""}" data-room="${i}">${esc(r.name)}</button>`).join("")}</div>`
-        : "";
+        : room.name
+          ? `<div class="rn">${esc(room.name)}</div>`
+          : "";
     this.shadowRoot.innerHTML =
       `<ha-card>${picker}<div class="bs">` +
       `<button class="b auto${auto ? " on" : ""}"><ha-icon icon="mdi:theme-light-dark"></ha-icon><span class="lb">Auto</span></button>` +
@@ -183,7 +187,7 @@ class ScenePickerCard extends HTMLElement {
       `</div><div class="cap">${esc(cap)}</div>${this._togglesHtml()}</ha-card>`;
   }
 
-  _openPicker() {
+  openPicker() {
     const room = this._room();
     const host = document.createElement("div");
     host.attachShadow({ mode: "open" });
@@ -201,13 +205,14 @@ class ScenePickerCard extends HTMLElement {
     };
     document.addEventListener("keydown", onKey);
     root.innerHTML =
-      `<style>${PICKER_STYLE}</style><div class="ov"><div class="dg"><div class="hd"><div class="ti">Mood · ${esc(room.name || "")}</div><button class="x" aria-label="Close">×</button></div>` +
+      `<style>${PICKER_STYLE}</style><div class="ov"><div class="dg"><div class="hd"><div class="ti">Mood · ${esc(room.name || "")}</div><button class="c au">Auto</button><button class="x" aria-label="Close">×</button></div>` +
       `<input class="q" type="search" placeholder="Search moods" aria-label="Search moods"><div class="cs"></div><div class="g"><div class="em">Loading moods…</div></div></div></div>`;
     const chips = root.querySelector(".cs");
     const grid = root.querySelector(".g");
     const draw = () => {
       if (!data) return;
       const cur = this._value(room.entity);
+      root.querySelector(".au").classList.toggle("sel", cur === "Auto");
       chips.innerHTML = [{ id: "all", name: "All" }, ...data.categories].map((c) => `<button class="c${c.id === cat ? " sel" : ""}" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
       const needle = q.trim().toLowerCase();
       const list = data.presets.filter((p) => (cat === "all" || p.categoryId === cat) && (!needle || p.name.toLowerCase().includes(needle)));
@@ -225,6 +230,10 @@ class ScenePickerCard extends HTMLElement {
       });
     root.addEventListener("click", (e) => {
       if (e.target.classList.contains("ov") || e.target.closest(".x")) return close();
+      if (e.target.closest(".au")) {
+        this._set(room.entity, "Auto");
+        return close();
+      }
       const c = e.target.closest(".c");
       if (c) {
         cat = c.dataset.cat;

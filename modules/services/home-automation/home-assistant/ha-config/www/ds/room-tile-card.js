@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=36";
-import { primitives } from "./primitives.js?v=36";
-import { drillOr, mount } from "./dom.js?v=36";
-import { brightnessPct, climateParts, comfortPill, cropGeometry, glowAlpha, lightColor, lightLabel, sinceText, sliderCall } from "./room-tile.js?v=36";
+import { sheet, tokens } from "./tokens.js?v=39";
+import { primitives } from "./primitives.js?v=39";
+import { drillOr, mount } from "./dom.js?v=39";
+import { brightnessPct, climateParts, comfortPill, cropGeometry, glowAlpha, lightColor, lightLabel, sinceText, sliderCall } from "./room-tile.js?v=39";
 
 const own = sheet(`
 :host { display: block; height: 100%; }
@@ -47,6 +47,8 @@ const own = sheet(`
 .x { position: relative; pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; border: 0; cursor: pointer; font: var(--ds-label); padding: 4px 10px; border-radius: 999px; touch-action: manipulation;
   color: var(--secondary-text-color); background: color-mix(in srgb, var(--secondary-text-color) 14%, transparent); --mdc-icon-size: 14px; }
 .x::after { content: ""; position: absolute; inset: -9px -3px; }
+.x.sc { margin-left: auto; min-height: 26px; --mdc-icon-size: 18px; }
+.x.sc::after { inset: -9px; }
 .x[aria-pressed=true] { color: var(--warning-color); background: color-mix(in srgb, var(--warning-color) 18%, var(--ha-card-background, var(--card-background-color))); }
 .sl { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 -4px -6px; }
 .sl input { flex: 1; min-width: 0; min-height: 44px; margin: 0; accent-color: var(--c); touch-action: pan-y; cursor: pointer; }
@@ -84,7 +86,7 @@ class RoomTileCard extends HTMLElement {
     this._h = h;
     const S = (id) => (id ? h.states[id] : undefined);
     const lt = h.themes?.darkMode === false;
-    const ids = [c.light, c.presence, c.temperature, c.humidity, c.illuminance, c.comfort, ...(c.extras || []).map((e) => e.entity)];
+    const ids = [c.light, c.presence, c.temperature, c.humidity, c.illuminance, c.comfort, c.scene, ...(c.extras || []).map((e) => e.entity)];
     const key = JSON.stringify([ids.map((i) => { const s = S(i); return s && [s.state, s.attributes?.brightness, s.attributes?.rgb_color]; }), lt, c.presence && S(c.presence)?.last_changed]);
     if (this._hold || key === this._key) return;
     this._key = key;
@@ -145,6 +147,16 @@ class RoomTileCard extends HTMLElement {
       b.setAttribute("aria-pressed", String(s.state === "on"));
       b.setAttribute("aria-label", `${x.name || x.entity}, ${s.state}. Toggle`);
       b.onclick = (e) => { e.stopPropagation(); this._toggle(x.entity); };
+      row.append(b);
+    }
+    const sc = S(c.scene);
+    if (sc && sc.state !== "unavailable") {
+      const b = el("button", "x sc");
+      b.append(icon("mdi:palette"));
+      b.setAttribute("aria-pressed", String(sc.state !== "Auto"));
+      b.setAttribute("aria-haspopup", "dialog");
+      b.setAttribute("aria-label", `${c.name} scenes, ${sc.state === "Auto" ? "Auto" : "mood on"}`);
+      b.onclick = (e) => { e.stopPropagation(); this._scenes(); };
       row.append(b);
     }
     if (row.childNodes.length) tile.append(row);
@@ -208,6 +220,13 @@ class RoomTileCard extends HTMLElement {
     const rep = (v) => `${v},${v},${v}`;
     const pos = `${px}px ${py}px,${px + 0.7}px ${py}px,${px}px ${py + 0.7}px`;
     b.style.cssText = `-webkit-mask-image:${rep(url)};mask-image:${rep(url)};-webkit-mask-size:${rep(g.size)};mask-size:${rep(g.size)};-webkit-mask-position:${pos};mask-position:${pos}`;
+  }
+
+  _scenes() {
+    const p = document.createElement("scene-picker-card");
+    p.setConfig({ entity: this._config.scene, name: this._config.name });
+    p.hass = this._h;
+    p.openPicker();
   }
 
   _toggle(id) {

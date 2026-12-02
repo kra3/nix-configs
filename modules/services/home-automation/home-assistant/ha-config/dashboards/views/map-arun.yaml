@@ -1,0 +1,29 @@
+type: panel
+title: Arun
+path: map-arun
+subview: true
+back_path: /dashboard-home/home
+cards:
+- type: vertical-stack
+  cards:
+  - type: map
+    entities:
+    - person.arun_karunagath
+    default_zoom: 15
+    aspect_ratio: "100%"
+    hours_to_show: 12
+    visibility:
+    - condition: user
+      users: &household
+      - a1d4401b8b714ebb83f07c5316ab399c
+      - 6edcc5a09c3144d684077ee362e7394a
+  - type: map
+    entities:
+    - person.arun_karunagath
+    default_zoom: 15
+    aspect_ratio: "100%"
+    visibility:
+    - condition: not
+      conditions:
+      - condition: user
+        users: *household

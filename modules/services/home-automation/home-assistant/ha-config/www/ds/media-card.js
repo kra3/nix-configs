@@ -2,7 +2,7 @@ import { sheet, tokens } from "./tokens.js?v=39";
 import { primitives } from "./primitives.js?v=39";
 import { mount } from "./dom.js?v=39";
 import { clock, dayIn } from "./time.js?v=39";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, named, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=39";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=39";
 
 const own = sheet(`
 :host { display: block; }
@@ -988,7 +988,7 @@ class MediaCard extends HTMLElement {
     const tabs = h("div", "tabs"); tabs.setAttribute("role", "tablist");
     const ctrls = h("div", "stack"), res = h("div", "res"), note = h("div", "note"); note.setAttribute("role", "status");
     this._sheetNote = note;
-    let tab = "recent", fav = false, order = "last_played_desc", albumType = "", seq = 0, timer, recents = [];
+    let tab = "recent", fav = false, order = "last_played_desc", albumType = "", limit = 50, shown, seq = 0, timer, recents = [];
     try { const r = JSON.parse(store.get(SEARCHES)); if (Array.isArray(r)) recents = r; } catch (e) { /* none yet */ }
     const select = (label, onChange) => { const s = h("select"); s.setAttribute("aria-label", label); s.addEventListener("change", () => { onChange(s.value); run(); }); return s; };
     const options = (s, list, value) => { s.replaceChildren(...list.map(([v, l]) => { const o = h("option", "", l); o.value = v; return o; })); s.value = value; };
@@ -1015,9 +1015,13 @@ class MediaCard extends HTMLElement {
     const run = async () => {
       paint();
       const mine = ++seq, term = q.value.trim(), type = searchTypes(tab);
-      const show = (...n) => { if (mine === seq) { res.replaceChildren(...n); res.scrollTop = 0; } };
+      const view = JSON.stringify([tab, fav, order, albumType, term]);
+      const at = view === shown ? res.scrollTop : 0;
+      if (view !== shown) limit = 50;
+      shown = view;
+      const show = (...n) => { if (mine === seq) { res.replaceChildren(...n); res.scrollTop = at; } };
       const list = (items, empty) => (items.length ? items.map(row) : [h("div", "note", empty)]);
-      show(h("div", "note", "Loading"));
+      if (!at) show(h("div", "note", "Loading"));
       try {
         if (term) {
           let items = parseSearch(await this._cached(`s:${tab}:${term}`, () => this._resp("music_assistant", "search", { config_entry_id: this._config.ma_entry, name: term, ...(type ? { media_type: [type] } : {}), limit: 20 })));
@@ -1027,10 +1031,12 @@ class MediaCard extends HTMLElement {
           return show(...list(items, "No matches"));
         }
         if (type) {
-          const query = libQuery(type, { order, fav, albumType });
+          const query = libQuery(type, { order, fav, albumType, limit });
           const load = async () => ((await this._lib(query))?.items || []).map((x) => ({ ...x, media_type: x.media_type || type, ...(fav ? { favorite: true } : {}) }));
-          const items = named(await (query.order_by === "random" ? load() : this._cached(`q:${JSON.stringify(query)}`, load)));
-          return show(...list(items, "Nothing here yet"));
+          const items = await (query.order_by === "random" ? load() : this._cached(`q:${JSON.stringify(query)}`, load));
+          const more = h("button", "chip", "Show more"); more.type = "button";
+          more.addEventListener("click", () => { limit += 50; run(); });
+          return show(...list(items, "Nothing here yet"), ...(items.length >= limit && query.order_by !== "random" ? [more] : []));
         }
         const nodes = [];
         if (recents.length) {
@@ -1038,7 +1044,7 @@ class MediaCard extends HTMLElement {
           for (const t of recents) { const b = h("button", "chip", t); b.type = "button"; b.addEventListener("click", () => { q.value = t; run(); }); rc.append(b); }
           nodes.push(h("div", "tile__label sec", "Recent searches"), rc);
         }
-        const items = named(await this._merged(fav ? searchTypesAll : Object.keys(ICON), fav, 20, 40));
+        const items = await this._merged(fav ? searchTypesAll : Object.keys(ICON), fav, 20, 40);
         nodes.push(h("div", "tile__label sec", fav ? "Favourites" : "Recently played"), ...list(items, "Nothing here yet"));
         show(...nodes);
       } catch (e) { show(h("div", "note", `Could not load: ${e?.message || e}`)); }

@@ -163,8 +163,6 @@ export const sortsFor = (type) => [["last_played_desc", "Recently played"], ["pl
 
 export const libQuery = (type, { order, fav, albumType, limit = 50 }) => ({ media_type: type, order_by: sortsFor(type).some(([v]) => v === order) ? order : "last_played_desc", limit, ...(fav ? { favorite: true } : {}), ...(type === "album" && albumType ? { album_type: [albumType] } : {}) });
 
-export const named = (items) => items.filter((x) => String(x.name || "").trim());
-
 const artistOf = (x) => x.artist || (x.artists || []).map((a) => a.name).join(", ");
 
 export const itemSub = (x, type) => {

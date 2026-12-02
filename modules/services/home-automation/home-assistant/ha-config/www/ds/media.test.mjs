@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, sortsFor, libQuery, named } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, sortsFor, libQuery } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -257,5 +257,4 @@ test("library query: year sort only for albums, favourites and album type only w
   assert.equal(sortsFor("radio").some(([v]) => v === "year_desc"), false);
   assert.deepEqual(libQuery("radio", { order: "year_desc", albumType: "ep" }), { media_type: "radio", order_by: "last_played_desc", limit: 50 });
   assert.deepEqual(libQuery("album", { order: "year_desc", fav: true, albumType: "ep", limit: 5 }), { media_type: "album", order_by: "year_desc", limit: 5, favorite: true, album_type: ["ep"] });
-  assert.deepEqual(named([{ name: "" }, { name: " " }, { name: "A" }]), [{ name: "A" }]);
 });

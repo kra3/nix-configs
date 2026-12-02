@@ -74,3 +74,9 @@ test("slider maps percent to turn_on brightness_pct and 0 to turn_off", () => {
   assert.equal(sliderCall("light.a", 140)[2].brightness_pct, 100);
   assert.equal(sliderCall("light.a", -5)[1], "turn_off");
 });
+
+test("a shared room group inside a situation set is spliced in place", async () => {
+  const { pickSet } = await import("./layout.js");
+  assert.deepEqual(pickSet({ day: ["a", ["b", "c"], "d"] }, "day").cards, ["a", "b", "c", "d"]);
+  assert.deepEqual(pickSet({}, "x", [["e"]]).cards, ["e"]);
+});

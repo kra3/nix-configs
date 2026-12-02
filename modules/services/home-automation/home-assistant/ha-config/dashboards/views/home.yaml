@@ -929,16 +929,17 @@ sections:
         features:
         - type: light-brightness
       away-occupied:
-      - *room_kitchen
-      - *room_kitchen_dining
-      - *room_living_room
-      - *room_hall
-      - *room_bedroom
-      - *room_bathroom
-      - *room_laundry
-      - *room_toilet
-      - *room_dining_room
-      - *room_office
+      - &rooms
+        - *room_kitchen
+        - *room_kitchen_dining
+        - *room_living_room
+        - *room_hall
+        - *room_bedroom
+        - *room_bathroom
+        - *room_laundry
+        - *room_toilet
+        - *room_dining_room
+        - *room_office
       - *room_rows
       - *m_now
       - *laundry_machines
@@ -1071,16 +1072,7 @@ sections:
       - *party
       - *manual
       - *nap
-      - *room_kitchen
-      - *room_kitchen_dining
-      - *room_living_room
-      - *room_hall
-      - *room_bedroom
-      - *room_bathroom
-      - *room_laundry
-      - *room_toilet
-      - *room_dining_room
-      - *room_office
+      - *rooms
       - *room_rows
       night-waiting:
       - type: custom:trip-card
@@ -1134,16 +1126,7 @@ sections:
       - *front_lock
       - *laundry_machines
       - *nap
-      - *room_kitchen
-      - *room_kitchen_dining
-      - *room_living_room
-      - *room_hall
-      - *room_bedroom
-      - *room_bathroom
-      - *room_laundry
-      - *room_toilet
-      - *room_dining_room
-      - *room_office
+      - *rooms
       - *room_rows
       guest:
       - type: tile
@@ -1188,16 +1171,7 @@ sections:
       - *media_activity
       - *shop_full
       - *shop_empty
-      - *room_kitchen
-      - *room_kitchen_dining
-      - *room_living_room
-      - *room_hall
-      - *room_bedroom
-      - *room_bathroom
-      - *room_laundry
-      - *room_toilet
-      - *room_dining_room
-      - *room_office
+      - *rooms
       - *room_rows
       home-day:
       - *laundry_machines
@@ -1207,16 +1181,7 @@ sections:
       - *shop_empty
       - *sec_tile
       - *fam_cal
-      - *room_kitchen
-      - *room_kitchen_dining
-      - *room_living_room
-      - *room_hall
-      - *room_bedroom
-      - *room_bathroom
-      - *room_laundry
-      - *room_toilet
-      - *room_dining_room
-      - *room_office
+      - *rooms
       - *room_rows
       - *party
       - *manual
@@ -1224,16 +1189,7 @@ sections:
       home-evening:
       - *m_now
       - *laundry_machines
-      - *room_kitchen
-      - *room_kitchen_dining
-      - *room_living_room
-      - *room_hall
-      - *room_bedroom
-      - *room_bathroom
-      - *room_laundry
-      - *room_toilet
-      - *room_dining_room
-      - *room_office
+      - *rooms
       - *room_rows
       - *front_lock
       - *main_ent
@@ -1249,16 +1205,7 @@ sections:
       - *front_lock
       - *laundry_machines
       - *m_now
-      - *room_kitchen
-      - *room_kitchen_dining
-      - *room_living_room
-      - *room_hall
-      - *room_bedroom
-      - *room_bathroom
-      - *room_laundry
-      - *room_toilet
-      - *room_dining_room
-      - *room_office
+      - *rooms
       - *room_rows
       - *party
       - *manual

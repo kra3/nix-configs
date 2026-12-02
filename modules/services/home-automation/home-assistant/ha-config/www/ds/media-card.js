@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=38";
-import { primitives } from "./primitives.js?v=38";
-import { mount } from "./dom.js?v=38";
-import { clock, dayIn } from "./time.js?v=38";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=38";
+import { sheet, tokens } from "./tokens.js?v=39";
+import { primitives } from "./primitives.js?v=39";
+import { mount } from "./dom.js?v=39";
+import { clock, dayIn } from "./time.js?v=39";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, named, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=39";
 
 const own = sheet(`
 :host { display: block; }
@@ -71,7 +71,6 @@ button.si.on { background: color-mix(in srgb, var(--primary-color) 22%, var(--ca
 .mb { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation; color: var(--primary-text-color);
   background: color-mix(in srgb, var(--card-background-color) 75%, transparent); --mdc-icon-size: 20px; }
 .tr { display: flex; align-items: center; gap: var(--ds-space-3); position: relative; border-top: 1px solid var(--divider-color); padding: var(--ds-space-1) 0; }
-.tr .mb { position: static; flex: none; background: none; width: var(--ds-touch); height: var(--ds-touch); }
 button.rp { flex: 1; min-width: 0; min-height: var(--ds-touch); display: flex; align-items: center; gap: var(--ds-space-3); padding: 0; border: 0; background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; }
 button.rp .meta b, button.un .meta b { display: block; font-weight: 600; } button.rp .meta small, button.un .meta small { display: block; color: var(--secondary-text-color); font-weight: 400; }
 .upn { display: flex; flex-direction: column; gap: var(--ds-space-1); }
@@ -85,8 +84,16 @@ button.un .meta { min-width: 0; }
 .sbar { display: flex; align-items: center; gap: var(--ds-space-2); width: 100%; min-height: var(--ds-touch); box-sizing: border-box; padding: 0 var(--ds-space-3); border-radius: 999px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--secondary-text-color); font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; --mdc-icon-size: 20px; }
 .art.md { width: 48px; height: 48px; border-radius: var(--ds-space-2); --mdc-icon-size: 24px; }
 .art.po { width: 32px; height: 48px; border-radius: var(--ds-space-1); --mdc-icon-size: 18px; }
-.sheet.full { max-width: 640px; height: 100dvh; max-height: 100dvh; border-radius: 0; }
-.sheet.full .sl { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--ds-space-2); }
+.sheet.full { max-width: 640px; height: 100dvh; max-height: 100dvh; border-radius: 0; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.sheet.full .sl { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--ds-space-2); overflow: hidden; padding-top: var(--ds-space-1); }
+.sheet.full .res { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.sheet.full .res > .chips { padding: var(--ds-space-1) 0; }
+.sorts { display: flex; gap: var(--ds-space-2); }
+.sorts select { flex: 1 1 0; min-width: 0; }
+.acts { display: flex; flex: none; }
+.tr button.rp .meta b { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.tr button.rp .meta small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr button.rp .meta { min-width: 0; }
 .srow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--ds-space-1) var(--ds-space-2); padding: var(--ds-space-1) 0; border-top: 1px solid var(--divider-color); }
 .srow > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .srow .vs { grid-column: 1 / -1; padding-left: var(--ds-space-4); }
@@ -647,7 +654,7 @@ class MediaCard extends HTMLElement {
     const key = (e) => { if (e.key === "Escape") close(); };
     const close = () => {
       window.removeEventListener("keydown", key);
-      bg.remove(); this._sheetOpen = false; this._sheetRefresh = null; this._onPlayed = null; this._searchUpdate = null;
+      bg.remove(); this._sheetOpen = false; this._sheetNote = null; this._sheetRefresh = null; this._onPlayed = null; this._searchUpdate = null;
       if (this._pending) this._flush();
       opener?.isConnected && opener.focus();
     };
@@ -831,10 +838,12 @@ class MediaCard extends HTMLElement {
     try {
       await this._hass.callService("music_assistant", "play_media", { entity_id: target, media_id: it.uri, media_type: mt, ...(enqueue === "replace" ? {} : { enqueue }) });
       for (const k of this._cache.keys()) if (k.startsWith("upnext:")) this._cache.delete(k);
-      this._status.textContent = `${verb}: ${it.name} · ${this._name(target)}`;
-      this._onPlayed?.();
-    } catch (e) { this._status.textContent = `Could not play: ${e?.message || e}`; }
+      this._say(`${verb}: ${it.name} · ${this._name(target)}`);
+      if (enqueue === "replace") this._onPlayed?.();
+    } catch (e) { this._say(`Could not play: ${e?.message || e}`); }
   }
+
+  _say(text) { this._status.textContent = text; if (this._sheetNote) this._sheetNote.textContent = text; }
 
   _openMenu(host, it, mt) {
     this._closeMenu();
@@ -911,18 +920,20 @@ class MediaCard extends HTMLElement {
     } catch (e) { if (tok === this._tok) list.replaceChildren(h("div", "note", `Could not load: ${e?.message || e}`)); }
   }
 
-  _row(x) {
+  _row(x, open = (it, mt) => this._detail(it, mt), sub) {
     const r = h("div", "tr");
     const b = h("button", "rp"); b.type = "button";
     const mt = x.media_type;
-    const m = h("div", "meta"); m.append(h("b", "", x.name), h("small", "", x.artist ?? (itemSub(x, mt) || FILTERS.find((f) => f[2] === mt)?.[1] || "")));
-    m.firstChild.style.cssText = m.lastChild.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
-    b.append(this._thumb(x, x.media_type, "art sm"), m);
+    const m = h("div", "meta"); m.append(h("b", "", x.name), h("small", "", sub || x.artist || itemSub(x, mt) || FILTERS.find((f) => f[2] === mt)?.[1] || ""));
+    b.append(this._thumb(x, mt, "art sm"), m);
     const drill = this._api() && DETAIL[mt] && detailArgs(x.uri);
     b.setAttribute("aria-label", `${drill ? "Open" : "Play"} ${x.name}`);
-    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } if (drill) this._detail(x, mt); else this._playItem(x, mt); });
-    this._hold(b, () => this._openMenu(r, x, x.media_type));
-    r.append(b, this._more(r, x, x.media_type));
+    b.addEventListener("click", () => (drill ? open(x, mt) : this._playItem(x, mt)));
+    const acts = h("div", "acts");
+    for (const [name, label, enqueue] of [["mdi:play", "Play now", "replace"], ["mdi:playlist-play", "Play next", "next"], ["mdi:playlist-plus", "Add to queue", "add"]]) {
+      const a = ibtn(name, `${label}: ${x.name}`, () => this._playItem(x, mt, enqueue)); a.title = label; acts.append(a);
+    }
+    r.append(b, acts);
     return r;
   }
 
@@ -974,70 +985,70 @@ class MediaCard extends HTMLElement {
     who.addEventListener("click", () => { spk.hidden = !spk.hidden; who.setAttribute("aria-expanded", !spk.hidden); });
     this._searchUpdate = paintWho;
     const q = h("input"); q.type = "search"; q.placeholder = "Search music, radio, podcasts"; q.setAttribute("aria-label", "Search");
-    const chips = h("div", "chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "Filter results");
-    const ctrls = h("div", "stack"), res = h("div");
-    let filter = "all", fav = false, seq = 0, timer, recents = [];
+    const tabs = h("div", "tabs"); tabs.setAttribute("role", "tablist");
+    const ctrls = h("div", "stack"), res = h("div", "res"), note = h("div", "note"); note.setAttribute("role", "status");
+    this._sheetNote = note;
+    let tab = "recent", fav = false, order = "last_played_desc", albumType = "", seq = 0, timer, recents = [];
     try { const r = JSON.parse(store.get(SEARCHES)); if (Array.isArray(r)) recents = r; } catch (e) { /* none yet */ }
-    const paint = () => { for (const c of chips.children) { const on = c.dataset.f === filter; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); } fc.classList.toggle("on", fav); fc.setAttribute("aria-pressed", fav); fc.firstChild.setAttribute("icon", fav ? "mdi:star" : "mdi:star-outline"); };
-    for (const [id, label] of FILTERS) {
-      const c = h("button", "chip f", label); c.type = "button"; c.dataset.f = id;
-      c.addEventListener("click", () => { filter = id; paint(); run(); });
-      chips.append(c);
-    }
-    const fc = ibtn("mdi:star-outline", "Favourites", () => { fav = !fav; paint(); run(); }, "pw");
-    const row = (it) => {
-      const mt = it.media_type, r = h("div", "tr"), b = h("button", "rp"); b.type = "button";
-      const m = h("div", "meta");
-      m.append(h("b", "", it.name), h("small", "", [itemSub(it, mt), filter === "all" ? FILTERS.find((f) => f[0] === mt)?.[1] : ""].filter(Boolean).join(" · ")));
-      b.append(this._thumb(it, mt, "art md"), m);
-      const drill = this._api() && DETAIL[mt] && detailArgs(it.uri);
-      b.setAttribute("aria-label", `${drill ? "Open" : "Play"} ${it.name}`);
-      b.addEventListener("click", () => {
-        if (b._held) { b._held = false; return; }
-        if (drill) { ctrls.hidden = true; this._detail(it, mt, res, () => { ctrls.hidden = false; run(); }); } else this._playItem(it, mt);
-      });
-      this._hold(b, () => this._openMenu(r, it, mt));
-      r.append(b, ibtn("mdi:play", `Play ${it.name}`, () => this._playItem(it, mt)), this._more(r, it, mt));
-      return r;
+    const select = (label, onChange) => { const s = h("select"); s.setAttribute("aria-label", label); s.addEventListener("change", () => { onChange(s.value); run(); }); return s; };
+    const options = (s, list, value) => { s.replaceChildren(...list.map(([v, l]) => { const o = h("option", "", l); o.value = v; return o; })); s.value = value; };
+    const sort = select("Sort", (v) => (order = v)), kind = select("Album type", (v) => (albumType = v));
+    const sorts = h("div", "sorts"); sorts.append(sort, kind);
+    const paint = () => {
+      for (const c of tabs.children) { const on = c.dataset.f === tab; c.classList.toggle("on", on); c.setAttribute("aria-selected", on); }
+      fc.classList.toggle("on", fav); fc.setAttribute("aria-pressed", fav); fc.firstChild.setAttribute("icon", fav ? "mdi:star" : "mdi:star-outline");
+      const list = sortsFor(tab);
+      if (!list.some(([v]) => v === order)) order = "last_played_desc";
+      options(sort, list, order);
+      options(kind, ALBUM_TYPES, albumType);
+      sorts.hidden = tab === "recent" || !!q.value.trim();
+      kind.hidden = tab !== "album";
     };
+    for (const [id, label] of SEARCH_TABS) {
+      const c = h("button", "chip f", label); c.type = "button"; c.dataset.f = id; c.setAttribute("role", "tab");
+      c.addEventListener("click", () => { tab = id; run(); });
+      tabs.append(c);
+    }
+    const fc = ibtn("mdi:star-outline", "Favourites", () => { fav = !fav; run(); }, "pw");
+    const row = (it) => this._row(it, (x, mt) => { ctrls.hidden = true; this._detail(x, mt, res, () => { ctrls.hidden = false; run(); }); },
+      [itemSub(it, it.media_type), tab === "recent" ? FILTERS.find((f) => f[0] === it.media_type)?.[1] : ""].filter(Boolean).join(" · "));
     const run = async () => {
-      const mine = ++seq, term = q.value.trim(), type = searchTypes(filter);
-      const show = (...n) => { if (mine === seq) res.replaceChildren(...n); };
+      paint();
+      const mine = ++seq, term = q.value.trim(), type = searchTypes(tab);
+      const show = (...n) => { if (mine === seq) { res.replaceChildren(...n); res.scrollTop = 0; } };
+      const list = (items, empty) => (items.length ? items.map(row) : [h("div", "note", empty)]);
       show(h("div", "note", "Loading"));
       try {
         if (term) {
-          let items = parseSearch(await this._cached(`s:${filter}:${term}`, () => this._resp("music_assistant", "search", { config_entry_id: this._config.ma_entry, name: term, ...(type ? { media_type: [type] } : {}), limit: 20 })));
+          let items = parseSearch(await this._cached(`s:${tab}:${term}`, () => this._resp("music_assistant", "search", { config_entry_id: this._config.ma_entry, name: term, ...(type ? { media_type: [type] } : {}), limit: 20 })));
           if (fav) items = favOnly(items);
           if (mine !== seq) return;
-          if (!items.length) return show(h("div", "note", "No matches"));
-          recents = pushRecent(recents, term);
-          store.set(SEARCHES, JSON.stringify(recents));
-          return show(...items.map(row));
+          if (items.length) { recents = pushRecent(recents, term); store.set(SEARCHES, JSON.stringify(recents)); }
+          return show(...list(items, "No matches"));
+        }
+        if (type) {
+          const query = libQuery(type, { order, fav, albumType });
+          const load = async () => ((await this._lib(query))?.items || []).map((x) => ({ ...x, media_type: x.media_type || type, ...(fav ? { favorite: true } : {}) }));
+          const items = named(await (query.order_by === "random" ? load() : this._cached(`q:${JSON.stringify(query)}`, load)));
+          return show(...list(items, "Nothing here yet"));
         }
         const nodes = [];
         if (recents.length) {
-          const rc = h("div", "chips");
+          const rc = h("div", "chips"); rc.setAttribute("aria-label", "Recent searches");
           for (const t of recents) { const b = h("button", "chip", t); b.type = "button"; b.addEventListener("click", () => { q.value = t; run(); }); rc.append(b); }
           nodes.push(h("div", "tile__label sec", "Recent searches"), rc);
         }
-        const types = type ? [type] : searchTypesAll;
-        const groups = [["Favourites", this._merged(types, true, type ? 30 : 10, 30)]];
-        if (!fav) {
-          if (type) groups.push(["Recently played", this._libList(type, false, 30)]);
-          else groups.unshift(["Recently played", this._merged(Object.keys(ICON), false, 10, 8)]);
-          if (!type) groups.push(["Radio", this._libList("radio", false, 15)], ["Playlists", this._libList("playlist", false, 15)]);
-        }
-        const loaded = await Promise.all(groups.map(([, p]) => p));
-        loaded.forEach((items, i) => { if (items.length) nodes.push(h("div", "tile__label sec", groups[i][0]), ...items.map(row)); });
-        show(...(nodes.length ? nodes : [h("div", "note", "Nothing here yet")]));
+        const items = named(await this._merged(fav ? searchTypesAll : Object.keys(ICON), fav, 20, 40));
+        nodes.push(h("div", "tile__label sec", fav ? "Favourites" : "Recently played"), ...list(items, "Nothing here yet"));
+        show(...nodes);
       } catch (e) { show(h("div", "note", `Could not load: ${e?.message || e}`)); }
     };
     q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 300); });
     q.style.cssText = "flex:1;min-width:0;width:auto";
     const qrow = h("div", "srch"); qrow.append(q, fc);
-    ctrls.append(qrow, chips);
-    sh.sl.append(spk, ctrls, res);
-    paint(); paintWho(); run();
+    ctrls.append(qrow, tabs, sorts);
+    sh.sl.append(spk, ctrls, note, res);
+    paintWho(); run();
     q.focus();
   }
 

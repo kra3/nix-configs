@@ -1,4 +1,4 @@
-import { hourIn } from "./time.js?v=38";
+import { hourIn } from "./time.js?v=39";
 
 const HOUR = 36e5;
 

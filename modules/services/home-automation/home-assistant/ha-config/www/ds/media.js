@@ -154,6 +154,17 @@ export const pickLast = (lists) => {
   return all.reduce((best, x) => (!best || t(x) > t(best) ? x : best), null);
 };
 
+export const SEARCH_TABS = [["recent", "Recent"], ["radio", "Radio"], ["playlist", "Playlists"], ["album", "Albums"], ["artist", "Artists"], ["track", "Tracks"], ["podcast", "Podcasts"], ["audiobook", "Audiobooks"]];
+
+export const ALBUM_TYPES = [["", "All types"], ["album", "Albums"], ["single", "Singles"], ["ep", "EPs"], ["compilation", "Compilations"]];
+
+// Music Assistant answers 500 to a year sort on anything but albums
+export const sortsFor = (type) => [["last_played_desc", "Recently played"], ["play_count_desc", "Most played"], ["timestamp_added_desc", "Recently added"], ["sort_name", "A–Z"], ...(type === "album" ? [["year_desc", "Newest year"]] : []), ["random", "Random"]];
+
+export const libQuery = (type, { order, fav, albumType, limit = 50 }) => ({ media_type: type, order_by: sortsFor(type).some(([v]) => v === order) ? order : "last_played_desc", limit, ...(fav ? { favorite: true } : {}), ...(type === "album" && albumType ? { album_type: [albumType] } : {}) });
+
+export const named = (items) => items.filter((x) => String(x.name || "").trim());
+
 const artistOf = (x) => x.artist || (x.artists || []).map((a) => a.name).join(", ");
 
 export const itemSub = (x, type) => {

@@ -152,7 +152,7 @@ button.un .meta { min-width: 0; }
 
 const ICON = { radio: "mdi:radio", playlist: "mdi:playlist-music", audiobook: "mdi:book-music", podcast: "mdi:podcast" };
 const TABS = [["recent", "Recent"], ["fav", "Favourites"], ["radio", "Radio"], ["playlist", "Playlists"], ["audiobook", "Audiobooks"], ["podcast", "Podcasts"]];
-const TEASER = 6;
+const TEASER = 4;
 const TTL = 5 * 60 * 1000;
 const searchTypesAll = FILTERS.slice(1).map((f) => f[2]);
 const VIEW = ["media_title", "media_artist", "app_name", "source", "volume_level", "is_volume_muted", "group_members", "entity_picture", "sound_mode", "media_series_title", "media_season", "media_episode", "media_duration", "supported_features"];
@@ -804,7 +804,7 @@ class MediaCard extends HTMLElement {
       for (const [label, all] of sections) {
         const items = all.slice(0, room);
         room -= items.length;
-        if (items.length) { if (label) nodes.push(h("div", "tile__label sec", label)); nodes.push(this._tiles(items, tab)); }
+        if (items.length) { if (label) nodes.push(h("div", "tile__label sec", label)); nodes.push(...(this._compact ? items.map((x) => this._row(x)) : [this._tiles(items, tab)])); }
       }
       if (!nodes.length) nodes.push(h("div", "note", "Nothing here yet"));
       if (this._compact && total > TEASER) {
@@ -912,11 +912,13 @@ class MediaCard extends HTMLElement {
   _row(x) {
     const r = h("div", "tr");
     const b = h("button", "rp"); b.type = "button";
-    const m = h("div", "meta"); m.append(h("b", "", x.name), h("small", "", x.artist));
+    const mt = x.media_type;
+    const m = h("div", "meta"); m.append(h("b", "", x.name), h("small", "", x.artist ?? (itemSub(x, mt) || FILTERS.find((f) => f[2] === mt)?.[1] || "")));
     m.firstChild.style.cssText = m.lastChild.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
     b.append(this._thumb(x, x.media_type, "art sm"), m);
-    b.setAttribute("aria-label", `Play ${x.name}`);
-    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } this._playItem(x, x.media_type); });
+    const drill = this._api() && DETAIL[mt] && detailArgs(x.uri);
+    b.setAttribute("aria-label", `${drill ? "Open" : "Play"} ${x.name}`);
+    b.addEventListener("click", () => { if (b._held) { b._held = false; return; } if (drill) this._detail(x, mt); else this._playItem(x, mt); });
     this._hold(b, () => this._openMenu(r, x, x.media_type));
     r.append(b, this._more(r, x, x.media_type));
     return r;

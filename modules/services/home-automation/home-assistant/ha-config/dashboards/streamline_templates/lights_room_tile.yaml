@@ -18,6 +18,7 @@ card:
   humidity: "[[humidity]]"
   illuminance: "[[illuminance]]"
   comfort: "[[comfort]]"
+  scene: "[[scene]]"
   plan_rect: "[[plan_rect]]"
   slider: true
   tap:

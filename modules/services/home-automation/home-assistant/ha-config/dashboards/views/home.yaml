@@ -77,36 +77,6 @@ sections:
           service: light.turn_off
           target:
             entity_id: *all_lights
-      - &act_scenes
-        name: Scenes
-        icon: mdi:palette-outline
-        when:
-          entities:
-          - binary_sensor.room_presence_living
-          - binary_sensor.room_presence_office
-          state: "on"
-        tap:
-          detail:
-            type: vertical-stack
-            cards:
-            - type: conditional
-              conditions:
-              - condition: state
-                entity: binary_sensor.room_presence_living
-                state: "on"
-              card:
-                type: custom:scene-picker-card
-                entity: input_text.living_scene
-                name: Living Room
-            - type: conditional
-              conditions:
-              - condition: state
-                entity: binary_sensor.room_presence_office
-                state: "on"
-              card:
-                type: custom:scene-picker-card
-                entity: input_text.office_scene
-                name: Office
       arriving:
       - &act_disarm
         name: Disarm
@@ -142,20 +112,15 @@ sections:
       - *act_arm_away
       - *act_all_off
       waiting:
-      - *act_scenes
       - *act_all_off_sleep
       night-waiting:
-      - *act_scenes
       - *act_all_off_sleep
       home-morning:
       - *act_disarm
-      - *act_scenes
       - *act_all_off_sleep
       home-day:
-      - *act_scenes
       - *act_all_off
       home-evening:
-      - *act_scenes
       - *act_all_off
       - &act_bedtime
         name: Bedtime
@@ -173,7 +138,6 @@ sections:
       home-night:
       - *act_bedtime
       - *act_all_off
-      - *act_scenes
 - type: grid
   column_span: 3
   cards:

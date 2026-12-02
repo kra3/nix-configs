@@ -16,10 +16,10 @@
     },
     "area_occupancy": {
       "repo": "Hankanman/Area-Occupancy-Detection",
-      "version": "2026.10.2",
+      "version": "2026.11.1",
       "kind": "zip",
       "asset": "area_occupancy.zip",
-      "hash": "sha256-Qe1Xx44orN7Ip9aHY0uvlcGKc4TwIJUG+KfN9Cf5cNg="
+      "hash": "sha256-+5sfWN8IeE6i5Bg1GEzwRUAipSHpy8fmXtyAYdDXUBY="
     },
     "auth_oidc": {
       "repo": "christiaangoossens/hass-oidc-auth",

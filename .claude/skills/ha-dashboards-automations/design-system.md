@@ -85,7 +85,7 @@ Theme `themes/bento.yaml` (light + dark, both required). Use variables, never he
        Lights 15%            (or "Lights off")
 22.8° · 37% · 27 lx · Cool              [💡 TV Backlight]
 ```
-- From `home_room*.yaml`; Lights tab adds the brightness slider (`lights_room_tile.yaml`).
+- One template, `room_tile.yaml`; the Lights tab sets `slider: true`. `home_room_sensor.yaml` covers rooms without lights.
 - One climate chip: temperature, humidity, lux, then `· Comfort` only when not Comfortable; chip colour from comfort.
 - Top right: occupancy only. Extra lights: pills right-aligned, amber when on, tap toggles; also toggle tiles in `room_detail.yaml`.
 - Mushroom per-chip styling uses `--chip-background|padding|border-radius`; `--mush-chip-*` only works at the chips-card host. A chips card fills a flex row only with `flex: 1 1 auto; min-width: 0`.

@@ -335,7 +335,7 @@ sections:
       heading_style: title
     - &room_kitchen
       type: custom:streamline-card
-      template: home_room
+      template: room_tile
       grid_options:
         columns: 6
       variables:
@@ -363,7 +363,7 @@ sections:
           - 6edcc5a09c3144d684077ee362e7394a
     - &room_kitchen_dining
       type: custom:streamline-card
-      template: home_room
+      template: room_tile
       grid_options:
         columns: 6
       variables:
@@ -383,7 +383,7 @@ sections:
           - 6edcc5a09c3144d684077ee362e7394a
     - &room_living_room
       type: custom:streamline-card
-      template: home_room
+      template: room_tile
       grid_options:
         columns: 6
       variables:
@@ -419,7 +419,7 @@ sections:
           - 6edcc5a09c3144d684077ee362e7394a
     - &room_hall
       type: custom:streamline-card
-      template: home_room
+      template: room_tile
       grid_options:
         columns: 6
       variables:
@@ -444,7 +444,7 @@ sections:
           state: "on"
     - &room_bedroom
       type: custom:streamline-card
-      template: home_room
+      template: room_tile
       grid_options:
         columns: 6
       variables:
@@ -530,7 +530,7 @@ sections:
         state: "on"
     - &room_dining_room
       type: custom:streamline-card
-      template: home_room
+      template: room_tile
       grid_options:
         columns: 6
       variables:
@@ -554,7 +554,7 @@ sections:
           state: "on"
     - &room_office
       type: custom:streamline-card
-      template: home_room
+      template: room_tile
       grid_options:
         columns: 6
       variables:
@@ -564,6 +564,9 @@ sections:
         icon: mdi:laptop
         presence: binary_sensor.room_presence_office
         light: light.office_room_light
+        extra_light_1: switch.hue_light_switch_2
+        extra_light_1_name: Shelf lights
+        extra_light_1_icon: mdi:led-strip-variant
         scene: input_text.office_scene
       visibility:
       - condition: or
@@ -634,6 +637,9 @@ sections:
             area: living_room
             icon: mdi:sofa
             light: light.living_room_lights
+            extra_light_1: light.tv_backlight
+            extra_light_1_name: TV Backlight
+            extra_light_1_icon: mdi:television-ambient-light
             temperature: sensor.living_room_occupancy_temperature
             humidity: sensor.living_room_occupancy_humidity
             comfort: sensor.living_room_comfort
@@ -687,6 +693,9 @@ sections:
             area: dining_room
             icon: mdi:silverware
             light: light.dining_lights
+            extra_light_1: switch.hue_light_switch_1
+            extra_light_1_name: Focus light
+            extra_light_1_icon: mdi:desk-lamp
       - name: Office
         area: office
         lights: light.office_room_light
@@ -701,6 +710,9 @@ sections:
             area: office
             icon: mdi:laptop
             light: light.office_room_light
+            extra_light_1: switch.hue_light_switch_2
+            extra_light_1_name: Shelf lights
+            extra_light_1_icon: mdi:led-strip-variant
             scene: input_text.office_scene
       - name: Bathroom
         area: bathroom

@@ -1,4 +1,8 @@
 default:
+- icon: mdi:door
+- presence: ""
+- light: ""
+- slider: ""
 - temperature: ""
 - humidity: ""
 - illuminance: ""
@@ -26,6 +30,7 @@ card:
   comfort: "[[comfort]]"
   scene: "[[scene]]"
   plan_rect: "[[plan_rect]]"
+  slider: "[[slider]]"
   extras:
   - entity: "[[extra_light_1]]"
     name: "[[extra_light_1_name]]"

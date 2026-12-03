@@ -95,18 +95,26 @@ sections:
       columns: full
     cards:
     - type: custom:streamline-card
-      template: lights_room_tile
+      template: room_tile
       variables:
+        slider: true
         name: Dining Room
         icon: mdi:silverware
         light: light.dining_lights
+        extra_light_1: switch.hue_light_switch_1
+        extra_light_1_name: Focus light
+        extra_light_1_icon: mdi:desk-lamp
         plan_rect: "9,6,245,234"
     - type: custom:streamline-card
-      template: lights_room_tile
+      template: room_tile
       variables:
+        slider: true
         name: Living Room
         icon: mdi:sofa
         light: light.living_room_lights
+        extra_light_1: light.tv_backlight
+        extra_light_1_name: TV Backlight
+        extra_light_1_icon: mdi:television-ambient-light
         plan_rect: "254,6,190,174"
         scene: input_text.living_scene
         comfort: sensor.living_room_comfort
@@ -114,8 +122,9 @@ sections:
         humidity: sensor.living_room_occupancy_humidity
         dew: sensor.living_room_dew_point
     - type: custom:streamline-card
-      template: lights_room_tile
+      template: room_tile
       variables:
+        slider: true
         name: Wardrobe
         icon: mdi:bed
         light: light.bedroom_wardrobe_lights
@@ -125,8 +134,9 @@ sections:
         humidity: sensor.bedroom_occupancy_humidity
         dew: sensor.bedroom_dew_point
     - type: custom:streamline-card
-      template: lights_room_tile
+      template: room_tile
       variables:
+        slider: true
         name: Kitchen Dining
         icon: mdi:table-furniture
         light: light.kitchen_dining_lights
@@ -135,8 +145,9 @@ sections:
         temperature: sensor.hue_pir_kitchen_temperature
         approx: "true"
     - type: custom:streamline-card
-      template: lights_room_tile
+      template: room_tile
       variables:
+        slider: true
         name: Kitchen
         icon: mdi:fridge
         light: light.kitchen_lights
@@ -145,16 +156,21 @@ sections:
         temperature: sensor.hue_pir_kitchen_temperature
         approx: "true"
     - type: custom:streamline-card
-      template: lights_room_tile
+      template: room_tile
       variables:
+        slider: true
         name: Office
         icon: mdi:laptop
         light: light.office_room_light
+        extra_light_1: switch.hue_light_switch_2
+        extra_light_1_name: Shelf lights
+        extra_light_1_icon: mdi:led-strip-variant
         plan_rect: "629,240,100,118"
         scene: input_text.office_scene
     - type: custom:streamline-card
-      template: lights_room_tile
+      template: room_tile
       variables:
+        slider: true
         name: Hall
         icon: mdi:road
         light: light.hallway_hall_lights
@@ -163,47 +179,13 @@ sections:
         temperature: sensor.hue_pir_hallway_temperature
         approx: "true"
     - type: custom:streamline-card
-      template: lights_room_tile
+      template: room_tile
       variables:
+        slider: true
         name: Entrance
         icon: mdi:door
         light: switch.front_entrance_double_switch_left
         plan_rect: "379,240,110,118"
-  - type: heading
-    heading: Accessories
-    heading_style: subtitle
-  - type: grid
-    columns: 3
-    square: false
-    grid_options:
-      columns: full
-    cards:
-    - type: custom:mushroom-entity-card
-      entity: light.tv_backlight
-      name: TV Backlight
-      layout: vertical
-      fill_container: true
-      icon_color: orange
-      primary_info: name
-      secondary_info: state
-    - type: custom:mushroom-entity-card
-      entity: switch.hue_light_switch_1
-      name: Focus light
-      icon: mdi:lamp
-      layout: vertical
-      fill_container: true
-      icon_color: orange
-      primary_info: name
-      secondary_info: state
-    - type: custom:mushroom-entity-card
-      entity: switch.hue_light_switch_2
-      name: Shelf lights
-      icon: mdi:led-strip-variant
-      layout: vertical
-      fill_container: true
-      icon_color: orange
-      primary_info: name
-      secondary_info: state
   - type: heading
     heading: Outdoor
     heading_style: subtitle

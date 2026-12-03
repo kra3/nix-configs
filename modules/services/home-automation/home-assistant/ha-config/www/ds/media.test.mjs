@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, sortsFor, libQuery } from "./media.js";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, isId, startMs, ymdIn, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, parseUri, unwrap, parseTracks, upNextItems, DETAIL, detailArgs, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, sortsFor, libQuery } from "./media.js";
 
 const P = [{ entity: "a" }, { entity: "b", ma: true }, { entity: "c", ma: true }, { entity: "d", ma: true }];
 const st = (state, last_changed) => ({ state, last_changed });
@@ -196,6 +196,20 @@ test("session pick matches client and device, needs newer activity than the base
   assert.equal(pickSession(s, "Q", "TV"), null);
   assert.equal(pickSession(null, "T", "TV"), null);
   assert.equal(pickSession([{ Client: "T", DeviceName: "LG TV", Id: "lg", LastActivityDate: "2026-01-01T10:00:00Z" }], "T", "TV").Id, "lg");
+});
+
+test("tv session: either server, playing only, fresh, never a phone", () => {
+  const now = Date.parse("2026-01-01T10:00:00Z");
+  const s = (id, ago, extra = {}) => ({ Client: "L", DeviceName: "OLED", NowPlayingItem: { Id: id }, LastPlaybackCheckIn: new Date(now - ago).toISOString(), PlayState: { IsPaused: false }, ...extra });
+  const pick = (a, b, paused = false) => pickTvSession([{ server: "j", sessions: a }, { server: "a", sessions: b }], "L", "OLED", paused, now);
+  assert.equal(pick([s("old", 60000)], [s("new", 5000)]).server, "a");
+  assert.equal(pick([s("stale", 600000)], []), null);
+  assert.equal(pick([s("phone", 0, { DeviceName: "Pixel" })], []), null);
+  assert.equal(pick([s("idle", 0, { NowPlayingItem: null })], [s("real", 20000)]).session.NowPlayingItem.Id, "real");
+  assert.equal(pick([s("playing", 0)], [s("held", 30000, { PlayState: { IsPaused: true } })], true).server, "a");
+  assert.equal(pick([s("x", 1000)], [s("y", 1000)]), null);
+  assert.equal(pick([s("live", 5000)], [s("leftover", 600000, { PlayState: { IsPaused: true } })], true).server, "j");
+  assert.equal(pick([s("noci", 0, { LastPlaybackCheckIn: "0001-01-01T00:00:00Z", LastActivityDate: new Date(now).toISOString() })], null).server, "j");
 });
 
 test("ids must be 32 hex", () => {

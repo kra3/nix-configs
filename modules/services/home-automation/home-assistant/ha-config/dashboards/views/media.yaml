@@ -15,6 +15,7 @@ sections:
   - type: custom:media-card
     mode: now
     ma_base: https://ma.karunagath.in
+    session_match: !include ../tv_session_match.yaml
     players:
     - entity: media_player.lg_webos_tv_oled77c35la
       name: TV

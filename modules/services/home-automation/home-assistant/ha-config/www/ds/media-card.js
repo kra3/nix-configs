@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=39";
-import { primitives } from "./primitives.js?v=39";
-import { mount } from "./dom.js?v=39";
-import { clock, dayIn } from "./time.js?v=39";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=39";
+import { sheet, tokens } from "./tokens.js?v=40";
+import { primitives } from "./primitives.js?v=40";
+import { mount } from "./dom.js?v=40";
+import { clock, dayIn } from "./time.js?v=40";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=40";
 
 const own = sheet(`
 :host { display: block; }
@@ -138,13 +138,19 @@ button.un .meta { min-width: 0; }
 .hero .top > .ib { position: absolute; top: var(--ds-space-2); right: var(--ds-space-2); background: color-mix(in srgb, var(--card-background-color) 75%, transparent); }
 .hero .ctl { justify-content: center; }
 .hero.cpt .ctl { flex-wrap: wrap; }
+.hero.glow::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--brand) 32%, transparent), transparent 70%); }
+.tile.hero.tv .top .art { width: auto; height: 160px; align-self: center; }
+.tile.hero.tv.poster .top .art { aspect-ratio: 2 / 3; }
 @container (min-width: 600px) {
   .tile.hero { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-auto-rows: min-content; column-gap: var(--ds-space-4); align-content: start; }
   .tile.hero .top { display: contents; }
   .tile.hero .top .art { grid-column: 1; grid-row: 1 / span 4; width: 240px; }
+  .tile.hero.tv .top .art { width: 240px; height: auto; align-self: start; }
+  .tile.hero.tv.poster .top .art { width: 160px; justify-self: center; }
   .tile.hero > :not(.top, .bd, .vol), .tile.hero .top .meta { grid-column: 2; }
   .tile.hero .top .meta { text-align: left; }
   .tile.hero .ctl { justify-content: flex-start; }
+  .tile.hero .apps { align-items: flex-start; }
 }
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
 .eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--primary-color); transform-origin: bottom; animation: eq 900ms ease-in-out infinite alternate; }
@@ -192,7 +198,7 @@ class MediaCard extends HTMLElement {
     this._ro = new ResizeObserver(() => this._measure());
     this._ro.observe(this);
     this._measure();
-    this._bt = setInterval(() => { if (this._config?.mode === "compact" && this._hass) this._tickBars(); }, 5000);
+    this._bt = setInterval(() => { if (["compact", "now"].includes(this._config?.mode) && this._hass) this._tickBars(); }, 5000);
   }
 
   disconnectedCallback() {
@@ -203,20 +209,22 @@ class MediaCard extends HTMLElement {
 
   _sesPoll() {
     const c = this._config, p = c.players[0], s = p && this._s(p.entity);
-    const src = s?.attributes?.source, m = c.sessions?.find((x) => x.source === src);
+    const src = s?.attributes?.source, sm = c.session_match, m = sm?.apps.find((x) => x.source === src);
     if (!m || !["playing", "paused"].includes(s.state)) {
       if (this._ses) { this._ses = null; this._sesKey = null; this._flush(); }
       return;
     }
+    if (this._sesKey !== src) this._ses = null;
     if (!this.isConnected || document.hidden || this._sesBusy) return;
     if (this._sesKey === src && Date.now() - this._sesAt < 15000) return;
     this._sesKey = src; this._sesAt = Date.now(); this._sesBusy = true;
-    this._resp("rest_command", `${m.server}_sessions`, {}).then(unwrap).catch(() => null).then((r) => {
-      const n = sessionNowPlaying(pickSession(r, m.client, c.device));
+    Promise.all(sm.servers.map((v) => this._resp("rest_command", `${v.server}_sessions`, {}).then(unwrap).catch(() => null).then((sessions) => ({ ...v, sessions })))).then((lists) => {
+      const hit = pickTvSession(lists, m.client, m.device, this._s(p.entity)?.state === "paused");
+      const n = sessionNowPlaying(hit?.session);
       this._sesBusy = false;
       if (this._s(p.entity)?.attributes?.source !== src) return;
       const was = this._ses?.itemId;
-      this._ses = n && { ...n, at: Date.now(), image: m.image };
+      this._ses = n && { ...n, at: Date.now(), image: hit.image };
       if (was !== this._ses?.itemId || n) this._flush();
     });
   }
@@ -238,7 +246,7 @@ class MediaCard extends HTMLElement {
     const m = this._config.mode;
     if (m === "library") this._applyLib();
     else if (m === "resume") { this._key = null; this._renderResume(); }
-    else if (m === "speakers") this._flush();
+    else if (m === "speakers" || m === "now") this._flush();
   }
 
   _targetChanged() {
@@ -313,7 +321,7 @@ class MediaCard extends HTMLElement {
     if (m === "library") return this._libHass();
     if (m === "resume") return this._renderResume();
     if (m === "upcoming") return this._upcomingTick();
-    if (m === "compact" && this._config.sessions) this._sesPoll();
+    if ((m === "compact" || m === "now") && this._config.session_match) this._sesPoll();
     this._sheetRefresh?.();
     if (this._grp && !this._players.some((p) => p.entity === this._grp)) this._grp = null;
     const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._grp, m === "speakers" ? this._tgt() : null, this._compact, this._players.length, this._pend, this._ses?.itemId, this._ses?.paused]);
@@ -337,11 +345,11 @@ class MediaCard extends HTMLElement {
       let art = this._art(s);
       const ses = p === this._players[0] ? this._ses : null;
       if (ses) {
-        const ep = ses.season != null && ses.episode != null ? `S${ses.season}E${ses.episode}` : ses.episode != null ? `E${ses.episode}` : "";
-        np.title = ses.series ? [ses.series, ep].filter(Boolean).join(" · ") : ses.title || np.title;
-        np.sub = ses.series ? ses.title : "";
+        const x = this._sesView(ses);
+        np.title = x.title || np.title;
+        np.sub = x.sub;
         np.progress = this._sesProgress();
-        if (ses.image && ses.imageId) art = `${ses.image}/Items/${ses.imageId}/Images/Primary?maxHeight=300`;
+        art = x.art || art;
       }
       const ap = (p.apps || []).find((x) => x.source === np.app);
       const t = h("div", `npt${art ? "" : " glow"}${s.state === "paused" ? " paused" : ""}`);
@@ -371,7 +379,20 @@ class MediaCard extends HTMLElement {
     return box;
   }
 
+  _sesView(ses) {
+    const ep = ses.season != null && ses.episode != null ? `S${ses.season}E${ses.episode}` : ses.episode != null ? `E${ses.episode}` : "";
+    return {
+      title: ses.series ? [ses.series, ep].filter(Boolean).join(" · ") : ses.title,
+      sub: ses.series ? ses.title : "",
+      art: ses.image && ses.imageId ? `${ses.image}/Items/${ses.imageId}/Images/Primary?maxHeight=480` : null,
+    };
+  }
+
   _tickBars() {
+    for (const pg of this.shadowRoot.querySelectorAll(".bar > i[data-ses]")) {
+      const f = this._sesProgress();
+      if (f != null) pg.style.width = `${f * 100}%`;
+    }
     for (const pg of this.shadowRoot.querySelectorAll(".pg[data-e]")) {
       const s = this._s(pg.dataset.e);
       const f = this._ses && pg.dataset.e === this._config.players[0].entity ? this._sesProgress() : s && progress(s.attributes, s.state);
@@ -444,16 +465,22 @@ class MediaCard extends HTMLElement {
   _card(p, spk) {
     const s = this._s(p.entity);
     const a = s?.attributes || {};
-    const t = h("div", `tile${this._compact ? " cpt" : ""}${spk ? " hero" : ""}`);
-    const top = h("div", "top");
-    const art = this._art(s);
-    if (spk && art) { const bd = h("div", "bd"); bd.style.backgroundImage = `url("${art}")`; t.classList.add("tint"); t.append(bd); }
-    const ar = h("div", "art");
-    if (art) { const i = h("img"); i.src = art; i.alt = ""; i.style.cssText = "width:100%;height:100%;object-fit:cover"; ar.append(i); } else ar.append(icon(p.icon || "mdi:speaker"));
-    const m = h("div", "meta");
     const off = s?.state === "off";
-    const title = a.media_title || a.app_name || a.source || cap(s?.state || "unavailable");
-    m.append(h("div", "tile__label", p.name), h("div", off ? "tile__sub" : "tile__title", off ? "Off" : title), h("div", "tile__sub", this._pend?.e === p.entity ? this._pend.text : off ? (p.apps ? "TV is off — pick an app to turn it on" : "") : a.media_artist || (a.media_title ? a.app_name || a.source : "") || ""));
+    const app = p.apps?.find((x) => x.source === a.source);
+    const tv = !!p.apps && !!s && !off && s.state !== "unavailable" && !app?.console;
+    const ses = tv && this._ses && p === this._players[0] ? this._sesView(this._ses) : null;
+    const art = ses?.art || (tv && app?.image) || this._art(s);
+    const cover = spk ? !!art : !!ses?.art;
+    const t = h("div", `tile${this._compact ? " cpt" : ""}${spk || tv ? " hero" : ""}${tv ? ` tv${cover ? " poster" : ""}` : ""}`);
+    const top = h("div", "top");
+    if (cover) { const bd = h("div", "bd"); bd.style.backgroundImage = `url("${art}")`; t.classList.add("tint"); t.append(bd); }
+    else if (tv) { t.classList.add("glow"); t.style.setProperty("--brand", nowPlaying(p, s).brand); }
+    const ar = h("div", "art");
+    if (art) { const i = h("img"); i.src = art; i.alt = ""; i.style.cssText = "width:100%;height:100%;object-fit:cover"; ar.append(i); } else ar.append(icon(app?.icon || p.icon || "mdi:speaker"));
+    const m = h("div", "meta");
+    const title = ses?.title || a.media_title || a.app_name || a.source || cap(s?.state || "unavailable");
+    const sub = ses ? [ses.sub, a.source].filter(Boolean).join(" · ") : a.media_artist || (a.media_title ? a.app_name || a.source : "") || "";
+    m.append(h("div", "tile__label", p.name), h("div", off ? "tile__sub" : "tile__title", off ? "Off" : title), h("div", "tile__sub", this._pend?.e === p.entity ? this._pend.text : off ? (p.apps ? "TV is off — pick an app to turn it on" : "") : sub));
     if (!off && (supports(a, 16) || supports(a, 32))) {
       ar.dataset.swipe = "";
       let x0, y0;
@@ -471,11 +498,10 @@ class MediaCard extends HTMLElement {
       top.append(sb);
     }
     t.append(top);
-    if (a.media_duration && a.media_position != null) {
-      const upd = a.media_position_updated_at ? Date.parse(a.media_position_updated_at) : Date.now();
-      const pos = Math.min(a.media_duration, a.media_position + (s.state === "playing" ? (Date.now() - upd) / 1000 : 0));
+    const done = (ses ? this._sesProgress() : null) ?? progress(a, s?.state);
+    if (done != null) {
       const bar = h("div", "bar"); bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", "Progress");
-      const f = h("i"); f.style.width = `${(100 * pos) / a.media_duration}%`; bar.append(f); t.append(bar);
+      const f = h("i"); f.style.width = `${done * 100}%`; if (ses) f.dataset.ses = ""; bar.append(f); t.append(bar);
     }
     const ctl = h("div", "ctl");
     if (!off) ctl.append(

@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=68";
-import { primitives } from "./primitives.js?v=68";
-import { cameraMotion } from "./areas.js?v=68";
-import { drill, mount, moreInfo } from "./dom.js?v=68";
-import { livingHtml, livingSheet } from "./living-plan.js?v=68";
+import { sheet, tokens } from "./tokens.js?v=69";
+import { primitives } from "./primitives.js?v=69";
+import { cameraMotion } from "./areas.js?v=69";
+import { drill, mount, moreInfo } from "./dom.js?v=69";
+import { livingHtml, livingSheet } from "./living-plan.js?v=69";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];
@@ -74,7 +74,7 @@ function planModel(states, areaOf, cfg, camMotion = () => false) {
     for (const b of badges) if (posOf[b.id]) (b.pos = posOf[b.id]), (b.swing = (cfg.swing || {})[b.id]);
     const status = badges.some((b) => b.tone === "alert") ? "alert" : badges.some((b) => b.tone === "open") ? "open" : occupied ? "occ" : "";
     if (person) for (const b of badges) if (b.kind === "camera") b.seen = true;
-    return { name: r.name || [...areas][0] || "", short: r.short, rect: r.rect, outdoor: !!r.outdoor, badges, occupied, person, status, lights: lights.map((s) => s.entity_id), group: group?.entity_id, lit: on.length, glow };
+    return { climate: { comfort: r.comfort, temperature: r.temperature, humidity: r.humidity, dew: r.dew, approx: r.approx }, comfort: r.comfort ? states[r.comfort]?.state || "" : "", name: r.name || [...areas][0] || "", short: r.short, rect: r.rect, outdoor: !!r.outdoor, badges, occupied, person, status, lights: lights.map((s) => s.entity_id), group: group?.entity_id, lit: on.length, glow };
   });
   for (const s of all) {
     const hit = SOUND.exec(s.entity_id);
@@ -203,7 +203,7 @@ class LivingPlanCard extends HTMLElement {
   _render() {
     const cfg = this._config;
     const model = planModel(this._hass.states, (id) => areaFor(this._hass, id, cfg), cfg, (id) => cameraMotion(this._hass, id));
-    const html = livingHtml(model, cfg, this._hass, new Date(), cfg.layer !== "lights");
+    const html = livingHtml(model, cfg, this._hass, new Date(), !["lights", "comfort"].includes(cfg.layer));
     if (html === this._html) return;
     this._html = html;
     const was = new Map([...this.shadowRoot.querySelectorAll(".room[data-room]")].map((el) => [el.dataset.room, el.classList.contains("lit")]));
@@ -217,8 +217,10 @@ class LivingPlanCard extends HTMLElement {
       }
     }
     const detail = (r) => {
-      const variables = { name: r.name, ...(r.group || r.lights[0] ? { light: r.group || r.lights[0] } : {}) };
-      if (!drill(this, { type: "custom:streamline-card", template: "room_detail", variables }) && r.lights[0]) moreInfo(this, r.lights[0]);
+      const climate = cfg.layer === "comfort" ? Object.fromEntries(Object.entries(r.climate).filter(([, v]) => v)) : {};
+      const variables = { name: r.name, ...(r.group || r.lights[0] ? { light: r.group || r.lights[0] } : {}), ...climate };
+      const fallback = climate.temperature || r.lights[0];
+      if (!drill(this, { type: "custom:streamline-card", template: "room_detail", variables }) && fallback) moreInfo(this, fallback);
     };
     const open = (el) => {
       const r = model.rooms.find((x) => x.name === el.dataset.room);

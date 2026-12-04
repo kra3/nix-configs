@@ -1,4 +1,4 @@
-import { clock } from "./time.js?v=68";
+import { clock } from "./time.js?v=69";
 const GONE = ["unknown", "unavailable", "", undefined, null];
 const TONES = { success: "var(--success-color)", warning: "var(--warning-color)", error: "var(--error-color)", info: "var(--info-color)" };
 const num = (s) => (s && !GONE.includes(s.state) && isFinite(s.state) ? Number(s.state) : null);
@@ -71,4 +71,32 @@ export const healthHero = (states, cfg) => {
     sleep !== null && { name: "Sleep", ...gk("sleep"), pct: pct(sleep, g.sleep * 60), text: `${hm(sleep)} / ${g.sleep} h` },
   ].filter(Boolean);
   return { tone: "none", sentence: parts.length ? `${parts.join(", ")}.` : "No health data today yet.", rings };
+};
+
+const COMFORT = { Cool: "info", Cold: "info", Warm: "warning", Humid: "warning", Dry: "warning", Hot: "error" };
+export const comfortTone = (word) => COMFORT[word] || "none";
+
+const VENT = {
+  air_out: (r) => `Open a window in ${r}.`,
+  air_out_briefly: (r) => `Air out ${r} briefly: it is much colder outside.`,
+  keep_closed: () => "Keep windows closed: outside is more humid.",
+};
+
+export const climateHero = (states, cfg) => {
+  const c = states[cfg.comfort]?.state;
+  const v = states[cfg.ventilation];
+  const open = states[cfg.open]?.state;
+  const rep = states[cfg.sensors]?.state;
+  const noData = !c || GONE.includes(c) || c === "No data";
+  const comfort = c === "All comfortable" ? "All rooms comfortable." : noData ? "No room climate data." : `${c}.`;
+  const vent = VENT[v?.attributes?.action]?.(String(v.state).split(": ").slice(1).join(": "));
+  const openText = !open || GONE.includes(open) ? "unknown" : open === "All closed" ? "none" : open;
+  const repText = !rep || GONE.includes(rep) ? "unknown" : rep === "All reporting" ? "all reporting" : rep;
+  const attention = (!noData && c !== "All comfortable") || !["none", "unknown"].includes(openText) || !["all reporting", "unknown"].includes(repText);
+  const airOut = ["air_out", "air_out_briefly"].includes(v?.attributes?.action);
+  return {
+    tone: attention ? "warning" : airOut ? "info" : "none",
+    sentence: [comfort, vent].filter(Boolean).join(" ").replace(/ \+(\d+)\b/g, " and $1 more"),
+    values: [{ name: "Open", text: openText }, { name: "Sensors", text: repText }],
+  };
 };

@@ -1,5 +1,5 @@
 // Compact health metric card: headline value, delta chip, sparkline and optional sub-metrics.
-import { drill, moreInfo } from "./ds/dom.js?v=68";
+import { drill, moreInfo } from "./ds/dom.js?v=69";
 
 const MINUS = "−";
 
@@ -934,14 +934,20 @@ class HealthMetricCard extends HTMLElement {
     const chev = `<span class="meta"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     if (c.compact) {
       const rs = [...subs];
+      for (const it of c.items) {
+        const ist = this._hass.states[it.entity];
+        if (!usable(this._hass, it.entity) || it.per || !isFinite(parseFloat(ist.state))) continue;
+        const u = it.unit !== undefined ? it.unit : ist.attributes.unit_of_measurement || "";
+        rs.push(`${it.name} ${fmt(parseFloat(ist.state) * (it.scale || 1), it.decimals !== undefined ? it.decimals : 1, lang)} ${u}`.trim());
+      }
       if (c.avg && main.length) {
-        const a = pastAvg(main);
+        const a = pastAvg(main) * scale;
         if (isFinite(a)) rs.push(`Avg ${this._formatMain(a).text} ${this._formatMain(a).unit} a day`.replace("  ", " "));
       }
       const sc = this._data.score;
       if (sc !== undefined && sc !== null) rs.unshift(`<span class="score" style="--c:${TONE_COLOR[scoreTone(sc)]}">Score ${sc}</span>`);
       if (date) rs.push(date);
-      const chip = under.includes('class="chip') ? under.replace(/<div class="sub">[\s\S]*<\/div>$/, "") : "";
+      const chip = /class="chip (good|bad)/.test(under) ? under.replace(/<div class="sub">[\s\S]*<\/div>$/, "") : "";
       const rhtml =
         `<style>${STYLE}</style><ha-card style="--accent:${accent}">` +
         `<div class="card row" role="button" tabindex="0">${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}` +

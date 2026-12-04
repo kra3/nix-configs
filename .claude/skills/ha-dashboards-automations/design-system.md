@@ -19,7 +19,7 @@ All views are `custom:command-centre` (rail + main + detail pane; ≥ 1280 px pa
 | `health-arun` / `health-anjali` | per-person, visible to that HA user only |
 | `dash-lights` (subview) | mode switch, lights plan, room tiles with sliders, scenes |
 | `dash-security` | status, cameras, locks, activity rows; no floor plan |
-| `dash-climate` (subview) | comfort-tinted rooms, house/outdoor, forecast |
+| `dash-climate` (subview) | hero, comfort floor plan (`layer: comfort`), comfort-glow rooms, house/outdoor, forecast |
 | `dash-laundry` | hero, machines (living drum), care, recent runs |
 
 Home situations, first match wins: guest, away-empty, away-occupied, arriving, leaving, night-waiting, waiting, home-morning/day/evening/night (`www/ds/situation.js`). The action row shows only actions that would do something now; anything bedtime-related follows `binary_sensor.bedtime_window` (30 min before the sleep schedule until it ends).

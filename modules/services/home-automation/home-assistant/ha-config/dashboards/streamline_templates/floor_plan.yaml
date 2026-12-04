@@ -64,6 +64,10 @@ card:
       presence:
         - binary_sensor.room_presence_dining
     - name: Living Room
+      comfort: sensor.living_room_comfort
+      temperature: sensor.living_room_occupancy_temperature
+      humidity: sensor.living_room_occupancy_humidity
+      dew: sensor.living_room_dew_point
       areas:
         - Living Room
       rect:
@@ -74,6 +78,10 @@ card:
       presence:
         - binary_sensor.room_presence_living
     - name: Bed Room
+      comfort: sensor.bedroom_comfort
+      temperature: sensor.bedroom_occupancy_temperature
+      humidity: sensor.bedroom_occupancy_humidity
+      dew: sensor.bedroom_dew_point
       areas:
         - Bed Room
       rect:
@@ -84,6 +92,9 @@ card:
       presence:
         - binary_sensor.bedroom_occupancy_presence
     - name: Hallway
+      comfort: sensor.hall_comfort
+      temperature: sensor.hue_pir_hallway_temperature
+      approx: true
       areas:
         - Hallway
       rect:
@@ -102,6 +113,9 @@ card:
         - 95
         - 118
     - name: Kitchen
+      comfort: sensor.kitchen_comfort
+      temperature: sensor.hue_pir_kitchen_temperature
+      approx: true
       areas:
         - Kitchen
       rect:
@@ -112,6 +126,10 @@ card:
       presence:
         - binary_sensor.room_presence_kitchen
     - name: Laundry
+      comfort: sensor.laundry_comfort
+      temperature: sensor.laundry_occupancy_temperature
+      humidity: sensor.laundry_occupancy_humidity
+      dew: sensor.laundry_dew_point
       areas:
         - Laundry Room
       rect:
@@ -134,6 +152,10 @@ card:
         - lock.front_door
         - binary_sensor.front_door_open
     - name: Toilet
+      comfort: sensor.toilet_comfort
+      temperature: sensor.toilet_occupancy_temperature
+      humidity: sensor.toilet_occupancy_humidity
+      dew: sensor.toilet_dew_point
       short: WC
       areas:
         - Toilet
@@ -145,6 +167,10 @@ card:
       presence:
         - binary_sensor.toilet_occupancy_presence
     - name: Bathroom
+      comfort: sensor.bathroom_comfort
+      temperature: sensor.bathroom_occupancy_temperature
+      humidity: sensor.bathroom_occupancy_humidity
+      dew: sensor.bathroom_dew_point
       short: Bath
       areas:
         - Bathroom

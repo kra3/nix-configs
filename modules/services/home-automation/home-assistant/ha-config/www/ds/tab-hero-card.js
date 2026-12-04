@@ -1,9 +1,9 @@
-import { sheet, tokens } from "./tokens.js?v=68";
-import { primitives } from "./primitives.js?v=68";
-import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=68";
-import { energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=68";
+import { sheet, tokens } from "./tokens.js?v=69";
+import { primitives } from "./primitives.js?v=69";
+import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=69";
+import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=69";
 
-const KINDS = { energy: energyHero, health: healthHero, laundry: laundryHero };
+const KINDS = { climate: climateHero, energy: energyHero, health: healthHero, laundry: laundryHero };
 
 const own = sheet(`
 :host { display: block; }
@@ -62,7 +62,7 @@ class TabHeroCard extends HTMLElement {
     if (html === this._html) return;
     this._html = html;
     this.shadowRoot.innerHTML = html;
-    this.shadowRoot.querySelector(".hit")?.addEventListener("click", () => drillOr(this, c.tap, c.timeline ?? c.values?.[0]?.entity));
+    this.shadowRoot.querySelector(".hit")?.addEventListener("click", () => drillOr(this, c.tap, c.timeline ?? c.comfort ?? c.values?.[0]?.entity));
     this.shadowRoot.querySelectorAll(".dt").forEach((el) => {
       const v = c.values[el.dataset.di];
       const open = () => drillOr(this, v.detail, v.entity);

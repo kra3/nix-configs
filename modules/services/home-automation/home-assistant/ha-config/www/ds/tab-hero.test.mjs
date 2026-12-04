@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { energyHero, laundryHero, healthHero, toneColor } from "./tab-hero.js";
+import { energyHero, laundryHero, healthHero, climateHero, comfortTone, toneColor } from "./tab-hero.js";
 
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const E = { cost: "sensor.c", energy: "sensor.e", power: "sensor.p" };
@@ -93,6 +93,43 @@ test("health hero skips what is unknown", () => {
   assert.equal(h.sentence, "900 steps so far.");
   assert.deepEqual(h.rings.map((r) => r.name), ["Steps"]);
   assert.equal(healthHero(hs("unknown", "unknown", "unknown"), HC).sentence, "No health data today yet.");
+});
+
+
+const CC = { comfort: "sensor.c", ventilation: "sensor.v", open: "sensor.o", sensors: "sensor.r" };
+const cs = (c, v = "No room needs it", action = "not_needed", o = "All closed", r = "All reporting") => ({
+  "sensor.c": { state: c }, "sensor.v": { state: v, attributes: { action } }, "sensor.o": { state: o }, "sensor.r": { state: r },
+});
+
+test("climate hero: comfort, ventilation, open and sensors", () => {
+  const ok = climateHero(cs("All comfortable"), CC);
+  assert.equal(ok.sentence, "All rooms comfortable.");
+  assert.equal(ok.tone, "none");
+  assert.deepEqual(ok.values, [{ name: "Open", text: "none" }, { name: "Sensors", text: "all reporting" }]);
+  assert.equal(climateHero(cs("Bedroom warm, Bathroom humid +1", "Keep closed", "keep_closed"), CC).sentence, "Bedroom warm, Bathroom humid and 1 more. Keep windows closed: outside is more humid.");
+  assert.equal(climateHero(cs("Bedroom warm"), CC).tone, "warning");
+  assert.equal(climateHero(cs("All comfortable", "Air out: Living, Bedroom", "air_out"), CC).sentence, "All rooms comfortable. Open a window in Living, Bedroom.");
+  assert.equal(climateHero(cs("All comfortable", "Air out briefly: Bathroom", "air_out_briefly"), CC).sentence, "All rooms comfortable. Air out Bathroom briefly: it is much colder outside.");
+  assert.equal(climateHero(cs("Humidity high · keep under 55 %"), CC).sentence, "Humidity high · keep under 55 %.");
+  assert.equal(climateHero(cs("No data"), CC).sentence, "No room climate data.");
+  const bad = climateHero(cs("All comfortable", undefined, undefined, "Balcony door", "Kitchen: no data"), CC);
+  assert.equal(bad.tone, "warning");
+  assert.deepEqual(bad.values, [{ name: "Open", text: "Balcony door" }, { name: "Sensors", text: "Kitchen: no data" }]);
+});
+
+test("climate hero tone: no data quiet, air out info, unknown sources not alarming", () => {
+  assert.equal(climateHero(cs("unknown"), CC).tone, "none");
+  assert.equal(climateHero(cs("unknown"), CC).sentence, "No room climate data.");
+  assert.equal(climateHero(cs("All comfortable", "Air out: Bathroom", "air_out"), CC).tone, "info");
+  assert.equal(climateHero(cs("All comfortable", undefined, undefined, "unavailable", "unknown"), CC).tone, "none");
+});
+
+test("comfort tone per room word", () => {
+  assert.equal(comfortTone("Cold"), "info");
+  assert.equal(comfortTone("Humid"), "warning");
+  assert.equal(comfortTone("Hot"), "error");
+  assert.equal(comfortTone("Comfortable"), "none");
+  assert.equal(comfortTone("unavailable"), "none");
 });
 
 

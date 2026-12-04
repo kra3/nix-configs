@@ -1,4 +1,4 @@
-import { clock, dayIn } from "./time.js?v=55";
+import { clock } from "./time.js?v=55";
 const GONE = ["unknown", "unavailable", "", undefined, null];
 const TONES = { success: "var(--success-color)", warning: "var(--warning-color)", error: "var(--error-color)", info: "var(--info-color)" };
 const num = (s) => (s && !GONE.includes(s.state) && isFinite(s.state) ? Number(s.state) : null);
@@ -40,7 +40,7 @@ export const laundryHero = (states, cfg, now = Date.now(), tz) => {
     .map((m) => ({ name: m.name, t: Date.parse(states[m.last_cycle]?.state) }))
     .filter((x) => !isNaN(x.t))
     .sort((a, b) => b.t - a.t)[0];
-  const dn = (t) => { const [d, m, y] = dayIn(t, tz, { day: "2-digit", month: "2-digit", year: "numeric" }).split("/"); return Date.UTC(y, m - 1, d) / 86400000; };
+  const dn = (t) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(t).map((x) => [x.type, x.value])); return Date.UTC(p.year, p.month - 1, p.day) / 86400000; };
   const ago = last && dn(now) - dn(last.t);
   const when = !last ? "" : ago <= 0 ? `today at ${clock(last.t, tz)}` : ago === 1 ? "yesterday" : `${ago} days ago`;
   const tail = last ? ` Last run: ${last.name.toLowerCase()}, ${when}.` : "";

@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=46";
-import { primitives } from "./primitives.js?v=46";
-import { mount } from "./dom.js?v=46";
-import { clock, dayIn } from "./time.js?v=46";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, brandColor, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=46";
+import { sheet, tokens } from "./tokens.js?v=50";
+import { primitives } from "./primitives.js?v=50";
+import { mount } from "./dom.js?v=50";
+import { clock, dayIn } from "./time.js?v=50";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, brandColor, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=50";
 
 const own = sheet(`
 :host { display: block; }
@@ -475,7 +475,7 @@ class MediaCard extends HTMLElement {
     const a = s?.attributes || {};
     const off = s?.state === "off";
     const app = p.apps?.find((x) => x.source === a.source);
-    const tv = !!p.apps && !!s && !off && s.state !== "unavailable" && !app?.console;
+    const tv = !!p.apps && !!s && !off && s.state !== "unavailable";
     const ses = tv && this._ses && p === this._players[0] ? this._sesView(this._ses) : null;
     const art = ses?.art || (tv && app?.image) || this._art(s);
     const cover = spk ? !!art : !!ses?.art;

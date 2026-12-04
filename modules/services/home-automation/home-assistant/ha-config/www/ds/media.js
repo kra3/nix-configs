@@ -73,6 +73,20 @@ export const pickSession = (sessions, client, device, after = 0) => {
   return mine.length && t(mine[0]) > after ? mine[0] : null;
 };
 
+const STALE_MS = 90000;
+// One TV app can be signed in to either server, so every server's list is searched.
+export const pickTvSession = (lists, client, device, paused, now = Date.now()) => {
+  const seen = (x) => [x.LastPlaybackCheckIn, x.LastActivityDate].map((d) => Date.parse(d)).find((v) => v > 0) || 0;
+  const found = lists.flatMap(({ sessions, ...server }) => (Array.isArray(sessions) ? sessions : [])
+    .filter((x) => x.Client === client && String(x.DeviceName).includes(device) && x.NowPlayingItem?.Id)
+    .map((session) => ({ ...server, session, at: seen(session), agrees: !!session.PlayState?.IsPaused === paused })))
+    .map((x) => ({ ...x, fresh: now - x.at <= STALE_MS }))
+    .filter((x) => paused || x.fresh)
+    .sort((a, b) => b.fresh - a.fresh || b.agrees - a.agrees || b.at - a.at);
+  const [a, b] = found;
+  return !a || (b && b.fresh === a.fresh && b.agrees === a.agrees && b.at === a.at) ? null : a;
+};
+
 export const stepVolume = (v, dir, step = 0.02) => Math.min(1, Math.max(0, Math.round(((v ?? 0) + dir * step) * 100) / 100));
 
 export const volFromY = (y, top, height) => Math.min(1, Math.max(0, Math.round((1 - (y - top) / height) * 100) / 100));

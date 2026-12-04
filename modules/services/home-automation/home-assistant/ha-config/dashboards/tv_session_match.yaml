@@ -1,0 +1,15 @@
+servers:
+- server: jellyfin
+  image: https://jellyfin.karunagath.in
+- server: aiostreams
+  image: https://aiostreams.karunagath.in/jellyfin
+apps:
+- source: Litefin
+  client: Litefin
+  device: OLED77C35LA
+- source: Moonfin
+  client: Moonfin for webOS
+  device: LG Smart TV
+- source: AIOStreams
+  client: AIOStreams webOS
+  device: OLED77C35LA

@@ -1,9 +1,9 @@
 import { sheet, tokens } from "./tokens.js?v=78";
 import { primitives } from "./primitives.js?v=78";
 import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=78";
-import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=78";
+import { checksHero, climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=78";
 
-const KINDS = { climate: climateHero, energy: energyHero, health: healthHero, laundry: laundryHero };
+const KINDS = { checks: checksHero, climate: climateHero, energy: energyHero, health: healthHero, laundry: laundryHero };
 
 const own = sheet(`
 :host { display: block; }

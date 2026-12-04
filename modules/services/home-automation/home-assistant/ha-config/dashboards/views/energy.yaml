@@ -37,8 +37,8 @@ sections:
       theme: theme
       slider: true
       currency:
-        name: kr
-        symbol: kr
+        name: öre
+        symbol: öre
     popup:
       <<: *price_timeline
       view: graph

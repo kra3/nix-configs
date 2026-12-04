@@ -1,7 +1,7 @@
-import { sheet } from "./tokens.js?v=73";
-import { esc } from "./dom.js?v=73";
-import { moonIllumination, moonPosition, planAngle } from "./astro.js?v=73";
-import { comfortTone } from "./tab-hero.js?v=73";
+import { sheet } from "./tokens.js?v=74";
+import { esc } from "./dom.js?v=74";
+import { moonIllumination, moonPosition, planAngle } from "./astro.js?v=74";
+import { comfortTone } from "./tab-hero.js?v=74";
 
 const rad = Math.PI / 180;
 const MX = 44;

@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=73";
-import { primitives } from "./primitives.js?v=73";
-import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=73";
-import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=73";
+import { sheet, tokens } from "./tokens.js?v=74";
+import { primitives } from "./primitives.js?v=74";
+import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=74";
+import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=74";
 
 const KINDS = { climate: climateHero, energy: energyHero, health: healthHero, laundry: laundryHero };
 
@@ -30,16 +30,9 @@ const own = sheet(`
 .tile.side { flex-direction: row; flex-wrap: wrap; align-items: center; }
 .tile.side .main { flex: 1 1 320px; }
 .main { min-width: 0; display: flex; flex-direction: column; gap: var(--ds-space-3); }
-.aside { flex: 0 1 260px; min-width: 200px; cursor: pointer; padding: var(--ds-space-3) var(--ds-space-4); border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
-.aside:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-.aside .an { display: flex; justify-content: space-between; font-size: 13px; color: var(--secondary-text-color); }
-.aside .av { margin-top: 2px; }
-.aside .av b { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.aside .av span { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--secondary-text-color); }
-.aside .bar { display: flex; height: 6px; margin-top: 8px; border-radius: 3px; overflow: hidden; gap: 2px; }
-.aside .bar i { display: block; }
-.aside .al { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
-.aside .al b { color: var(--primary-text-color); font-weight: 600; }
+.aside { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; padding-left: var(--ds-space-4); border-left: 1px solid var(--divider-color); cursor: pointer; border-radius: 0; }
+.aside .tile__value small { font: var(--ds-body); color: var(--secondary-text-color); margin-left: 4px; }
+.aside:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 4px; }
 .v.dt { cursor: pointer; position: relative; z-index: 2; }
 .v.dt:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
 `);
@@ -72,10 +65,10 @@ class TabHeroCard extends HTMLElement {
     if (a) {
       const t = ast ? parseFloat(ast.state) : NaN, p = ast && a.split ? parseFloat(ast.attributes?.[a.split.attribute]) : NaN;
       const d = a.decimals ?? 2;
-      const parts = isFinite(t) && isFinite(p) ? [[a.split.name, p, "var(--primary-color)"], [a.split.rest, t - p, "color-mix(in srgb, var(--primary-color) 35%, transparent)"]] : [];
-      asideHtml = `<div class="aside" role="button" tabindex="0" aria-label="${esc(a.name)} details"><div class="an"><span>${esc(a.name)}${a.note ? ` · ${esc(a.note)}` : ""}</span><span>›</span></div>`
-        + `<div class="av"><b>${isFinite(t) ? t.toFixed(d) : "–"}</b><span>${esc(a.unit || "")}</span></div>`
-        + (parts.length ? `<div class="bar">${parts.map(([, v, cl]) => `<i style="flex:${Math.max(v, 0)};background:${cl}"></i>`).join("")}</div><div class="al">${parts.map(([n, v]) => `<span>${esc(n)} <b>${v.toFixed(d)}</b></span>`).join("")}</div>` : "")
+      const sub = isFinite(t) && isFinite(p) ? `${a.split.name} ${p.toFixed(d)} + ${a.split.rest.toLowerCase()} ${(t - p).toFixed(d)}` : "";
+      asideHtml = `<div class="aside" role="button" tabindex="0" aria-label="${esc(a.name)} details"><div class="tile__label">${esc(a.name)}${a.note ? ` · ${esc(a.note)}` : ""}</div>`
+        + `<div class="tile__value">${isFinite(t) ? t.toFixed(d) : "–"}<small>${esc(a.unit || "")}</small></div>`
+        + `<div class="tile__sub">${esc(sub)} ›</div>`
         + "</div>";
     }
     const html = `<div class="tile${col ? " lit" : ""}${a ? " side" : ""}"${col ? ` style="--c:${col}"` : ""}><div class="glow${col ? " glow--on" : ""}"></div>`

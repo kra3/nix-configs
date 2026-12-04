@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=76";
-import { mount } from "./dom.js?v=76";
-import { pickSet } from "./layout.js?v=76";
-import { situation, inputFromHass, DEFAULT_CONFIG } from "./situation.js?v=76";
+import { sheet, tokens } from "./tokens.js?v=77";
+import { mount } from "./dom.js?v=77";
+import { pickSet } from "./layout.js?v=77";
+import { situation, inputFromHass, DEFAULT_CONFIG } from "./situation.js?v=77";
 
 const own = sheet(`
 :host { display: block; }

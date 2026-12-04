@@ -91,6 +91,7 @@ sections:
       low: sensor.low_today
       inside: sensor.average_temperature
       airing: sensor.airing_window
+      ventilation: sensor.ventilation_advice
     popup:
       type: vertical-stack
       cards:

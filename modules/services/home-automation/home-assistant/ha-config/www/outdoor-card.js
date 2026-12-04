@@ -19,6 +19,8 @@ const STYLE = `
   .n { display: block; font-size: 12px; margin-top: 2px; }
 `;
 
+// A window starting earlier in the day than now must be tomorrow's.
+const tomorrow = (w, now = new Date()) => { const m = /^(\d{2}):(\d{2})/.exec(w); return !!m && +m[1] * 60 + +m[2] < now.getHours() * 60 + now.getMinutes() - 59; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
 class OutdoorCard extends HTMLElement {
@@ -55,13 +57,19 @@ class OutdoorCard extends HTMLElement {
     if (num(c.low) !== null) {
       const lo = parseFloat(st(c.low).state), inn = st(c.inside) ? parseFloat(st(c.inside).state) : NaN;
       const gap = isFinite(inn) && inn > lo ? ` · ${(inn - lo).toLocaleString(hass.language, { maximumFractionDigits: 1 })} °C colder than inside` : "";
-      rows.push(`<div class="r" style="--c:#6bb8ff"><ha-icon icon="mdi:weather-night"></ha-icon><span>Low today <b>${num(c.low)} °C</b>${gap}</span></div>`);
+      rows.push(`<div class="r" style="--c:var(--info-color)"><ha-icon icon="mdi:weather-night"></ha-icon><span>Low today <b>${num(c.low)} °C</b>${gap}</span></div>`);
+    }
+    const v = st(c.ventilation);
+    const act = v?.attributes?.action;
+    if (act === "air_out" || act === "air_out_briefly") {
+      const who = String(v.state).split(": ").slice(1).join(": ").replace(/ \+(\d+)$/, " and $1 more");
+      rows.push(`<div class="r" style="--c:var(--info-color)"><ha-icon icon="mdi:window-open-variant"></ha-icon><span>${esc(who)} now: <b>air out${act === "air_out_briefly" ? " briefly" : ""}</b></span></div>`);
     }
     const a = st(c.airing);
     if (a) {
       const none = NONE.includes(a.state);
       const note = a.attributes.note ? `<span class="n">${esc(a.attributes.note)}</span>` : "";
-      rows.push(`<div class="r" style="--c:${none ? "var(--secondary-text-color)" : "#6bb8ff"}"><ha-icon icon="mdi:window-open-variant"></ha-icon><span>${none ? "No airing window in the next 24 h" : `Air out <b>${esc(a.state)}</b>`}${note}</span></div>`);
+      rows.push(`<div class="r" style="--c:${none ? "var(--secondary-text-color)" : "var(--info-color)"}"><ha-icon icon="mdi:window-open-variant"></ha-icon><span>Whole house: ${none ? "no airing window in the next 24 h" : `<b>${esc(a.state)}</b>${tomorrow(a.state) ? " tomorrow" : ""}`}${note}</span></div>`);
     }
     const html =
       `<ha-card><div class="top"><ha-icon icon="${icon}"></ha-icon><div><div class="t">${temp ?? "–"}<span>°C</span></div><div class="c">${esc(condText)}</div></div></div>` +

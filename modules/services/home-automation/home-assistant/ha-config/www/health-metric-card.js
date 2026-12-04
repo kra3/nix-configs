@@ -1,5 +1,5 @@
 // Compact health metric card: headline value, delta chip, sparkline and optional sub-metrics.
-import { drill, moreInfo } from "./ds/dom.js?v=71";
+import { drill, moreInfo } from "./ds/dom.js?v=72";
 
 const MINUS = "−";
 
@@ -555,9 +555,18 @@ const STYLE = `
   .item .dot { width: 9px; height: 9px; border-radius: 3px; background: var(--dot); }
   .item .change { font-size: 20px; font-weight: 700; color: var(--primary-text-color); margin-top: 2px; }
   .item .now { font-size: 13px; color: var(--secondary-text-color); }
-  .footer.cols { margin-top: 4px; border-top: none; }
-  .cols .item { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; }
-  .cols .item .change { font-size: 24px; }
+  .comp { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 6px; }
+  .comp .cw { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; }
+  .comp .cb { flex: 1 1 260px; min-width: 0; }
+  .cbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; }
+  .cbar i { display: block; }
+  .cr { display: grid; grid-template-columns: 10px 1fr auto 40px 64px; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+  .cr .dot { width: 9px; height: 9px; border-radius: 3px; background: var(--dot); }
+  .cr .cn { color: var(--secondary-text-color); }
+  .cr b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cr .cp { color: var(--secondary-text-color); text-align: right; font-variant-numeric: tabular-nums; }
+  .cr .chip { margin: 0; justify-self: end; font-size: 12px; padding: 1px 8px 1px 4px; }
+  .cr .chip svg { width: 12px; height: 12px; }
   .item .iu { font-size: 13px; font-weight: 600; color: var(--secondary-text-color); margin-left: 3px; }
   .item .chip { margin-top: 0; font-size: 12px; padding: 1px 8px 1px 4px; }
   .item .chip svg { width: 12px; height: 12px; }
@@ -969,12 +978,12 @@ class HealthMetricCard extends HTMLElement {
       `<div class="card" role="button" tabindex="0">` +
       `<div class="head">${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}<span class="title">${c.name || (st && st.attributes.friendly_name) || ""}</span>` +
       `<span class="meta">${date}<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>` +
-      (c.columns
-        ? ""
+      (c.composition
+        ? this._compHtml(raw * scale, heroHtml, under, accent, lang)
         : `<div class="body"><div class="left"><div class="hero">${heroHtml}</div>${under}</div>` + (c.spark === false ? "" : `<div class="spark">${spark}</div>`) + `</div>`) +
       bdHtml +
-      (c.columns
-        ? `<div class="footer cols" style="grid-template-columns:repeat(${itemHtml.length + 1},1fr)"><div class="item" style="--dot:${accent}"><div><div class="name"><span class="dot"></span>${c.columns}</div><div class="change">${hero.text}<span class="iu">${hero.unit}</span></div></div>${under.replace(/<div class="sub">[\s\S]*$/, "")}</div>${items}</div>`
+      (c.composition
+        ? ""
         : items ? `<div class="footer" style="grid-template-columns:repeat(${itemHtml.length},1fr)">${items}</div>` : "") +
       `</div></ha-card>`;
 
@@ -986,6 +995,26 @@ class HealthMetricCard extends HTMLElement {
     el.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") this._tap();
     });
+  }
+
+  _compHtml(w, heroHtml, under, accent, lang) {
+    const parts = this._config.items
+      .map((it, i) => {
+        const ast = it.also && this._hass.states[it.also.entity];
+        const kg = ast ? parseFloat(ast.state) : NaN;
+        const d = computeDelta(this._data["item" + i] || [], it.mode || "absolute", it.points);
+        const dec = it.decimals !== undefined ? it.decimals : 1;
+        return { name: it.name, color: it.color || accent, kg, d, tone: deltaTone(d, it.good), change: d ? signed(d.value, dec, lang) + (it.mode === "percent" ? "%" : "") : "" };
+      })
+      .filter((x) => isFinite(x.kg));
+    const rest = w - parts.reduce((t, x) => t + x.kg, 0);
+    if (isFinite(rest) && rest > 0.05) parts.push({ name: "Other", color: "color-mix(in srgb, var(--secondary-text-color) 40%, transparent)", kg: rest });
+    const unit = (this._hass.states[this._config.items[0]?.also?.entity]?.attributes || {}).unit_of_measurement || "kg";
+    const chip = /class="chip (good|bad)/.test(under) ? under.replace(/<div class="sub">[\s\S]*$/, "") : "";
+    const rows = parts
+      .map((x) => `<div class="cr" style="--dot:${x.color}"><span class="dot"></span><span class="cn">${x.name}</span><b>${fmt(x.kg, 1, lang)} ${unit}</b><span class="cp">${isFinite(w) && w > 0 ? Math.round((x.kg / w) * 100) + " %" : ""}</span>${x.d ? `<span class="chip ${x.tone}">${arrowSvg(deltaDir(x.d))}${x.change}</span>` : "<span></span>"}</div>`)
+      .join("");
+    return `<div class="comp"><div class="cw"><div class="hero">${heroHtml}</div>${chip}</div>${parts.length ? `<div class="cb"><div class="cbar">${parts.map((x) => `<i style="flex:${x.kg};background:${x.color}"></i>`).join("")}</div>${rows}</div>` : ""}</div>`;
   }
 
   async _openPopup() {

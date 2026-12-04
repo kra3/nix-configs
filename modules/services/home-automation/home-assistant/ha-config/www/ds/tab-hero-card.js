@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=71";
-import { primitives } from "./primitives.js?v=71";
-import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=71";
-import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=71";
+import { sheet, tokens } from "./tokens.js?v=72";
+import { primitives } from "./primitives.js?v=72";
+import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=72";
+import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=72";
 
 const KINDS = { climate: climateHero, energy: energyHero, health: healthHero, laundry: laundryHero };
 

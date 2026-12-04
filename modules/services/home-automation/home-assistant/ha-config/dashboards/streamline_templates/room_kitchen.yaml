@@ -1,0 +1,19 @@
+# Kitchen entities for every tab; view is room_tile or room_detail.
+default:
+- view: room_tile
+- slider: ""
+card:
+  type: custom:streamline-card
+  template: "[[view]]"
+  variables:
+    slider: "[[slider]]"
+    name: Kitchen
+    area: kitchen
+    icon: mdi:fridge
+    plan_rect: "104,240,190,118"
+    presence: binary_sensor.room_presence_kitchen
+    temperature: sensor.hue_pir_kitchen_temperature
+    illuminance: sensor.hue_pir_kitchen_illuminance
+    light: light.kitchen_lights
+    comfort: sensor.kitchen_comfort
+    approx: "true"

@@ -95,92 +95,33 @@ sections:
       columns: full
     cards:
     - type: custom:streamline-card
-      template: room_tile
+      template: room_dining
       variables:
         slider: true
-        name: Dining Room
-        icon: mdi:silverware
-        light: light.dining_lights
-        extra_light_1: switch.hue_light_switch_1
-        extra_light_1_name: Focus light
-        extra_light_1_icon: mdi:desk-lamp
-        plan_rect: "9,6,245,234"
     - type: custom:streamline-card
-      template: room_tile
+      template: room_living
       variables:
         slider: true
-        name: Living Room
-        icon: mdi:sofa
-        light: light.living_room_lights
-        extra_light_1: light.tv_backlight
-        extra_light_1_name: TV Backlight
-        extra_light_1_icon: mdi:television-ambient-light
-        plan_rect: "254,6,190,174"
-        scene: input_text.living_scene
-        comfort: sensor.living_room_comfort
-        temperature: sensor.living_room_occupancy_temperature
-        humidity: sensor.living_room_occupancy_humidity
-        dew: sensor.living_room_dew_point
     - type: custom:streamline-card
-      template: room_tile
+      template: room_bedroom
       variables:
         slider: true
-        name: Bedroom
-        icon: mdi:bed
-        light: light.bedroom_wardrobe_lights
-        extra_light_1: input_boolean.bedroom_nap
-        extra_light_1_name: Nap
-        extra_light_1_icon: mdi:power-sleep
-        plan_rect: "449,6,275,174"
-        comfort: sensor.bedroom_comfort
-        temperature: sensor.bedroom_occupancy_temperature
-        humidity: sensor.bedroom_occupancy_humidity
-        dew: sensor.bedroom_dew_point
     - type: custom:streamline-card
-      template: room_tile
+      template: room_kitchen_dining
       variables:
         slider: true
-        name: Kitchen Dining
-        icon: mdi:table-furniture
-        light: light.kitchen_dining_lights
-        plan_rect: "9,240,95,118"
-        comfort: sensor.kitchen_comfort
-        temperature: sensor.hue_pir_kitchen_temperature
-        approx: "true"
     - type: custom:streamline-card
-      template: room_tile
+      template: room_kitchen
       variables:
         slider: true
-        name: Kitchen
-        icon: mdi:fridge
-        light: light.kitchen_lights
-        plan_rect: "104,240,190,118"
-        comfort: sensor.kitchen_comfort
-        temperature: sensor.hue_pir_kitchen_temperature
-        approx: "true"
     - type: custom:streamline-card
-      template: room_tile
+      template: room_office
       variables:
         slider: true
-        name: Office
-        icon: mdi:laptop
-        light: light.office_room_light
-        extra_light_1: switch.hue_light_switch_2
-        extra_light_1_name: Shelf lights
-        extra_light_1_icon: mdi:led-strip-variant
-        plan_rect: "629,240,100,118"
-        scene: input_text.office_scene
     - type: custom:streamline-card
-      template: room_tile
+      template: room_hall
       variables:
         slider: true
-        name: Hall
-        icon: mdi:road
-        light: light.hallway_hall_lights
-        plan_rect: "254,180,475,60"
-        comfort: sensor.hall_comfort
-        temperature: sensor.hue_pir_hallway_temperature
-        approx: "true"
     - type: custom:streamline-card
       template: room_tile
       variables:

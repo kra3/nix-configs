@@ -1,0 +1,17 @@
+# Laundry entities for every tab; view is home_room_sensor or room_detail.
+default:
+- view: home_room_sensor
+card:
+  type: custom:streamline-card
+  template: "[[view]]"
+  variables:
+    name: Laundry
+    area: laundry
+    icon: mdi:tumble-dryer
+    plan_rect: "299,240,80,118"
+    presence: binary_sensor.laundry_occupancy_presence
+    temperature: sensor.laundry_occupancy_temperature
+    humidity: sensor.laundry_occupancy_humidity
+    illuminance: sensor.laundry_occupancy_illuminance
+    comfort: sensor.laundry_comfort
+    dew: sensor.laundry_dew_point

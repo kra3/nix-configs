@@ -1,0 +1,19 @@
+# Office entities for every tab; view is room_tile or room_detail.
+default:
+- view: room_tile
+- slider: ""
+card:
+  type: custom:streamline-card
+  template: "[[view]]"
+  variables:
+    slider: "[[slider]]"
+    name: Office
+    area: office
+    icon: mdi:laptop
+    plan_rect: "629,240,100,118"
+    presence: binary_sensor.room_presence_office
+    light: light.office_room_light
+    extra_light_1: switch.hue_light_switch_2
+    extra_light_1_name: Shelf lights
+    extra_light_1_icon: mdi:led-strip-variant
+    scene: input_text.office_scene

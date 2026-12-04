@@ -1,4 +1,4 @@
-# Hall entities for every tab; view is room_tile or room_detail.
+# Corridor entities for every tab; view is room_tile or room_detail.
 default:
 - view: room_tile
 - slider: ""
@@ -7,7 +7,7 @@ card:
   template: "[[view]]"
   variables:
     slider: "[[slider]]"
-    name: Hall
+    name: Corridor
     area: hall
     icon: mdi:road
     plan_rect: "254,180,475,60"

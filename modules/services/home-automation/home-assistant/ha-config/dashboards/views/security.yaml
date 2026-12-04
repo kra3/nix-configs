@@ -133,11 +133,11 @@ sections:
     grid_options:
       columns: full
 - type: grid
-  column_span: 2
+  column_span: 1
   cards:
   - type: heading
-    heading: Activity
-    icon: mdi:history
+    heading: Doors and windows
+    icon: mdi:door-open
     heading_style: title
   - type: custom:auto-entities
     card:
@@ -149,19 +149,38 @@ sections:
       - domain: binary_sensor
         attributes:
           device_class: door
-
       - domain: binary_sensor
         attributes:
           device_class: window
-
       - domain: binary_sensor
         attributes:
           device_class: garage_door
-
       - domain: binary_sensor
         attributes:
           device_class: opening
-
+      exclude:
+      - entity_id: binary_sensor.house_exits_open_status
+      - entity_id: lock.front_front_door_nw
+      - entity_id: binary_sensor.front_front_door_nw_door
+      - entity_id: lock.yale_front_door
+      - entity_id: lock.yale_front_door_secure_mode
+      - entity_id: binary_sensor.yale_front_door_door
+    grid_options:
+      columns: full
+- type: grid
+  column_span: 1
+  cards:
+  - type: heading
+    heading: Locks and alarm
+    icon: mdi:lock
+    heading_style: title
+  - type: custom:auto-entities
+    card:
+      type: logbook
+      hours_to_show: 24
+    show_empty: false
+    filter:
+      include:
       - domain: lock
       - domain: alarm_control_panel
       exclude:

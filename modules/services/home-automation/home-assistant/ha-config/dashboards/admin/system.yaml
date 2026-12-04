@@ -5,7 +5,7 @@ icon: mdi:server
 max_columns: 2
 sections:
 - type: grid
-  column_span: 3
+  column_span: 2
   cards:
   - type: custom:tab-hero-card
     kind: checks

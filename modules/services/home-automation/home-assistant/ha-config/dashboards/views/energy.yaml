@@ -16,7 +16,32 @@ sections:
     power: sensor.home_power_estimate
     values:
     - {entity: sensor.energy_cost_month, name: Month, unit: " kr"}
-    - {entity: sensor.electricity_price_per_kwh, name: Price, unit: " kr/kWh", decimals: 2, note: " month avg"}
+    - entity: sensor.electricity_price_per_kwh
+      name: Price
+      unit: " kr/kWh"
+      decimals: 2
+      note: " month avg"
+      split: {attribute: spot, name: spot, rest: fees}
+      detail:
+        type: custom:health-metric-card
+        entity: sensor.electricity_price_per_kwh
+        name: Price per kWh
+        icon: mdi:cash
+        unit: kr/kWh
+        color: "#79c0ff"
+        decimals: 2
+        show_date: false
+        chart:
+          type: line
+          days: 30
+          stat: max
+        breakdown:
+        - {name: Spot, attribute: spot, color: "#79c0ff"}
+        - {name: Variable, attribute: variable, color: "#7fdbca"}
+        - {name: Påslag, attribute: markup, color: "#c3e88d"}
+        - {name: Grid, attribute: grid, color: "#ffd86b"}
+        - {name: Tax, attribute: tax, color: "#ff9f6b"}
+        - {name: VAT, attribute: vat, color: "#c792ea"}
     grid_options:
       columns: full
 - type: grid
@@ -44,30 +69,6 @@ sections:
       view: graph
       cheap_times: true
       day_switch: false
-  - type: custom:health-metric-card
-    entity: sensor.electricity_price_per_kwh
-    name: Price per kWh
-    icon: mdi:cash
-    unit: kr/kWh
-    color: "#79c0ff"
-    decimals: 2
-    show_date: false
-    card_mod:
-      style: |
-        ha-card { height: 100%; }
-    chart:
-      type: line
-      days: 30
-      stat: max
-    breakdown:
-    - {name: Spot, attribute: spot, color: "#79c0ff"}
-    - {name: Variable, attribute: variable, color: "#7fdbca"}
-    - {name: Påslag, attribute: markup, color: "#c3e88d"}
-    - {name: Grid, attribute: grid, color: "#ffd86b"}
-    - {name: Tax, attribute: tax, color: "#ff9f6b"}
-    - {name: VAT, attribute: vat, color: "#c792ea"}
-    grid_options:
-      columns: full
 - type: grid
   column_span: 1
   cards:

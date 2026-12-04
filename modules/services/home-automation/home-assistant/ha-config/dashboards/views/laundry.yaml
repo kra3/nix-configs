@@ -52,10 +52,24 @@ sections:
   column_span: 1
   cards:
   - type: heading
-    heading: Energy
-    icon: mdi:lightning-bolt
+    heading: Recent runs
+    icon: mdi:history
+    heading_style: title
+  - type: custom:laundry-runs-card
+    compact: true
+    grid_options:
+      columns: full
+    washer: sensor.washer_last_cycle
+    dryer: sensor.dryer_last_cycle
+- type: grid
+  column_span: 1
+  cards:
+  - type: heading
+    heading: Cost
+    icon: mdi:cash
     heading_style: title
   - type: custom:plug-cost-card
+    compact: true
     grid_options:
       columns: full
     price: sensor.electricity_price_per_kwh
@@ -112,15 +126,3 @@ sections:
       every: 5
       unit: dryer runs
       confirm: Emptied the water container? This resets the count.
-- type: grid
-  column_span: 1
-  cards:
-  - type: heading
-    heading: Recent runs
-    icon: mdi:history
-    heading_style: title
-  - type: custom:laundry-runs-card
-    grid_options:
-      columns: full
-    washer: sensor.washer_last_cycle
-    dryer: sensor.dryer_last_cycle

@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=58";
-import { primitives } from "./primitives.js?v=58";
-import { drillOr, esc, formatValue, mount } from "./dom.js?v=58";
-import { energyHero, laundryHero, toneColor } from "./tab-hero.js?v=58";
+import { sheet, tokens } from "./tokens.js?v=67";
+import { primitives } from "./primitives.js?v=67";
+import { drillOr, esc, formatValue, mount } from "./dom.js?v=67";
+import { energyHero, laundryHero, toneColor } from "./tab-hero.js?v=67";
 
 const KINDS = { energy: energyHero, laundry: laundryHero };
 
@@ -15,6 +15,8 @@ const own = sheet(`
 .s { font: var(--ds-title); font-size: 20px; font-weight: 700; line-height: 1.3; }
 .vals { display: flex; flex-wrap: wrap; gap: var(--ds-space-1) var(--ds-space-4); color: var(--secondary-text-color); }
 .v b { color: var(--primary-text-color); font-weight: 600; font-variant-numeric: tabular-nums; }
+.v.dt { cursor: pointer; position: relative; z-index: 2; }
+.v.dt:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
 `);
 
 class TabHeroCard extends HTMLElement {
@@ -31,17 +33,27 @@ class TabHeroCard extends HTMLElement {
   set hass(h) {
     const c = this._config;
     const m = KINDS[c.kind](h.states, c, Date.now(), h.config?.time_zone);
-    const vals = [...(m.values || []), ...(c.values || []).map((v) => ({ name: v.name, ...formatValue(h.states[v.entity], v) }))];
+    const split = (v) => {
+      const st = h.states[v.entity], p = st && parseFloat(st.attributes?.[v.split.attribute]), t = st && parseFloat(st.state);
+      return isFinite(p) && isFinite(t) ? ` (${v.split.name} ${p.toFixed(2)} + ${v.split.rest} ${(t - p).toFixed(2)})` : "";
+    };
+    const vals = [...(m.values || []), ...(c.values || []).map((v, i) => ({ name: v.name, ...formatValue(h.states[v.entity], v), ...(v.split && { tail: split(v) }), ...(v.detail && { di: i }) }))];
     const col = toneColor(m.tone);
     const html = `<div class="tile${col ? " lit" : ""}"${col ? ` style="--c:${col}"` : ""}><div class="glow${col ? " glow--on" : ""}"></div>`
       + (c.tap ? `<button class="hit" aria-label="${esc(m.sentence)} Details"></button>` : "")
       + `<div class="s">${esc(m.sentence)}</div>`
-      + (vals.length ? `<div class="vals">${vals.map((v) => `<span class="v">${v.name ? `${esc(v.name)} ` : ""}<b>${esc(v.text)}</b>${v.note ? esc(v.note) : ""}</span>`).join("")}</div>` : "")
+      + (vals.length ? `<div class="vals">${vals.map((v) => `<span class="v${v.di !== undefined ? " dt" : ""}"${v.di !== undefined ? ` role="button" tabindex="0" data-di="${v.di}"` : ""}>${v.name ? `${esc(v.name)} ` : ""}<b>${esc(v.text)}</b>${v.note ? esc(v.note) : ""}${v.tail ? esc(v.tail) : ""}${v.di !== undefined ? " ›" : ""}</span>`).join("")}</div>` : "")
       + "</div>";
     if (html === this._html) return;
     this._html = html;
     this.shadowRoot.innerHTML = html;
     this.shadowRoot.querySelector(".hit")?.addEventListener("click", () => drillOr(this, c.tap, c.timeline ?? c.values?.[0]?.entity));
+    this.shadowRoot.querySelectorAll(".dt").forEach((el) => {
+      const v = c.values[el.dataset.di];
+      const open = () => drillOr(this, v.detail, v.entity);
+      el.addEventListener("click", open);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    });
   }
 }
 

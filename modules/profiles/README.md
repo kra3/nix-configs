@@ -24,6 +24,7 @@ Purpose-based bundles of NixOS modules, registered as `flake.nixosModules.profil
 | `observability-agent` | alloy-host | via `base-server` |
 | `observability-server` | containers-monitoring, postgres; rules 1-5 | sutala |
 | `observability-watchdog` | sutala-watchdog | surasa |
+| `observability-selfheal` | selfheal agent + publish units (+ `users-selfheal`); asserts `observability-server` | sutala |
 | `dns-primary` | dns-default | sutala |
 | `dns-secondary` | dns-rpi-secondary | surasa |
 | `edge` | nginx, authelia (+ `users-authelia`), homepage, tailscale | sutala |

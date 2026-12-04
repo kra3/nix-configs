@@ -187,6 +187,65 @@ sections:
   column_span: 1
   cards:
   - type: heading
+    heading: Indoor
+    icon: mdi:home-thermometer
+    heading_style: title
+  - type: custom:health-metric-card
+    entity: sensor.average_temperature
+    name: House average
+    compact: true
+    icon: mdi:thermometer
+    color: "#ff9f6b"
+    decimals: 1
+    show_date: false
+    chart:
+      type: line
+      days: 7
+    delta:
+      mode: range
+      decimals: 1
+      label: 7 d
+    items:
+    - entity: sensor.average_humidity
+      name: Humidity
+      mode: now
+      days: 7
+      decimals: 0
+      rangeLabel: 7 d
+      color: "#6bb6ff"
+    - entity: sensor.indoor_dew_point
+      name: Dew point
+      mode: now
+      days: 7
+      decimals: 1
+      rangeLabel: 7 d
+      color: "#8fd9c0"
+    popup:
+      graphs:
+      - name: Temperature
+        entities:
+        - sensor.average_temperature
+        days: 7
+      - name: Humidity
+        entities:
+        - sensor.average_humidity
+        days: 7
+      - name: Dew point
+        entities:
+        - sensor.indoor_dew_point
+        days: 7
+    grid_options:
+      columns: full
+  - type: custom:streamline-card
+    template: floor_plan
+    variables:
+      layer: comfort
+    grid_options:
+      columns: full
+- type: grid
+  column_span: 1
+  cards:
+  - type: heading
     heading: Rooms
     icon: mdi:floor-plan
     heading_style: title
@@ -272,62 +331,3 @@ sections:
     approx: true
     grid_options:
       columns: 12
-- type: grid
-  column_span: 1
-  cards:
-  - type: heading
-    heading: Indoor
-    icon: mdi:home-thermometer
-    heading_style: title
-  - type: custom:streamline-card
-    template: floor_plan
-    variables:
-      layer: comfort
-    grid_options:
-      columns: full
-  - type: custom:health-metric-card
-    entity: sensor.average_temperature
-    name: House average
-    compact: true
-    icon: mdi:thermometer
-    color: "#ff9f6b"
-    decimals: 1
-    show_date: false
-    chart:
-      type: line
-      days: 7
-    delta:
-      mode: range
-      decimals: 1
-      label: 7 d
-    items:
-    - entity: sensor.average_humidity
-      name: Humidity
-      mode: now
-      days: 7
-      decimals: 0
-      rangeLabel: 7 d
-      color: "#6bb6ff"
-    - entity: sensor.indoor_dew_point
-      name: Dew point
-      mode: now
-      days: 7
-      decimals: 1
-      rangeLabel: 7 d
-      color: "#8fd9c0"
-    popup:
-      graphs:
-      - name: Temperature
-        entities:
-        - sensor.average_temperature
-        days: 7
-      - name: Humidity
-        entities:
-        - sensor.average_humidity
-        days: 7
-      - name: Dew point
-        entities:
-        - sensor.indoor_dew_point
-        days: 7
-    grid_options:
-      columns: full

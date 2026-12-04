@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=70";
-import { primitives } from "./primitives.js?v=70";
-import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=70";
-import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=70";
+import { sheet, tokens } from "./tokens.js?v=71";
+import { primitives } from "./primitives.js?v=71";
+import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=71";
+import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=71";
 
 const KINDS = { climate: climateHero, energy: energyHero, health: healthHero, laundry: laundryHero };
 
@@ -27,6 +27,18 @@ const own = sheet(`
 .lg b.full { color: var(--rc); }
 .lg .goal { cursor: pointer; }
 .lg .goal:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
+.tile.side { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.main { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: var(--ds-space-3); }
+.aside { flex: 0 1 260px; min-width: 200px; cursor: pointer; padding: var(--ds-space-3) var(--ds-space-4); border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
+.aside:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+.aside .an { display: flex; justify-content: space-between; font-size: 13px; color: var(--secondary-text-color); }
+.aside .av { margin-top: 2px; }
+.aside .av b { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.aside .av span { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--secondary-text-color); }
+.aside .bar { display: flex; height: 6px; margin-top: 8px; border-radius: 3px; overflow: hidden; gap: 2px; }
+.aside .bar i { display: block; }
+.aside .al { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+.aside .al b { color: var(--primary-text-color); font-weight: 600; }
 .v.dt { cursor: pointer; position: relative; z-index: 2; }
 .v.dt:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
 `);
@@ -54,11 +66,22 @@ class TabHeroCard extends HTMLElement {
     };
     const vals = [...(m.values || []), ...(c.values || []).map((v, i) => ({ name: v.name, ...formatValue(h.states[v.entity], v), ...(v.split && { tail: split(v) }), ...(v.detail && { di: i }) }))];
     const col = toneColor(m.tone);
-    const html = `<div class="tile${col ? " lit" : ""}"${col ? ` style="--c:${col}"` : ""}><div class="glow${col ? " glow--on" : ""}"></div>`
+    const a = c.aside, ast = a && h.states[a.entity];
+    let asideHtml = "";
+    if (a) {
+      const t = ast ? parseFloat(ast.state) : NaN, p = ast && a.split ? parseFloat(ast.attributes?.[a.split.attribute]) : NaN;
+      const d = a.decimals ?? 2;
+      const parts = isFinite(t) && isFinite(p) ? [[a.split.name, p, "var(--primary-color)"], [a.split.rest, t - p, "color-mix(in srgb, var(--primary-color) 35%, transparent)"]] : [];
+      asideHtml = `<div class="aside" role="button" tabindex="0" aria-label="${esc(a.name)} details"><div class="an"><span>${esc(a.name)}${a.note ? ` · ${esc(a.note)}` : ""}</span><span>›</span></div>`
+        + `<div class="av"><b>${isFinite(t) ? t.toFixed(d) : "–"}</b><span>${esc(a.unit || "")}</span></div>`
+        + (parts.length ? `<div class="bar">${parts.map(([, v, cl]) => `<i style="flex:${Math.max(v, 0)};background:${cl}"></i>`).join("")}</div><div class="al">${parts.map(([n, v]) => `<span>${esc(n)} <b>${v.toFixed(d)}</b></span>`).join("")}</div>` : "")
+        + "</div>";
+    }
+    const html = `<div class="tile${col ? " lit" : ""}${a ? " side" : ""}"${col ? ` style="--c:${col}"` : ""}><div class="glow${col ? " glow--on" : ""}"></div>`
       + (c.tap ? `<button class="hit" aria-label="${esc(m.sentence)} Details"></button>` : "")
-      + `<div class="s">${esc(m.sentence)}</div>`
+      + `<div class="main"><div class="s">${esc(m.sentence)}</div>`
       + (vals.length ? `<div class="vals">${vals.map((v) => `<span class="v${v.di !== undefined ? " dt" : ""}"${v.di !== undefined ? ` role="button" tabindex="0" data-di="${v.di}"` : ""}>${v.name ? `${esc(v.name)} ` : ""}<b>${esc(v.text)}</b>${v.note ? esc(v.note) : ""}${v.tail ? esc(v.tail) : ""}${v.di !== undefined ? " ›" : ""}</span>`).join("")}</div>` : "")
-      + `${rings(m.rings)}</div>`;
+      + `${rings(m.rings)}</div>${asideHtml}</div>`;
     if (html === this._html) return;
     this._html = html;
     this.shadowRoot.innerHTML = html;
@@ -69,6 +92,12 @@ class TabHeroCard extends HTMLElement {
       el.addEventListener("click", open);
       el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     });
+    const asideEl = this.shadowRoot.querySelector(".aside");
+    if (asideEl) {
+      const open = () => drillOr(this, a.detail, a.entity);
+      asideEl.addEventListener("click", open);
+      asideEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    }
     this.shadowRoot.querySelectorAll(".goal").forEach((el) => {
       const open = () => moreInfo(this, el.dataset.goal);
       el.addEventListener("click", open);

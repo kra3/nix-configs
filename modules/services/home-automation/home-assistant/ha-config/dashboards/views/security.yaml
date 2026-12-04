@@ -135,10 +135,13 @@ sections:
 - type: grid
   column_span: 2
   cards:
+  - type: heading
+    heading: Activity
+    icon: mdi:history
+    heading_style: title
   - type: custom:auto-entities
     card:
       type: logbook
-      title: Activity
       hours_to_show: 24
     show_empty: false
     filter:

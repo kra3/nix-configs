@@ -1,8 +1,8 @@
 // Security status: one sentence for the state of the house, what is open and for how long, and arm controls.
-import { sheet, tokens } from "./ds/tokens.js?v=52";
-import { primitives } from "./ds/primitives.js?v=52";
-import { esc, mount, moreInfo } from "./ds/dom.js?v=52";
-import { lastSeen, seenText } from "./ds/security.js?v=52";
+import { sheet, tokens } from "./ds/tokens.js?v=53";
+import { primitives } from "./ds/primitives.js?v=53";
+import { esc, mount, moreInfo } from "./ds/dom.js?v=53";
+import { lastSeen, seenText } from "./ds/security.js?v=53";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];
@@ -166,7 +166,7 @@ const STYLE = `
   .lock.bad { --t: var(--error-color); }
   .lk { font: var(--ds-label); border: 0; background: none; cursor: pointer; color: var(--primary-text-color); display: inline-flex; align-items: center; gap: 6px; min-height: var(--ds-touch); padding: 0 10px 0 14px; }
   .lk ha-icon { --mdc-icon-size: 18px; color: var(--t); }
-  .lock .btn { background: none; color: var(--secondary-text-color); border-left: 1px solid var(--divider-color); border-radius: 0 999px 999px 0; padding: 0 14px 0 10px; }
+  .lock .btn { background: none; color: var(--primary-text-color); border-left: 1px solid var(--divider-color); border-radius: 0 999px 999px 0; padding: 0 14px 0 10px; }
   .lock .btn.confirm { background: var(--warning-color); color: #000; border-color: transparent; }
   .btn { font: var(--ds-label); border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: var(--ds-touch); padding: 0 var(--ds-space-4); border-radius: 999px; touch-action: manipulation; color: var(--primary-text-color); background: var(--secondary-background-color); }
   .btn ha-icon { --mdc-icon-size: 18px; }

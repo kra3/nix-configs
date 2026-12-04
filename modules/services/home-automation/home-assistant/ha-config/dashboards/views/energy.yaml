@@ -78,6 +78,7 @@ sections:
   - type: custom:health-metric-card
     entity: sensor.energy_cost_today
     name: Energy today
+    compact: true
     card_mod: &full_height
       style: |
         ha-card { height: 100%; }
@@ -102,6 +103,7 @@ sections:
   - type: custom:health-metric-card
     entity: sensor.energy_cost_month
     name: This month
+    compact: true
     card_mod: *full_height
     icon: mdi:calendar-month
     color: "#7fdbca"

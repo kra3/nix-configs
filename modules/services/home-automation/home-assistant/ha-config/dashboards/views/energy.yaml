@@ -11,21 +11,53 @@ sections:
   cards:
   - type: custom:tab-hero-card
     kind: energy
-    timeline: sensor.electricity_price_timeline
+    cost: sensor.energy_cost_today
+    energy: sensor.energy_used_today
+    power: sensor.home_power_estimate
     values:
-    - {entity: sensor.home_power_estimate, name: Now, unit: " W"}
-    - {entity: sensor.energy_cost_today, name: Today, unit: " kr"}
     - {entity: sensor.energy_cost_month, name: Month, unit: " kr"}
-    tap:
+    - {entity: sensor.electricity_price_per_kwh, name: Price, unit: " kr/kWh", decimals: 2, note: " month avg"}
+    grid_options:
+      columns: full
+  - type: custom:popup-tile-card
+    title: Electricity price
+    width: 900px
+    grid_options:
+      columns: full
+    inline: &price_timeline
       type: custom:price-timeline-card
       price: sensor.electricity_price_timeline
       theme: theme
-      view: graph
-      cheap_times: true
-      day_switch: false
+      slider: true
       currency:
         name: Öre
         symbol: öre
+    popup:
+      <<: *price_timeline
+      view: graph
+      cheap_times: true
+      day_switch: false
+  - type: custom:health-metric-card
+    entity: sensor.electricity_price_per_kwh
+    name: Price per kWh
+    icon: mdi:cash
+    color: "#79c0ff"
+    decimals: 2
+    show_date: false
+    card_mod:
+      style: |
+        ha-card { height: 100%; }
+    chart:
+      type: line
+      days: 30
+      stat: max
+    breakdown:
+    - {name: Spot, attribute: spot, color: "#79c0ff"}
+    - {name: Variable, attribute: variable, color: "#7fdbca"}
+    - {name: Påslag, attribute: markup, color: "#c3e88d"}
+    - {name: Grid, attribute: grid, color: "#ffd86b"}
+    - {name: Tax, attribute: tax, color: "#ff9f6b"}
+    - {name: VAT, attribute: vat, color: "#c792ea"}
     grid_options:
       columns: full
   - type: heading
@@ -106,29 +138,6 @@ sections:
         decimals: 0
         days: 30
         ranges: [30, 90, 180, 365]
-    grid_options:
-      columns: 12
-  - type: custom:health-metric-card
-    entity: sensor.electricity_price_per_kwh
-    name: Price per kWh
-    icon: mdi:cash
-    color: "#79c0ff"
-    decimals: 2
-    show_date: false
-    card_mod:
-      style: |
-        ha-card { height: 100%; }
-    chart:
-      type: line
-      days: 30
-      stat: max
-    breakdown:
-    - {name: Spot, attribute: spot, color: "#79c0ff"}
-    - {name: Variable, attribute: variable, color: "#7fdbca"}
-    - {name: Påslag, attribute: markup, color: "#c3e88d"}
-    - {name: Grid, attribute: grid, color: "#ffd86b"}
-    - {name: Tax, attribute: tax, color: "#ff9f6b"}
-    - {name: VAT, attribute: vat, color: "#c792ea"}
     grid_options:
       columns: 12
 - type: grid

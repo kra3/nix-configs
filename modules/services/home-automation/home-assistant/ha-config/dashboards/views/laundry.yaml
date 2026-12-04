@@ -12,8 +12,11 @@ sections:
   - type: custom:tab-hero-card
     kind: laundry
     machines:
-    - {name: Washer, status: sensor.washer_status, phase: sensor.washer_phase}
-    - {name: Dryer, status: sensor.dryer_status, phase: sensor.dryer_phase}
+    - {name: Washer, status: sensor.washer_status, phase: sensor.washer_phase, last_cycle: sensor.washer_last_cycle}
+    - {name: Dryer, status: sensor.dryer_status, phase: sensor.dryer_phase, last_cycle: sensor.dryer_last_cycle}
+    values:
+    - {entity: sensor.washer_cost, name: Washer month, unit: " kr", decimals: 2}
+    - {entity: sensor.dryer_cost, name: Dryer month, unit: " kr", decimals: 2}
     care:
     - {entity: counter.washer_care, every: 10}
     - {entity: counter.dryer_care, every: 5}

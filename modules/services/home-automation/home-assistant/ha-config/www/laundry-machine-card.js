@@ -1,18 +1,26 @@
 // Washer and dryer tiles (phase, finish estimate, live power, last cycle, Emptied button), care counters with a Done reset, and recent loads drawn as phase-coloured bars.
-import { sheet, tokens } from "/local/ds/tokens.js?v=53";
-import { primitives } from "/local/ds/primitives.js?v=53";
-import { drill, drillOr, esc, mount, moreInfo } from "/local/ds/dom.js?v=53";
-import { clock as clockIn, dayIn } from "/local/ds/time.js?v=53";
+import { sheet, tokens } from "/local/ds/tokens.js?v=54";
+import { primitives } from "/local/ds/primitives.js?v=54";
+import { drill, drillOr, esc, mount, moreInfo } from "/local/ds/dom.js?v=54";
+import { clock as clockIn, dayIn } from "/local/ds/time.js?v=54";
 
 const STYLE = sheet(`
   :host { display: block; }
   .machines { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ds-gap); }
-  .m { display: flex; align-items: center; gap: var(--ds-space-3); cursor: pointer; outline: none; min-width: 0;
-       border: 1px solid color-mix(in srgb, var(--tint) 28%, transparent); }
+  .m { position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--ds-space-3); cursor: pointer; outline: none; min-width: 0;
+       border: 1px solid color-mix(in srgb, var(--tint) 28%, transparent); --c: var(--tint); --g: .26; --gx: 38px; --gy: 50%; --gr: 200px; }
+  .m > :not(.glow) { position: relative; z-index: 1; }
   .m:focus-visible { box-shadow: 0 0 0 2px var(--tint); }
   .ic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
         background: color-mix(in srgb, var(--tint) 20%, transparent); color: var(--tint); }
   .ic ha-icon { --mdc-icon-size: 26px; }
+  .ic::before { content: ""; position: absolute; inset: -5px; border-radius: 50%;
+    background: conic-gradient(var(--tint) calc(var(--p, 0) * 1%), color-mix(in srgb, var(--tint) 15%, transparent) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); }
+  .ic.spin::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--tint) 60%, transparent);
+    animation: drum 2.4s linear infinite; }
+  @keyframes drum { to { transform: rotate(360deg); } }
   .tx { flex: 1; min-width: 0; }
   .tile__sub { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
   .rt { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
@@ -20,12 +28,7 @@ const STYLE = sheet(`
   .m .btn { font: 600 13px/1 var(--ds-font); background: var(--tint); }
   .m .btn[disabled] { opacity: 0.6; cursor: default; }
   .m.idle .tile__value, .m.unknown .tile__value { color: var(--secondary-text-color); }
-  .pg { height: 4px; border-radius: 2px; margin-top: 6px; background: color-mix(in srgb, var(--tint) 18%, transparent); overflow: hidden; }
-  .pg i { display: block; height: 100%; background: var(--tint); }
-  @media (prefers-reduced-motion: no-preference) {
-    .m.running .ic { animation: pulse 2.4s ease-in-out infinite; }
-    @keyframes pulse { 50% { opacity: 0.55; } }
-  }
+  @media (prefers-reduced-motion: reduce) { .ic.spin::after { animation: none; } }
 `);
 
 const TONES = {
@@ -127,10 +130,10 @@ class LaundryMachineCard extends HTMLElement {
         const typical = cycles.length >= 2 ? median(cycles.map((c) => c.minutes)) : NaN;
         const elapsed = minutes(now - runStart);
         let sub;
-        let bar = "";
+        let p = key === "done" ? 100 : 0;
         if (key === "running" && !isNaN(runStart) && !isNaN(typical)) {
           sub = elapsed < typical ? `Done about ${clock(runStart + typical * 60000, hass.config?.time_zone)} · ${span(elapsed)} in` : `${span(elapsed)} in, longer than usual`;
-          bar = `<div class="pg"><i style="width:${Math.min(100, (elapsed / typical) * 100).toFixed(0)}%"></i></div>`;
+          p = Math.min(100, Math.round((elapsed / typical) * 100));
         } else if (key === "running") sub = isNaN(runStart) ? "Cycle in progress" : `For ${span(elapsed)}`;
         else if (key === "done") sub = isNaN(lastEnd) ? "Finished, waiting to be emptied" : `Finished ${span(minutes(now - lastEnd))} ago`;
         else if (key === "idle") sub = isNaN(lastEnd) ? "No runs recorded yet" : `Last run ${span(minutes(now - lastEnd))} ago`;
@@ -142,8 +145,9 @@ class LaundryMachineCard extends HTMLElement {
         const pending = waiting && this._pending[m.flag] && now - this._pending[m.flag] < PENDING_MS;
         const btn = waiting ? `<button class="btn" data-flag="${esc(m.flag)}"${pending ? " disabled" : ""}>${pending ? "Clearing…" : "Emptied"}</button>` : "";
         return `<div class="m tile tile--tint ${key}" style="--tint:${TONES[key]}" data-power="${esc(m.power || "")}" tabindex="0" role="button" aria-label="${esc(m.name)}, ${esc(label)}">
-          <div class="ic"><ha-icon icon="${esc(m.icon || "mdi:washing-machine")}"></ha-icon></div>
-          <div class="tx"><div class="tile__label">${esc(m.name)}</div><div class="tile__value">${esc(label)}</div><div class="tile__sub">${esc(sub)}</div>${extra ? `<div class="tile__sub">${esc(extra)}</div>` : ""}${bar}</div>
+          ${waiting ? '<div class="glow glow--on"></div>' : ""}
+          <div class="ic${key === "running" ? " spin" : ""}" style="--p:${p}"><ha-icon icon="${esc(m.icon || "mdi:washing-machine")}"></ha-icon></div>
+          <div class="tx"><div class="tile__label">${esc(m.name)}</div><div class="tile__value">${esc(label)}</div><div class="tile__sub">${esc(sub)}</div>${extra ? `<div class="tile__sub">${esc(extra)}</div>` : ""}</div>
           <div class="rt"><div class="w">${esc(watts)}</div>${btn}</div>
         </div>`;
       })

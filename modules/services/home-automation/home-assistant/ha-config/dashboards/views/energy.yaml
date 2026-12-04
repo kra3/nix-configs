@@ -9,18 +9,25 @@ sections:
 - type: grid
   column_span: 2
   cards:
-  - type: custom:glance-strip-card
+  - type: custom:tab-hero-card
+    kind: energy
+    timeline: sensor.electricity_price_timeline
+    values:
+    - {entity: sensor.home_power_estimate, name: Now, unit: " W"}
+    - {entity: sensor.energy_cost_today, name: Today, unit: " kr"}
+    - {entity: sensor.energy_cost_month, name: Month, unit: " kr"}
+    tap:
+      type: custom:price-timeline-card
+      price: sensor.electricity_price_timeline
+      theme: theme
+      view: graph
+      cheap_times: true
+      day_switch: false
+      currency:
+        name: Öre
+        symbol: öre
     grid_options:
       columns: full
-    rows:
-    - name: Electricity
-      icon: mdi:flash
-      pairs: true
-      values:
-      - {entity: sensor.electricity_price_per_kwh, decimals: 2, unit: " kr/kWh"}
-      - {entity: sensor.energy_cost_today, unit: " kr", note: " today"}
-      - {entity: sensor.energy_cost_month, unit: " kr", note: " month"}
-      - {entity: sensor.home_power_estimate, unit: " W"}
   - type: heading
     heading: Now
     icon: mdi:flash
@@ -29,52 +36,22 @@ sections:
     primary: Laundry
     secondary: "{% set w = states('sensor.washer_status') %}{% set d = states('sensor.dryer_status') %}{{ w if w == d else 'Washer ' ~ w ~ ' · Dryer ' ~ d }}"
     icon: mdi:washing-machine
+    icon_color: "{% set s = [states('sensor.washer_status'), states('sensor.dryer_status')] %}{{ 'amber' if 'Done' in s else 'blue' if 'Running' in s else 'grey' }}"
+    card_mod:
+      style: |
+        ha-card {
+          {% set s = [states('sensor.washer_status'), states('sensor.dryer_status')] %}
+          {% set c = 'warning' if 'Done' in s else 'info' if 'Running' in s else '' %}
+          {% if c %}
+          background: radial-gradient(circle at 36px 32px, color-mix(in srgb, var(--{{ c }}-color) 22%, transparent) 0, transparent 220px),
+            color-mix(in srgb, var(--{{ c }}-color) 4%, var(--card-background-color));
+          {% endif %}
+        }
     tap_action:
       action: navigate
       navigation_path: /dashboard-home/dash-laundry
     grid_options:
-      columns: full
-  - type: custom:health-metric-card
-    entity: sensor.electricity_price_per_kwh
-    name: Price per kWh
-    icon: mdi:cash
-    color: "#79c0ff"
-    decimals: 2
-    show_date: false
-    card_mod:
-      style: |
-        ha-card { height: 100%; }
-    chart:
-      type: line
-      days: 30
-      stat: max
-    breakdown:
-    - {name: Spot, attribute: spot, color: "#79c0ff"}
-    - {name: Variable, attribute: variable, color: "#7fdbca"}
-    - {name: Påslag, attribute: markup, color: "#c3e88d"}
-    - {name: Grid, attribute: grid, color: "#ffd86b"}
-    - {name: Tax, attribute: tax, color: "#ff9f6b"}
-    - {name: VAT, attribute: vat, color: "#c792ea"}
-    grid_options:
       columns: 12
-  - type: custom:popup-tile-card
-    title: Electricity price
-    width: 900px
-    grid_options:
-      columns: 14
-    inline: &price_timeline
-      type: custom:price-timeline-card
-      price: sensor.electricity_price_timeline
-      theme: theme
-      slider: true
-      currency:
-        name: Öre
-        symbol: öre
-    popup:
-      <<: *price_timeline
-      view: graph
-      cheap_times: true
-      day_switch: false
   - type: custom:health-metric-card
     entity: sensor.energy_cost_today
     name: Energy today
@@ -129,6 +106,29 @@ sections:
         decimals: 0
         days: 30
         ranges: [30, 90, 180, 365]
+    grid_options:
+      columns: 12
+  - type: custom:health-metric-card
+    entity: sensor.electricity_price_per_kwh
+    name: Price per kWh
+    icon: mdi:cash
+    color: "#79c0ff"
+    decimals: 2
+    show_date: false
+    card_mod:
+      style: |
+        ha-card { height: 100%; }
+    chart:
+      type: line
+      days: 30
+      stat: max
+    breakdown:
+    - {name: Spot, attribute: spot, color: "#79c0ff"}
+    - {name: Variable, attribute: variable, color: "#7fdbca"}
+    - {name: Påslag, attribute: markup, color: "#c3e88d"}
+    - {name: Grid, attribute: grid, color: "#ffd86b"}
+    - {name: Tax, attribute: tax, color: "#ff9f6b"}
+    - {name: VAT, attribute: vat, color: "#c792ea"}
     grid_options:
       columns: 12
 - type: grid

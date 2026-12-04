@@ -1,8 +1,6 @@
 type: custom:command-centre
 title: Laundry
 path: dash-laundry
-subview: true
-back_path: /dashboard-home/dash-energy
 icon: mdi:washing-machine
 max_columns: 2
 cc_rail: collapsed
@@ -11,6 +9,17 @@ sections:
 - type: grid
   column_span: 2
   cards:
+  - type: custom:tab-hero-card
+    kind: laundry
+    machines:
+    - {name: Washer, status: sensor.washer_status, phase: sensor.washer_phase}
+    - {name: Dryer, status: sensor.dryer_status, phase: sensor.dryer_phase}
+    care:
+    - {entity: counter.washer_care, every: 10}
+    - {entity: counter.dryer_care, every: 5}
+    - {entity: counter.dryer_water, every: 5}
+    grid_options:
+      columns: full
   - type: heading
     heading: Now
     icon: mdi:washing-machine

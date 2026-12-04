@@ -20,7 +20,7 @@ All views are `custom:command-centre` (rail + main + detail pane; ≥ 1280 px pa
 | `dash-lights` (subview) | mode switch, lights plan, room tiles with sliders, scenes |
 | `dash-security` | status, cameras, locks, activity rows; no floor plan |
 | `dash-climate` (subview) | comfort-tinted rooms, house/outdoor, forecast |
-| `dash-laundry` (subview of energy) | machines, care, recent runs |
+| `dash-laundry` | hero, machines (living drum), care, recent runs |
 
 Home situations, first match wins: guest, away-empty, away-occupied, arriving, leaving, night-waiting, waiting, home-morning/day/evening/night (`www/ds/situation.js`). The action row shows only actions that would do something now; anything bedtime-related follows `binary_sensor.bedtime_window` (30 min before the sleep schedule until it ends).
 
@@ -67,7 +67,7 @@ Theme `themes/bento.yaml` (light + dark, both required). Use variables, never he
 
 ## Components (reuse first)
 1. Built-in, mushroom and installed HACS cards via **streamline templates** (`dashboards/streamline_templates/`), blueprints, Jinja macros, YAML anchors. Parameterise instead of copying; extract on the second copy.
-2. Existing custom cards, extended with backward-compatible options: `www/ds/*-card.js` (media, action-row, living-plan, situation-stack, area-room, glance-strip, attention-pills, cost-list, room-rows) and `www/*.js` (health-metric, status-row, download-control, security-status, home-hero, popup-tile, scene-picker, light-logic, laundry-machine). Read the source for options.
+2. Existing custom cards, extended with backward-compatible options: `www/ds/*-card.js` (media, action-row, living-plan, situation-stack, area-room, glance-strip, attention-pills, cost-list, room-rows, tab-hero: one fact sentence + glow per tab, one `kind` per tab) and `www/*.js` (health-metric, status-row, download-control, security-status, home-hero, popup-tile, scene-picker, light-logic, laundry-machine). Read the source for options.
 3. A new card only when nothing gives the UX (pending state, active highlight, read-only row, teaser, sheet):
    - `www/ds/<name>-card.js`, `mount(this, tokens, primitives, own)` from `tokens.js` / `primitives.js` / `dom.js` (`.tile`, `.tile__label|title|value|sub`, `.chip`, `.chip--tint`, `.row`, `.btn`; `formatValue`, `drillOr`, `rowButton`).
    - Logic in `www/ds/<name>.js` with `<name>.test.mjs` (node:test), like `media.js`.

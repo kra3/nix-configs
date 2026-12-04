@@ -90,7 +90,7 @@ function secModel(states, areaOf, now, cfg) {
   } else if (open.length) {
     tone = dead.length ? "warn" : "neutral";
     title = open.length === 1 ? `${open[0].name} open` : `${open.length} open`;
-    sub = `${alabel} · ${open.map((o) => o.name).join(", ")}`;
+    sub = `${alabel}${cams ? ` · ${cams} cameras watching` : ""}`;
   } else {
     tone = dead.length || unlocked.length ? "warn" : "neutral";
     title = "All closed";
@@ -122,14 +122,13 @@ function lockHtml(l, ask) {
 
 function secHtml(m, showDead, confirm) {
   const chip = (cls, icon, label, extra, attrs) =>
-    `<button class="chip chip--tint ${cls}" ${attrs}><ha-icon icon="${icon}"></ha-icon><span class="lbl">${esc(label)}</span>${extra ? `<span class="detail">${esc(extra)}</span>` : ""}</button>`;
+    `<button class="chip ${cls}" ${attrs}><ha-icon icon="${icon}"></ha-icon><span class="lbl">${esc(label)}</span>${extra ? `<span class="detail">${esc(extra)}</span>` : ""}</button>`;
   const chips = [
     ...m.people.map((p) => chip("bad pulse", "mdi:walk", "Person", p.area, `data-act="more" data-id="${esc(p.id)}"`)),
-    ...m.open.map((o) => chip(m.armed ? "bad" : "amber", "mdi:door-open", o.name, [o.area, ago(o.since, m.now)].filter(Boolean).join(" · "), `data-act="more" data-id="${esc(o.id)}"`)),
+    ...m.open.map((o) => chip(m.armed ? "bad" : "amber", "mdi:door-open", o.name, [o.name.startsWith(o.area) ? "" : o.area, ago(o.since, m.now)].filter(Boolean).join(" · "), `data-act="more" data-id="${esc(o.id)}"`)),
     ...m.unlocked.filter((l) => l.id !== m.lock?.id).map((l) => chip("warn", "mdi:lock-open-variant", l.name, l.state, `data-act="more" data-id="${esc(l.id)}"`)),
     ...m.warns.map((w) => chip("warn", w.icon, w.label, "", `data-act="more" data-id="${esc(w.id)}"`)),
     ...(m.blind.length ? [chip("warn", "mdi:cctv-off", "Detection off", m.blind.join(", "), `data-act="none"`)] : []),
-    ...(m.camStat.total ? [chip("info", "mdi:cctv", "Cameras", `${m.camStat.rec} recording · ${m.camStat.det} detecting`, `data-act="none"`)] : []),
     ...(m.dead.length ? [chip("warn", "mdi:access-point-off", `${m.dead.length} not reporting`, "", `data-act="dead"`)] : []),
   ].join("");
   const deadRow = showDead && m.dead.length ? `<div class="dead">${m.dead.map((d) => `<button class="link" data-act="more" data-id="${esc(d.id)}">${esc(d.name)}</button>`).join("")}</div>` : "";
@@ -147,41 +146,42 @@ function secHtml(m, showDead, confirm) {
 const STYLE = `
   :host { display: block; }
   ha-card { overflow: hidden; }
-  .card { position: relative; overflow: hidden; padding: var(--ds-tile-pad); --c: var(--secondary-text-color); --g: .22; --gx: 34px; --gy: 30px; --gr: 220px;
+  .card { position: relative; overflow: hidden; padding: var(--ds-tile-pad); --c: var(--secondary-text-color); --g: .12; --gx: 34px; --gy: 30px; --gr: 260px;
     background: color-mix(in srgb, var(--c) 4%, var(--ha-card-background, var(--card-background-color))); }
   .card.neutral { background: none; }
   .card > :not(.glow) { position: relative; z-index: 1; }
-  .shot { width: 96px; aspect-ratio: 4 / 3; border: 0; padding: 0; border-radius: 12px; cursor: pointer; background: var(--secondary-background-color) center / cover no-repeat; }
+  .shot { width: 80px; aspect-ratio: 4 / 3; border: 0; padding: 0; border-radius: 10px; cursor: pointer; background: var(--secondary-background-color) center / cover no-repeat; }
   .card.good { --c: var(--success-color); }
   .card.warn { --c: var(--warning-color); }
   .card.bad { --c: var(--error-color); }
   .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .lead { --mdc-icon-size: 30px; color: var(--c); }
+  .lead { --mdc-icon-size: 28px; color: var(--c); }
   .txt { flex: 1; min-width: 180px; }
   .title { font-size: 20px; font-weight: 700; color: var(--primary-text-color); }
   .sub { font-size: 13px; color: var(--secondary-text-color); margin-top: 2px; }
   .arm { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .lock { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; --t: var(--secondary-text-color); background: color-mix(in srgb, var(--t) 14%, transparent); }
+  .lock { display: inline-flex; align-items: center; border-radius: 999px; --t: var(--secondary-text-color); background: var(--hero-surface); }
   .lock.good { --t: var(--success-color); }
   .lock.warn { --t: var(--warning-color); }
   .lock.bad { --t: var(--error-color); }
-  .lk { font: var(--ds-label); border: 0; background: none; cursor: pointer; color: var(--t); display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px 0 10px; }
-  .lk ha-icon { --mdc-icon-size: 18px; }
-  .lock .btn { min-height: 40px; }
-  .lock .btn.confirm { background: var(--warning-color); color: #000; }
+  .lk { font: var(--ds-label); border: 0; background: none; cursor: pointer; color: var(--primary-text-color); display: inline-flex; align-items: center; gap: 6px; min-height: var(--ds-touch); padding: 0 10px 0 14px; }
+  .lk ha-icon { --mdc-icon-size: 18px; color: var(--t); }
+  .lock .btn { background: none; color: var(--secondary-text-color); border-left: 1px solid var(--divider-color); border-radius: 0 999px 999px 0; padding: 0 14px 0 10px; }
+  .lock .btn.confirm { background: var(--warning-color); color: #000; border-color: transparent; }
   .btn { font: var(--ds-label); border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: var(--ds-touch); padding: 0 var(--ds-space-4); border-radius: 999px; touch-action: manipulation; color: var(--primary-text-color); background: var(--secondary-background-color); }
   .btn ha-icon { --mdc-icon-size: 18px; }
-  .btn.on { background: color-mix(in srgb, var(--c) 28%, transparent); color: var(--c); }
+  .btn.on { background: var(--hero-surface); }
+  .btn.on ha-icon { color: var(--c); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip { max-width: 100%; border: 0; cursor: pointer; min-height: 32px; padding-inline: var(--ds-space-3); text-align: left; touch-action: manipulation; --tint: var(--secondary-text-color); }
-  .chip ha-icon { --mdc-icon-size: 16px; }
+  .card { --hero-surface: color-mix(in srgb, var(--primary-text-color) 7%, transparent); }
+  .chip { max-width: 100%; border: 0; cursor: pointer; min-height: 32px; padding-inline: 10px 12px; gap: 6px; text-align: left; touch-action: manipulation; --tint: var(--secondary-text-color); background: var(--hero-surface); color: var(--primary-text-color); }
+  .chip ha-icon { --mdc-icon-size: 16px; color: var(--tint); }
   .chip.amber, .chip.warn { --tint: var(--warning-color); }
   .chip.bad { --tint: var(--error-color); }
-  .chip.info { cursor: default; }
   .chip.pulse { animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.55; } }
-  .lbl { white-space: nowrap; }
-  .detail { font-weight: 500; opacity: 0.8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lbl { white-space: nowrap; font-weight: 500; }
+  .detail { font-weight: 400; color: var(--secondary-text-color); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dead { display: flex; flex-wrap: wrap; gap: 0 var(--ds-space-4); margin-top: 10px; font-size: 12px; }
   .link { font: inherit; border: 0; padding: var(--ds-space-3) 0; background: none; cursor: pointer; color: var(--secondary-text-color); text-decoration: underline; }
 `;

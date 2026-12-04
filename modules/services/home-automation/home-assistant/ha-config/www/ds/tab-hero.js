@@ -1,4 +1,4 @@
-import { clock } from "./time.js?v=75";
+import { clock } from "./time.js?v=76";
 const GONE = ["unknown", "unavailable", "", undefined, null];
 const TONES = { success: "var(--success-color)", warning: "var(--warning-color)", error: "var(--error-color)", info: "var(--info-color)" };
 const num = (s) => (s && !GONE.includes(s.state) && isFinite(s.state) ? Number(s.state) : null);
@@ -98,7 +98,7 @@ export const climateHero = (states, cfg) => {
   const order = Object.keys(groups).sort((x, y) => RANK[comfortTone(y)] - RANK[comfortTone(x)]);
   const rooms = order.map((w) => (groups[w].length === 1 ? `${groups[w][0]} ${w.toLowerCase()}` : `${groups[w].length} rooms ${w.toLowerCase()}`)).join(", ");
   const noData = !c || GONE.includes(c) || c === "No data";
-  const comfort = rooms ? `${rooms[0].toUpperCase()}${rooms.slice(1)}.` : c === "All comfortable" || (cfg.rooms && !noData && !off.length && c?.includes(",")) ? "All rooms comfortable." : noData ? "No room climate data." : `${c}.`;
+  const comfort = rooms ? `${rooms[0].toUpperCase()}${rooms.slice(1)}.` : c === "All comfortable" ? "All rooms comfortable." : noData ? "No room climate data." : `${c}.`;
   const vent = VENT[v?.attributes?.action]?.(String(v.state).split(": ").slice(1).join(": "));
   const opened = !open || GONE.includes(open) || open === "All closed" ? [] : open.split(", ").filter(Boolean);
   const silent = !rep || GONE.includes(rep) || rep === "All reporting";

@@ -222,7 +222,7 @@ template:
       - trigger: homeassistant
         event: start
     actions:
-      - wait_template: "{{ states('weather.forecast_vasudha') not in ['unavailable', 'unknown'] }}"
+      - wait_template: "{{ states('weather.forecast_vasudha') not in ['unavailable', 'unknown'] and is_number(states('sensor.indoor_absolute_humidity')) }}"
         timeout: "00:02:00"
         continue_on_timeout: true
       - action: weather.get_forecasts

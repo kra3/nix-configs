@@ -1,8 +1,8 @@
 // Washer and dryer tiles (phase, finish estimate, live power, last cycle, Emptied button), care counters with a Done reset, and recent loads drawn as phase-coloured bars.
-import { sheet, tokens } from "/local/ds/tokens.js?v=69";
-import { primitives } from "/local/ds/primitives.js?v=69";
-import { drill, drillOr, esc, mount, moreInfo } from "/local/ds/dom.js?v=69";
-import { clock as clockIn, dayIn } from "/local/ds/time.js?v=69";
+import { sheet, tokens } from "/local/ds/tokens.js?v=70";
+import { primitives } from "/local/ds/primitives.js?v=70";
+import { drill, drillOr, esc, mount, moreInfo } from "/local/ds/dom.js?v=70";
+import { clock as clockIn, dayIn } from "/local/ds/time.js?v=70";
 
 const STYLE = sheet(`
   :host { display: block; }
@@ -188,6 +188,12 @@ class PlugCostCard extends HTMLElement {
     this._config = config;
     if (!this.shadowRoot) {
       mount(this, tokens, primitives, COST_STYLE);
+      this.shadowRoot.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("cr")) {
+          e.preventDefault();
+          e.target.click();
+        }
+      });
       this.shadowRoot.addEventListener("click", (e) => {
         const cell = e.composedPath().find((n) => n.dataset && n.dataset.i !== undefined);
         const d = cell && this._config.devices[cell.dataset.i];

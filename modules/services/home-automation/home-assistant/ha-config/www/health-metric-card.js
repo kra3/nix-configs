@@ -1,5 +1,5 @@
 // Compact health metric card: headline value, delta chip, sparkline and optional sub-metrics.
-import { drill, moreInfo } from "./ds/dom.js?v=67";
+import { drill, moreInfo } from "./ds/dom.js?v=68";
 
 const MINUS = "−";
 
@@ -555,9 +555,15 @@ const STYLE = `
   .item .dot { width: 9px; height: 9px; border-radius: 3px; background: var(--dot); }
   .item .change { font-size: 20px; font-weight: 700; color: var(--primary-text-color); margin-top: 2px; }
   .item .now { font-size: 13px; color: var(--secondary-text-color); }
-  .badge { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; }
-  .badge.good { color: #fff; background: var(--success-color, #4caf50); }
-  .badge.bad { color: #fff; background: var(--error-color, #f44336); }
+  .footer.cols { margin-top: 4px; border-top: none; }
+  .cols .item { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; }
+  .cols .item .change { font-size: 24px; }
+  .item .iu { font-size: 13px; font-weight: 600; color: var(--secondary-text-color); margin-left: 3px; }
+  .item .chip { margin-top: 0; font-size: 12px; padding: 1px 8px 1px 4px; }
+  .item .chip svg { width: 12px; height: 12px; }
+  .badge { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .badge.good { color: var(--success-color, #4caf50); background: color-mix(in srgb, var(--success-color, #4caf50) 16%, transparent); }
+  .badge.bad { color: var(--error-color, #f44336); background: color-mix(in srgb, var(--error-color, #f44336) 16%, transparent); }
   .badge.neutral { color: var(--secondary-text-color); background: color-mix(in srgb, var(--secondary-text-color) 18%, transparent); }
   .empty { font-size: 12px; color: var(--secondary-text-color); }
   .row { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; min-height: 36px; }
@@ -814,7 +820,7 @@ class HealthMetricCard extends HTMLElement {
     const chartMain = this._data.main || [];
     const raw = c.hero_from === "chart" ? (chartMain.length ? chartMain[chartMain.length - 1].v / scale : NaN) : st ? parseFloat(st.state) : NaN;
     const hero = isFinite(raw) ? this._formatMain(raw * scale) : { text: "\u2013", unit: "" };
-    let heroHtml = hero.html || `<span class="value">${hero.text}</span><span class="unit">${hero.unit}</span>`;
+    let heroHtml = hero.html ? `<span class="value">${hero.html}</span>` : `<span class="value">${hero.text}</span><span class="unit">${hero.unit}</span>`;
 
     let under = "";
     const main = this._data.main || [];
@@ -867,12 +873,14 @@ class HealthMetricCard extends HTMLElement {
         const nowVal = it.per ? (pst ? (nowRaw / parseFloat(pst.state)) * 100 : NaN) : nowRaw;
         const now = isFinite(nowVal) ? fmt(nowVal, dec, lang) : "–";
         let alsoTxt = "";
+        let alsoMain = "";
         if (it.also) {
           const ast = this._hass.states[it.also.entity];
           const av = ast ? parseFloat(ast.state) : NaN;
           if (isFinite(av)) {
             const au = it.also.unit !== undefined ? it.also.unit : (ast.attributes.unit_of_measurement || "");
             alsoTxt = `${fmt(av, it.also.decimals !== undefined ? it.also.decimals : 1, lang)} ${au} \u00b7 `;
+            alsoMain = `${fmt(av, it.also.decimals !== undefined ? it.also.decimals : 1, lang)}<span class="iu">${au}</span>`;
           }
         }
         if (it.mode === "now") {
@@ -893,6 +901,13 @@ class HealthMetricCard extends HTMLElement {
           );
         }
         const change = d ? signed(d.value, dec, lang) + (mode === "percent" ? "%" : "") : "–";
+        if (alsoMain) {
+          return (
+            `<div class="item" style="--dot:${it.color || accent}"><div><div class="name"><span class="dot"></span>${it.name || ""}</div>` +
+            `<div class="change">${alsoMain}</div><div class="now">${now} ${unit}</div></div>` +
+            (d ? `<span class="chip ${tone}">${arrowSvg(deltaDir(d))}${change}</span>` : "") + `</div>`
+          );
+        }
         return (
           `<div class="item" style="--dot:${it.color || accent}"><div><div class="name"><span class="dot"></span>${it.name || ""}</div>` +
           `<div class="change">${change}</div><div class="now">${alsoTxt}${now} ${unit}</div></div>` +
@@ -948,10 +963,13 @@ class HealthMetricCard extends HTMLElement {
       `<div class="card" role="button" tabindex="0">` +
       `<div class="head">${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}<span class="title">${c.name || (st && st.attributes.friendly_name) || ""}</span>` +
       `<span class="meta">${date}<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>` +
-      `<div class="body"><div class="left"><div class="hero">${heroHtml}</div>${under}</div>` +
-      `<div class="spark">${spark}</div></div>` +
+      (c.columns
+        ? ""
+        : `<div class="body"><div class="left"><div class="hero">${heroHtml}</div>${under}</div>` + (c.spark === false ? "" : `<div class="spark">${spark}</div>`) + `</div>`) +
       bdHtml +
-      (items ? `<div class="footer" style="grid-template-columns:repeat(${itemHtml.length},1fr)">${items}</div>` : "") +
+      (c.columns
+        ? `<div class="footer cols" style="grid-template-columns:repeat(${itemHtml.length + 1},1fr)"><div class="item" style="--dot:${accent}"><div><div class="name"><span class="dot"></span>${c.columns}</div><div class="change">${hero.text}<span class="iu">${hero.unit}</span></div></div>${under.replace(/<div class="sub">[\s\S]*$/, "")}</div>${items}</div>`
+        : items ? `<div class="footer" style="grid-template-columns:repeat(${itemHtml.length},1fr)">${items}</div>` : "") +
       `</div></ha-card>`;
 
     if (html === this._html) return;

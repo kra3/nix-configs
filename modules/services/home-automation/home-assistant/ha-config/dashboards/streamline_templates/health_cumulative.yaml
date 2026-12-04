@@ -6,6 +6,8 @@ card:
     above: "[[above]]"
   card:
     type: custom:health-metric-card
+    compact: true
+    avg: true
     entity: "[[entity]]"
     name: "[[name]]"
     icon: "[[icon]]"

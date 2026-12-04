@@ -175,12 +175,12 @@ const STYLE = `
   .btn { font: var(--ds-label); border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: var(--ds-touch); padding: 0 var(--ds-space-4); border-radius: 999px; touch-action: manipulation; color: var(--primary-text-color); background: var(--secondary-background-color); }
   .btn ha-icon { --mdc-icon-size: 18px; }
   .btn.on { background: color-mix(in srgb, var(--c) 28%, transparent); color: var(--c); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .chip { max-width: 100%; border: 0; cursor: pointer; min-height: var(--ds-touch); padding-inline: var(--ds-space-3); text-align: left; touch-action: manipulation; --tint: var(--secondary-text-color); }
-  .chip ha-icon { --mdc-icon-size: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { max-width: 100%; border: 0; cursor: pointer; min-height: 32px; padding-inline: var(--ds-space-3); text-align: left; touch-action: manipulation; --tint: var(--secondary-text-color); }
+  .chip ha-icon { --mdc-icon-size: 16px; }
   .chip.amber, .chip.warn { --tint: var(--warning-color); }
   .chip.bad { --tint: var(--error-color); }
-  .chip.info { cursor: default; min-height: 28px; }
+  .chip.info { cursor: default; }
   .chip.pulse { animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.55; } }
   .lbl { white-space: nowrap; }

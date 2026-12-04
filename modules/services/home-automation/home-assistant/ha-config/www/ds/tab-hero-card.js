@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=72";
-import { primitives } from "./primitives.js?v=72";
-import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=72";
-import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=72";
+import { sheet, tokens } from "./tokens.js?v=73";
+import { primitives } from "./primitives.js?v=73";
+import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=73";
+import { climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=73";
 
 const KINDS = { climate: climateHero, energy: energyHero, health: healthHero, laundry: laundryHero };
 
@@ -28,7 +28,8 @@ const own = sheet(`
 .lg .goal { cursor: pointer; }
 .lg .goal:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
 .tile.side { flex-direction: row; flex-wrap: wrap; align-items: center; }
-.main { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: var(--ds-space-3); }
+.tile.side .main { flex: 1 1 320px; }
+.main { min-width: 0; display: flex; flex-direction: column; gap: var(--ds-space-3); }
 .aside { flex: 0 1 260px; min-width: 200px; cursor: pointer; padding: var(--ds-space-3) var(--ds-space-4); border-radius: var(--ha-card-border-radius, 12px); background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
 .aside:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 .aside .an { display: flex; justify-content: space-between; font-size: 13px; color: var(--secondary-text-color); }

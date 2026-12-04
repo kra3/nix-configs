@@ -1,8 +1,8 @@
 // Security status: one sentence for the state of the house, what is open and for how long, and arm controls.
-import { sheet, tokens } from "./ds/tokens.js?v=50";
-import { primitives } from "./ds/primitives.js?v=50";
-import { esc, mount, moreInfo } from "./ds/dom.js?v=50";
-import { lastSeen, seenText } from "./ds/security.js?v=50";
+import { sheet, tokens } from "./ds/tokens.js?v=51";
+import { primitives } from "./ds/primitives.js?v=51";
+import { esc, mount, moreInfo } from "./ds/dom.js?v=51";
+import { lastSeen, seenText } from "./ds/security.js?v=51";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];
@@ -136,10 +136,10 @@ function secHtml(m, showDead, confirm) {
   const arm = m.alarm || m.lock
     ? `<div class="arm">${lockHtml(m.lock, confirm)}${m.alarm ? `<button class="btn on" data-act="alarm"><ha-icon icon="${m.icon}"></ha-icon>${m.astate === "disarmed" ? "Arm" : "Disarm"}</button>` : ""}</div>`
     : "";
-  const seen = m.seen ? `<div class="seen"></div>` : "";
+  const shot = m.seen ? `<button class="shot" data-act="shot" aria-label="Last seen snapshot"></button>` : "";
   const seenSub = m.seen ? `<div class="sub">Last seen ${esc(seenText(m.seen.at, m.now))} · ${esc(m.seen.name)}</div>` : "";
-  return `<div class="card ${m.tone}${m.seen ? " has-seen" : ""}">${seen}<div class="glow${m.tone === "neutral" ? "" : " glow--on"}"></div>
-    <div class="top"><ha-icon class="lead" icon="${m.icon}"></ha-icon><div class="txt"><div class="title">${esc(m.title)}</div><div class="sub">${esc(m.sub)}</div>${seenSub}</div>${arm}</div>
+  return `<div class="card ${m.tone}"><div class="glow${m.tone === "neutral" ? "" : " glow--on"}"></div>
+    <div class="top"><ha-icon class="lead" icon="${m.icon}"></ha-icon><div class="txt"><div class="title">${esc(m.title)}</div><div class="sub">${esc(m.sub)}</div>${seenSub}</div>${shot}${arm}</div>
     ${chips ? `<div class="chips">${chips}</div>` : ""}${deadRow}
   </div>`;
 }
@@ -150,11 +150,8 @@ const STYLE = `
   .card { position: relative; overflow: hidden; padding: var(--ds-tile-pad); --c: var(--secondary-text-color); --g: .22; --gx: 34px; --gy: 30px; --gr: 220px;
     background: color-mix(in srgb, var(--c) 4%, var(--ha-card-background, var(--card-background-color))); }
   .card.neutral { background: none; }
-  .card > :not(.glow):not(.seen) { position: relative; z-index: 1; }
-  .seen { position: absolute; inset: 0; background-size: cover; background-position: center; }
-  .seen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.78), rgba(0,0,0,.35)); }
-  .has-seen { min-height: 168px; }
-  .has-seen .title, .has-seen .sub, .has-seen .link { color: #fff; }
+  .card > :not(.glow) { position: relative; z-index: 1; }
+  .shot { width: 96px; aspect-ratio: 4 / 3; border: 0; padding: 0; border-radius: 12px; cursor: pointer; background: var(--secondary-background-color) center / cover no-repeat; }
   .card.good { --c: var(--success-color); }
   .card.warn { --c: var(--warning-color); }
   .card.bad { --c: var(--error-color); }
@@ -230,8 +227,8 @@ class SecurityStatusCard extends HTMLElement {
       this.shadowRoot.innerHTML = `<ha-card>${html}</ha-card>`;
       for (const el of this.shadowRoot.querySelectorAll("[data-act]")) el.addEventListener("click", () => this._tap(el));
     }
-    const seen = this.shadowRoot.querySelector(".seen");
-    if (seen) seen.style.backgroundImage = `url(${JSON.stringify(this._model.seen.url)})`;
+    const shot = this.shadowRoot.querySelector(".shot");
+    if (shot) shot.style.backgroundImage = `url(${JSON.stringify(this._model.seen.url)})`;
   }
 
   _moreInfo(entityId) {
@@ -247,6 +244,7 @@ class SecurityStatusCard extends HTMLElement {
       this._html = "";
       return this._render();
     }
+    if (act === "shot") return this._moreInfo(m.seen.id);
     if (act === "lock") return this._lockTap(m.lock);
     if (act === "alarm") return this._openAlarmo(m.alarm, m.astate === "disarmed" ? m.open : []);
   }

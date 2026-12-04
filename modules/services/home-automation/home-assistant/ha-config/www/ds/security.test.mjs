@@ -8,7 +8,7 @@ const SNAPS = [{ image: "image.a", name: "Living room" }, { image: "image.b", na
 
 test("newest recent snapshot wins", () => {
   const states = { "image.a": img("2026-12-03T14:02:00"), "image.b": img("2026-12-03T14:05:00", "/b") };
-  assert.deepEqual(lastSeen(states, SNAPS, NOW), { url: "/b", name: "Front", at: Date.parse("2026-12-03T14:05:00") });
+  assert.deepEqual(lastSeen(states, SNAPS, NOW), { id: "image.b", url: "/b", name: "Front", at: Date.parse("2026-12-03T14:05:00") });
 });
 
 test("older than the window, missing, unknown or without picture is ignored", () => {

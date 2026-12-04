@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=42";
-import { primitives } from "./primitives.js?v=42";
-import { mount } from "./dom.js?v=42";
-import { clock, dayIn } from "./time.js?v=42";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, brandColor, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=42";
+import { sheet, tokens } from "./tokens.js?v=46";
+import { primitives } from "./primitives.js?v=46";
+import { mount } from "./dom.js?v=46";
+import { clock, dayIn } from "./time.js?v=46";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, brandColor, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=46";
 
 const own = sheet(`
 :host { display: block; }
@@ -104,7 +104,7 @@ button.un .meta { min-width: 0; }
 .npt { position: relative; overflow: hidden; isolation: isolate; border-radius: var(--ds-radius-tile, 20px); background: var(--card-background-color); }
 .npt .bd { position: absolute; inset: 0; z-index: -2; background: center / cover; filter: blur(28px) saturate(1.4); transform: scale(1.3); }
 .npt::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--card-background-color) 55%, transparent), color-mix(in srgb, var(--card-background-color) 78%, transparent)); }
-.npt.glow::before { background: radial-gradient(circle at 0% 50%, color-mix(in srgb, var(--brand) 32%, transparent), transparent 70%); }
+.npt.brand-glow::before { background: radial-gradient(circle at 0% 50%, color-mix(in srgb, var(--brand) 32%, transparent), transparent 70%); }
 .npt .r { display: flex; align-items: center; gap: 14px; padding: 14px; }
 .npt .open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; min-height: 64px; }
 .npt .pic { flex: none; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--secondary-text-color) 14%, var(--card-background-color)); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); --mdc-icon-size: 32px; }
@@ -143,7 +143,7 @@ button.un .meta { min-width: 0; }
 .hero .top > .ib { position: absolute; top: var(--ds-space-2); right: var(--ds-space-2); background: color-mix(in srgb, var(--card-background-color) 75%, transparent); }
 .hero .ctl { justify-content: center; }
 .hero.cpt .ctl { flex-wrap: wrap; }
-.hero.glow::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--brand) 32%, transparent), transparent 70%); }
+.hero.brand-glow::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--brand) 32%, transparent), transparent 70%); }
 .tile.hero.tv .top .art { width: auto; height: 160px; align-self: center; }
 .tile.hero.tv.poster .top .art { width: min(100%, 220px); height: auto; aspect-ratio: 2 / 3; }
 .tile.hero.tv .ctl:not(.rcv) { justify-content: flex-start; }
@@ -360,7 +360,7 @@ class MediaCard extends HTMLElement {
         art = x.art || art;
       }
       const ap = (p.apps || []).find((x) => x.source === np.app);
-      const t = h("div", `npt${art ? "" : " glow"}${s.state === "paused" ? " paused" : ""}`);
+      const t = h("div", `npt${art ? "" : " brand-glow"}${s.state === "paused" ? " paused" : ""}`);
       t.style.setProperty("--brand", np.brand);
       if (art) { const bd = h("div", "bd"); bd.style.backgroundImage = `url("${art}")`; t.append(bd); }
       const pic = h("div", `pic${art ? "" : " ap"}`);
@@ -482,7 +482,7 @@ class MediaCard extends HTMLElement {
     const t = h("div", `tile${this._compact ? " cpt" : ""}${spk || tv ? " hero" : ""}${tv ? ` tv${cover ? " poster" : ""}` : ""}`);
     const top = h("div", "top");
     if (cover) { const bd = h("div", "bd"); bd.style.backgroundImage = `url("${art}")`; t.classList.add("tint"); t.append(bd); }
-    else if (tv) { t.classList.add("glow"); t.style.setProperty("--brand", nowPlaying(p, s).brand); }
+    else if (tv) { t.classList.add("brand-glow"); t.style.setProperty("--brand", nowPlaying(p, s).brand); }
     const ar = h("div", "art");
     if (art) { const i = h("img"); i.src = art; i.alt = ""; i.style.cssText = "width:100%;height:100%;object-fit:cover"; ar.append(i); } else ar.append(icon(app?.icon || p.icon || "mdi:speaker"));
     const m = h("div", "meta");

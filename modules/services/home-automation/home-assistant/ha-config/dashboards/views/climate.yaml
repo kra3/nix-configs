@@ -21,7 +21,7 @@ sections:
     - {name: Bathroom, comfort: sensor.bathroom_comfort}
     - {name: Laundry, comfort: sensor.laundry_comfort}
     - {name: Toilet, comfort: sensor.toilet_comfort}
-    - {name: Corridor, comfort: sensor.hall_comfort}
+    - {name: Hallway, comfort: sensor.hall_comfort}
     - {name: Kitchen, comfort: sensor.kitchen_comfort}
     values:
     - {entity: sensor.average_temperature, name: Inside, unit: " °C", decimals: 1}
@@ -321,7 +321,7 @@ sections:
   - type: custom:climate-room-card
     compact: true
     stack: mid
-    name: Corridor
+    name: Hallway
     lux: sensor.hue_pir_hallway_illuminance
     icon: mdi:door
     comfort: sensor.hall_comfort

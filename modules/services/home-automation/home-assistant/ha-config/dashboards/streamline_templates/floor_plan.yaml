@@ -91,7 +91,7 @@ card:
         - 174
       presence:
         - binary_sensor.bedroom_occupancy_presence
-    - name: Corridor
+    - name: Hallway
       comfort: sensor.hall_comfort
       temperature: sensor.hue_pir_hallway_temperature
       approx: true

@@ -56,7 +56,7 @@ card:
     light: light.office_room_light
     dark: input_boolean.office_is_dark
     occupancy: binary_sensor.room_presence_office
-  - name: Corridor
+  - name: Hallway
     light: light.hallway_hall_lights
     dark: input_boolean.hall_is_dark
     occupancy: binary_sensor.hue_pir_hallway_occupancy

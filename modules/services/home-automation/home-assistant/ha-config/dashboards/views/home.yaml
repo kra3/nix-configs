@@ -97,7 +97,7 @@ sections:
               armed_custom_bypass:
                 hide: true
       - &act_hall
-        name: Corridor light
+        name: Hallway light
         icon: mdi:lightbulb-on-outline
         when:
           entities:
@@ -502,7 +502,7 @@ sections:
           template: room_living
           variables:
             view: room_detail
-      - name: Corridor
+      - name: Hallway
         area: hall
         lights: light.hallway_hall_lights
         temperature: sensor.hue_pir_hallway_temperature
@@ -725,7 +725,7 @@ sections:
         - {entity: sensor.cost_today_dining_room, name: Dining room lights, power: sensor.lights_dining_room_power}
         - {entity: sensor.cost_today_living_room, name: Living room lights, power: sensor.lights_living_room_power}
         - {entity: sensor.cost_today_office, name: Office lights, power: sensor.lights_office_power}
-        - {entity: sensor.cost_today_hall, name: Corridor lights, power: sensor.lights_hall_power}
+        - {entity: sensor.cost_today_hall, name: Hallway lights, power: sensor.lights_hall_power}
         - {entity: sensor.cost_today_tv, name: TV, power: sensor.lg_tv_power}
         - {entity: sensor.cost_today_receiver, name: Receiver, power: sensor.marantz_nr1711_power}
         - {entity: sensor.cost_today_camera_duo, name: Camera Duo, power: sensor.camera_duo_power}
@@ -750,7 +750,7 @@ sections:
       - &arrival_hall
         type: tile
         entity: light.hallway_hall_lights
-        name: Corridor
+        name: Hallway
         features:
         - type: light-brightness
       away-occupied:
@@ -974,7 +974,7 @@ sections:
         - type: light-brightness
       - type: tile
         entity: light.hallway_hall_lights
-        name: Corridor
+        name: Hallway
         features:
         - type: light-brightness
       - type: tile

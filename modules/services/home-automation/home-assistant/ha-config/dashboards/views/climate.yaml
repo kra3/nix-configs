@@ -15,6 +15,14 @@ sections:
     ventilation: sensor.ventilation_advice
     open: sensor.open_doors_and_windows
     sensors: sensor.rooms_not_reporting
+    rooms:
+    - {name: Living Room, comfort: sensor.living_room_comfort}
+    - {name: Bedroom, comfort: sensor.bedroom_comfort}
+    - {name: Bathroom, comfort: sensor.bathroom_comfort}
+    - {name: Laundry, comfort: sensor.laundry_comfort}
+    - {name: Toilet, comfort: sensor.toilet_comfort}
+    - {name: Hall, comfort: sensor.hall_comfort}
+    - {name: Kitchen, comfort: sensor.kitchen_comfort}
     values:
     - {entity: sensor.average_temperature, name: Inside, unit: " °C", decimals: 1}
     - {entity: sensor.openweathermap_temperature, name: Outside, unit: " °C", decimals: 1}

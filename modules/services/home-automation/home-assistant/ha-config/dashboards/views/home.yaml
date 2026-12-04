@@ -212,6 +212,7 @@ sections:
           image: /local/tv-icons/aiostreams.png
         - source: PlayStation 5
           icon: mdi:sony-playstation
+          image: /local/tv-icons/ps5.svg
       - entity: media_player.ma_home_theater
         name: Living room
         icon: mdi:theater

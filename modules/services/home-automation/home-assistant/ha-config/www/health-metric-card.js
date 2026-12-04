@@ -1,5 +1,5 @@
 // Compact health metric card: headline value, delta chip, sparkline and optional sub-metrics.
-import { drill, moreInfo } from "./ds/dom.js?v=53";
+import { drill, moreInfo } from "./ds/dom.js?v=67";
 
 const MINUS = "−";
 
@@ -264,6 +264,11 @@ function sleepScore({ dur, deep, rem, hrv, hrvBase, target }) {
 }
 
 const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN);
+
+// Mean of the finished days in a daily series (today's partial value left out).
+function pastAvg(pts, now = Date.now()) {
+  return mean(pts.filter((p) => dayStart(p.t) < dayStart(now)).map((p) => p.v));
+}
 
 // s: {dur, awake, deep, core, rem, hrv, hr} daily series [{t, v}] over ~28 days.
 function sleepModel(s, now, target) {
@@ -555,6 +560,18 @@ const STYLE = `
   .badge.bad { color: #fff; background: var(--error-color, #f44336); }
   .badge.neutral { color: var(--secondary-text-color); background: color-mix(in srgb, var(--secondary-text-color) 18%, transparent); }
   .empty { font-size: 12px; color: var(--secondary-text-color); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; min-height: 36px; }
+  .row > ha-icon { --mdc-icon-size: 20px; color: var(--accent); flex: none; }
+  .row .rt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .row .title { flex: none; }
+  .row .rs { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .hero { align-items: baseline; }
+  .row .value { font-size: 20px; letter-spacing: 0; }
+  .row .unit { font-size: 12px; }
+  .row .chip { margin-top: 0; padding: 1px 8px 1px 4px; font-size: 12px; }
+  .row .chip svg { width: 12px; height: 12px; }
+  .row .meta svg { width: 16px; height: 16px; }
+  .score { font-weight: 600; color: var(--c); }
 `;
 
 const POPUP_STYLE = `
@@ -623,10 +640,12 @@ class HealthMetricCard extends HTMLElement {
   }
 
   getCardSize() {
+    if (this._config && this._config.compact) return 1;
     return this._config && this._config.items.length ? 4 : 3;
   }
 
   getGridOptions() {
+    if (this._config && this._config.compact) return { columns: 12, min_columns: 3 };
     return { columns: 6, min_columns: 3 };
   }
 
@@ -738,6 +757,7 @@ class HealthMetricCard extends HTMLElement {
     c.items.forEach((it, i) => {
       if (it.mode === "now") for (const k of ["lo", "hi"]) jobs.push(bound(k, it.entity, { days: it.days || 30, scale: it.scale, source: it.source }).then((s) => (this._data[k + i] = s)));
     });
+    if (c.compact && c.popup && c.popup.sleep) jobs.push(this._sleepModel(c.popup.sleep).then((m) => (this._data.score = m ? m.score : null)));
     try {
       await Promise.all(jobs);
     } catch (e) {
@@ -896,6 +916,33 @@ class HealthMetricCard extends HTMLElement {
     }
 
     const date = c.show_date === false ? "" : this._metaDate();
+    const chev = `<span class="meta"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    if (c.compact) {
+      const rs = [...subs];
+      if (c.avg && main.length) {
+        const a = pastAvg(main);
+        if (isFinite(a)) rs.push(`Avg ${this._formatMain(a).text} ${this._formatMain(a).unit} a day`.replace("  ", " "));
+      }
+      const sc = this._data.score;
+      if (sc !== undefined && sc !== null) rs.unshift(`<span class="score" style="--c:${TONE_COLOR[scoreTone(sc)]}">Score ${sc}</span>`);
+      if (date) rs.push(date);
+      const chip = under.includes('class="chip') ? under.replace(/<div class="sub">[\s\S]*<\/div>$/, "") : "";
+      const rhtml =
+        `<style>${STYLE}</style><ha-card style="--accent:${accent}">` +
+        `<div class="card row" role="button" tabindex="0">${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}` +
+        `<div class="rt"><span class="title">${c.name || (st && st.attributes.friendly_name) || ""}</span>${rs.length ? `<span class="rs">${rs.join(" \u00b7 ")}</span>` : ""}</div>` +
+        `${chip}<div class="hero">${heroHtml}</div>${chev}</div></ha-card>`;
+      if (rhtml !== this._html) {
+        this._html = rhtml;
+        this.shadowRoot.innerHTML = rhtml;
+        const el = this.shadowRoot.querySelector(".card");
+        el.addEventListener("click", () => this._tap());
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") this._tap();
+        });
+      }
+      return;
+    }
     const html =
       `<style>${STYLE}</style><ha-card style="--accent:${accent}">` +
       `<div class="card" role="button" tabindex="0">` +
@@ -1066,7 +1113,11 @@ class HealthMetricCard extends HTMLElement {
   }
 
   async _renderSleep(cfg, sec) {
-    const lang = this._hass.language;
+    const m = await this._sleepModel(cfg);
+    sec.innerHTML = m ? sleepHtml(m, this._hass.language) : `<div class="empty">No sleep data yet</div>`;
+  }
+
+  async _sleepModel(cfg) {
     const get = async (key, stat = "reading") => {
       if (!cfg[key] || !usable(this._hass, cfg[key])) return [];
       try {
@@ -1077,8 +1128,7 @@ class HealthMetricCard extends HTMLElement {
       }
     };
     const [dur, awake, deep, core, rem, hrv, hr] = await Promise.all([get("duration"), get("awake"), get("deep"), get("core"), get("rem"), get("hrv", "mean"), get("hr", "mean")]);
-    const m = sleepModel({ dur, awake, deep, core, rem, hrv, hr }, Date.now(), cfg.target || 450);
-    sec.innerHTML = m ? sleepHtml(m, lang) : `<div class="empty">No sleep data yet</div>`;
+    return sleepModel({ dur, awake, deep, core, rem, hrv, hr }, Date.now(), cfg.target || 450);
   }
 
   _tap() {
@@ -1108,5 +1158,5 @@ if (typeof customElements !== "undefined" && !customElements.get("health-metric-
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { carryForward, usable, popupStat, chartSvg, statsHtml, todayModel, todaySvg, sleepScore, sleepModel, sleepHtml, smoothPath, shortDur, readingsFromMinMax, collapseRuns, ratioSeries, durationHtml, bucketDaily, computeDelta, rangeText, deltaTone, deltaDir, signed, fmt, sparkSvg, dayStart };
+  module.exports = { pastAvg, carryForward, usable, popupStat, chartSvg, statsHtml, todayModel, todaySvg, sleepScore, sleepModel, sleepHtml, smoothPath, shortDur, readingsFromMinMax, collapseRuns, ratioSeries, durationHtml, bucketDaily, computeDelta, rangeText, deltaTone, deltaDir, signed, fmt, sparkSvg, dayStart };
 }

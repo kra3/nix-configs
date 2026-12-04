@@ -1,18 +1,26 @@
 // Washer and dryer tiles (phase, finish estimate, live power, last cycle, Emptied button), care counters with a Done reset, and recent loads drawn as phase-coloured bars.
-import { sheet, tokens } from "/local/ds/tokens.js?v=53";
-import { primitives } from "/local/ds/primitives.js?v=53";
-import { drill, drillOr, esc, mount, moreInfo } from "/local/ds/dom.js?v=53";
-import { clock as clockIn, dayIn } from "/local/ds/time.js?v=53";
+import { sheet, tokens } from "/local/ds/tokens.js?v=67";
+import { primitives } from "/local/ds/primitives.js?v=67";
+import { drill, drillOr, esc, mount, moreInfo } from "/local/ds/dom.js?v=67";
+import { clock as clockIn, dayIn } from "/local/ds/time.js?v=67";
 
 const STYLE = sheet(`
   :host { display: block; }
   .machines { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ds-gap); }
-  .m { display: flex; align-items: center; gap: var(--ds-space-3); cursor: pointer; outline: none; min-width: 0;
-       border: 1px solid color-mix(in srgb, var(--tint) 28%, transparent); }
+  .m { position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--ds-space-3); cursor: pointer; outline: none; min-width: 0;
+       border: 1px solid color-mix(in srgb, var(--tint) 28%, transparent); --c: var(--tint); --g: .26; --gx: 38px; --gy: 50%; --gr: 200px; }
+  .m > :not(.glow) { position: relative; z-index: 1; }
   .m:focus-visible { box-shadow: 0 0 0 2px var(--tint); }
   .ic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
         background: color-mix(in srgb, var(--tint) 20%, transparent); color: var(--tint); }
   .ic ha-icon { --mdc-icon-size: 26px; }
+  .ic::before { content: ""; position: absolute; inset: -5px; border-radius: 50%;
+    background: conic-gradient(var(--tint) calc(var(--p, 0) * 1%), color-mix(in srgb, var(--tint) 15%, transparent) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); }
+  .ic.spin::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--tint) 60%, transparent);
+    animation: drum 2.4s linear infinite; }
+  @keyframes drum { to { transform: rotate(360deg); } }
   .tx { flex: 1; min-width: 0; }
   .tile__sub { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
   .rt { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
@@ -20,12 +28,7 @@ const STYLE = sheet(`
   .m .btn { font: 600 13px/1 var(--ds-font); background: var(--tint); }
   .m .btn[disabled] { opacity: 0.6; cursor: default; }
   .m.idle .tile__value, .m.unknown .tile__value { color: var(--secondary-text-color); }
-  .pg { height: 4px; border-radius: 2px; margin-top: 6px; background: color-mix(in srgb, var(--tint) 18%, transparent); overflow: hidden; }
-  .pg i { display: block; height: 100%; background: var(--tint); }
-  @media (prefers-reduced-motion: no-preference) {
-    .m.running .ic { animation: pulse 2.4s ease-in-out infinite; }
-    @keyframes pulse { 50% { opacity: 0.55; } }
-  }
+  @media (prefers-reduced-motion: reduce) { .ic.spin::after { animation: none; } }
 `);
 
 const TONES = {
@@ -127,10 +130,10 @@ class LaundryMachineCard extends HTMLElement {
         const typical = cycles.length >= 2 ? median(cycles.map((c) => c.minutes)) : NaN;
         const elapsed = minutes(now - runStart);
         let sub;
-        let bar = "";
+        let p = key === "done" ? 100 : 0;
         if (key === "running" && !isNaN(runStart) && !isNaN(typical)) {
           sub = elapsed < typical ? `Done about ${clock(runStart + typical * 60000, hass.config?.time_zone)} · ${span(elapsed)} in` : `${span(elapsed)} in, longer than usual`;
-          bar = `<div class="pg"><i style="width:${Math.min(100, (elapsed / typical) * 100).toFixed(0)}%"></i></div>`;
+          p = Math.min(100, Math.round((elapsed / typical) * 100));
         } else if (key === "running") sub = isNaN(runStart) ? "Cycle in progress" : `For ${span(elapsed)}`;
         else if (key === "done") sub = isNaN(lastEnd) ? "Finished, waiting to be emptied" : `Finished ${span(minutes(now - lastEnd))} ago`;
         else if (key === "idle") sub = isNaN(lastEnd) ? "No runs recorded yet" : `Last run ${span(minutes(now - lastEnd))} ago`;
@@ -142,8 +145,9 @@ class LaundryMachineCard extends HTMLElement {
         const pending = waiting && this._pending[m.flag] && now - this._pending[m.flag] < PENDING_MS;
         const btn = waiting ? `<button class="btn" data-flag="${esc(m.flag)}"${pending ? " disabled" : ""}>${pending ? "Clearing…" : "Emptied"}</button>` : "";
         return `<div class="m tile tile--tint ${key}" style="--tint:${TONES[key]}" data-power="${esc(m.power || "")}" tabindex="0" role="button" aria-label="${esc(m.name)}, ${esc(label)}">
-          <div class="ic"><ha-icon icon="${esc(m.icon || "mdi:washing-machine")}"></ha-icon></div>
-          <div class="tx"><div class="tile__label">${esc(m.name)}</div><div class="tile__value">${esc(label)}</div><div class="tile__sub">${esc(sub)}</div>${extra ? `<div class="tile__sub">${esc(extra)}</div>` : ""}${bar}</div>
+          ${waiting ? '<div class="glow glow--on"></div>' : ""}
+          <div class="ic${key === "running" ? " spin" : ""}" style="--p:${p}"><ha-icon icon="${esc(m.icon || "mdi:washing-machine")}"></ha-icon></div>
+          <div class="tx"><div class="tile__label">${esc(m.name)}</div><div class="tile__value">${esc(label)}</div><div class="tile__sub">${esc(sub)}</div>${extra ? `<div class="tile__sub">${esc(extra)}</div>` : ""}</div>
           <div class="rt"><div class="w">${esc(watts)}</div>${btn}</div>
         </div>`;
       })
@@ -167,6 +171,15 @@ const COST_STYLE = sheet(`
   .k .v { font-weight: 600; font-variant-numeric: tabular-nums; }
   .k .w { font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
   .foot { margin: var(--ds-space-3) var(--ds-space-1) 0; font-size: 12px; line-height: 1.4; }
+  .list { padding-block: var(--ds-space-1); }
+  .cr { display: flex; align-items: center; gap: var(--ds-space-3); padding: 10px 0; border-top: 1px solid var(--divider-color); }
+  .cr:first-child { border-top: none; }
+  .cr.tap { cursor: pointer; }
+  .cr > ha-icon { --mdc-icon-size: 20px; color: var(--secondary-text-color); flex: none; }
+  .cr .nm { flex: 1; min-width: 0; font-weight: 600; }
+  .cr .sub { font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+  .cr b { font-variant-numeric: tabular-nums; }
+  .cr .chev { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
 `);
 
 class PlugCostCard extends HTMLElement {
@@ -180,7 +193,9 @@ class PlugCostCard extends HTMLElement {
         const d = cell && this._config.devices[cell.dataset.i];
         if (!d || !d.popup || !customElements.get("health-metric-card")) return;
         const cfg = { entity: d.entity, name: d.name, color: d.color, popup: d.popup };
-        if (drill(this, { type: "custom:health-metric-card", ...cfg, popup_inline: true })) return;
+        const graph = { type: "custom:health-metric-card", ...cfg, popup_inline: true };
+        if (this._config.compact && drill(this, { type: "vertical-stack", cards: [{ type: "markdown", content: this._numbers(d) }, graph] })) return;
+        if (!this._config.compact && drill(this, graph)) return;
         const card = document.createElement("health-metric-card");
         card.setConfig(cfg);
         card.hass = this._hass;
@@ -198,9 +213,32 @@ class PlugCostCard extends HTMLElement {
     this._render();
   }
 
+  _kwh(d, p) {
+    const e = d.energy && this._hass.states[`${d.energy}_${p}`];
+    return e && !isNaN(parseFloat(e.state)) ? `${num(e.state, 1)} kWh` : "";
+  }
+
+  _numbers(d) {
+    const s = this._hass.states[d.entity];
+    const a = (s && s.attributes) || {};
+    const row = (t, v, w) => `| ${t} | ${num(v)} kr | ${w || ""} |`;
+    return [`**${d.name}**, estimated cost`, "", "| | Cost | Energy |", "|---|---:|---:|", row("Today", a.today, this._kwh(d, "day")), row("Week", a.week, this._kwh(d, "week")), row("This month", s && s.state, this._kwh(d, "month")), row("Quarter", a.quarter), row("Last month", a.last_month), "", "_Estimated from this month's average spot; E.ON sets the final price after the month ends._"].join("\n");
+  }
+
   _render() {
     if (!this._config || !this._hass) return;
     const hass = this._hass;
+    if (this._config.compact) {
+      const rows = this._config.devices
+        .map((d, i) => {
+          const s = hass.states[d.entity];
+          const mk = this._kwh(d, "month");
+          return `<div class="cr${d.popup ? " tap" : ""}" data-i="${i}" role="button" tabindex="0"><ha-icon icon="${esc(d.icon || "mdi:flash")}"></ha-icon><div class="nm">${esc(d.name)}<div class="sub">this month${mk ? ` · ${esc(mk)}` : ""}</div></div><b>${esc(num(s && s.state))} kr</b><ha-icon class="chev" icon="mdi:chevron-right"></ha-icon></div>`;
+        })
+        .join("");
+      this.shadowRoot.innerHTML = `<div class="tile list">${rows}</div>`;
+      return;
+    }
     const cells = this._config.devices
       .map((d, i) => {
         const s = hass.states[d.entity];
@@ -350,6 +388,12 @@ const RUNS_STYLE = sheet(`
   .legend span.nd::before { background: var(--h); }
   .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--c); margin-right: 4px; vertical-align: -1px; }
   .empty { padding: 14px 0; color: var(--secondary-text-color); }
+  .load.cr { display: flex; align-items: center; gap: var(--ds-space-3); min-height: 0; }
+  .load.cr .day { flex: 1; margin: 0; }
+  .load.cr .day small { display: block; font-weight: 400; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+  .load.cr small b.off { color: var(--warning-color); font-weight: 600; }
+  .load.cr > b { font-variant-numeric: tabular-nums; }
+  .load.cr ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
 `);
 
 class LaundryRunsCard extends HTMLElement {
@@ -422,6 +466,25 @@ class LaundryRunsCard extends HTMLElement {
     this._shown = shown;
     if (!shown.length) {
       this.shadowRoot.innerHTML = `<div class="tile"><div class="empty">No runs recorded yet.</div></div>`;
+      return;
+    }
+    if (this._config.compact) {
+      const tz = this._hass.config?.time_zone;
+      const part = (r, name) => {
+        const t = typical[r.machine];
+        const off = !isNaN(t) && (r.minutes > t * 1.3 || r.minutes < t * 0.7);
+        return `${name} ${off ? `<b class="off">${r.minutes} min</b>` : `${r.minutes} min`}`;
+      };
+      const crow = shown
+        .map((l, i) => {
+          const first = l.wash || l.dry;
+          const day = dayIn(new Date(first.at), tz, { weekday: "short", day: "numeric", month: "short" });
+          const cost = (l.wash ? +l.wash.cost || 0 : 0) + (l.dry ? +l.dry.cost || 0 : 0);
+          const parts = [l.wash && part(l.wash, "Wash"), l.dry && part(l.dry, "Dry")].filter(Boolean).join(" · ");
+          return `<div class="load cr" data-i="${i}" tabindex="0" role="button" aria-label="${esc(day)}, show run details"><div class="day">${esc(day)}<small>${parts}</small></div><b>${esc(num(cost))} kr</b><ha-icon icon="mdi:chevron-right"></ha-icon></div>`;
+        })
+        .join("");
+      this.shadowRoot.innerHTML = `<div class="tile">${crow}</div>`;
       return;
     }
     const gapOf = (l) => (l.wash && l.dry ? Math.max(0, Math.round((l.dry.at - l.wash.at) / 60000 - l.wash.minutes)) : 0);

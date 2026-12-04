@@ -9,75 +9,77 @@ sections:
 - type: grid
   column_span: 2
   cards:
-  - type: custom:glance-strip-card
+  - type: custom:tab-hero-card
+    kind: energy
+    cost: sensor.energy_cost_today
+    energy: sensor.energy_used_today
+    power: sensor.home_power_estimate
+    values:
+    - {entity: sensor.energy_cost_month, name: Month, unit: " kr"}
+    - entity: sensor.electricity_price_per_kwh
+      name: Price
+      unit: " kr/kWh"
+      decimals: 2
+      note: " month avg"
+      split: {attribute: spot, name: spot, rest: fees}
+      detail:
+        type: custom:health-metric-card
+        entity: sensor.electricity_price_per_kwh
+        name: Price per kWh
+        icon: mdi:cash
+        unit: kr/kWh
+        color: "#79c0ff"
+        decimals: 2
+        show_date: false
+        chart:
+          type: line
+          days: 30
+          stat: max
+        breakdown:
+        - {name: Spot, attribute: spot, color: "#79c0ff"}
+        - {name: Variable, attribute: variable, color: "#7fdbca"}
+        - {name: Påslag, attribute: markup, color: "#c3e88d"}
+        - {name: Grid, attribute: grid, color: "#ffd86b"}
+        - {name: Tax, attribute: tax, color: "#ff9f6b"}
+        - {name: VAT, attribute: vat, color: "#c792ea"}
     grid_options:
       columns: full
-    rows:
-    - name: Electricity
-      icon: mdi:flash
-      pairs: true
-      values:
-      - {entity: sensor.electricity_price_per_kwh, decimals: 2, unit: " kr/kWh"}
-      - {entity: sensor.energy_cost_today, unit: " kr", note: " today"}
-      - {entity: sensor.energy_cost_month, unit: " kr", note: " month"}
-      - {entity: sensor.home_power_estimate, unit: " W"}
+- type: grid
+  column_span: 1
+  cards:
   - type: heading
-    heading: Now
-    icon: mdi:flash
-    heading_style: title
-  - type: custom:mushroom-template-card
-    primary: Laundry
-    secondary: "{% set w = states('sensor.washer_status') %}{% set d = states('sensor.dryer_status') %}{{ w if w == d else 'Washer ' ~ w ~ ' · Dryer ' ~ d }}"
-    icon: mdi:washing-machine
-    tap_action:
-      action: navigate
-      navigation_path: /dashboard-home/dash-laundry
-    grid_options:
-      columns: full
-  - type: custom:health-metric-card
-    entity: sensor.electricity_price_per_kwh
-    name: Price per kWh
+    heading: Price
     icon: mdi:cash
-    color: "#79c0ff"
-    decimals: 2
-    show_date: false
-    card_mod:
-      style: |
-        ha-card { height: 100%; }
-    chart:
-      type: line
-      days: 30
-      stat: max
-    breakdown:
-    - {name: Spot, attribute: spot, color: "#79c0ff"}
-    - {name: Variable, attribute: variable, color: "#7fdbca"}
-    - {name: Påslag, attribute: markup, color: "#c3e88d"}
-    - {name: Grid, attribute: grid, color: "#ffd86b"}
-    - {name: Tax, attribute: tax, color: "#ff9f6b"}
-    - {name: VAT, attribute: vat, color: "#c792ea"}
-    grid_options:
-      columns: 12
+    heading_style: title
   - type: custom:popup-tile-card
     title: Electricity price
     width: 900px
     grid_options:
-      columns: 14
+      columns: full
     inline: &price_timeline
       type: custom:price-timeline-card
       price: sensor.electricity_price_timeline
       theme: theme
       slider: true
       currency:
-        name: Öre
+        name: öre
         symbol: öre
     popup:
       <<: *price_timeline
       view: graph
       cheap_times: true
       day_switch: false
+- type: grid
+  column_span: 1
+  cards:
+  - type: heading
+    heading: Usage
+    icon: mdi:lightning-bolt
+    heading_style: title
   - type: custom:health-metric-card
     entity: sensor.energy_cost_today
     name: Energy today
+    compact: true
     card_mod: &full_height
       style: |
         ha-card { height: 100%; }
@@ -98,10 +100,11 @@ sections:
       prefix: "Now "
       unit: " W"
     grid_options:
-      columns: 12
+      columns: full
   - type: custom:health-metric-card
     entity: sensor.energy_cost_month
     name: This month
+    compact: true
     card_mod: *full_height
     icon: mdi:calendar-month
     color: "#7fdbca"
@@ -130,7 +133,7 @@ sections:
         days: 30
         ranges: [30, 90, 180, 365]
     grid_options:
-      columns: 12
+      columns: full
 - type: grid
   column_span: 1
   cards:
@@ -197,32 +200,6 @@ sections:
         - name: Energy per day
           entities:
           - sensor.estimated_devices_energy
-          stat: change
-          type: bar
-          days: 30
-    - name: Washer
-      icon: mdi:washing-machine
-      entity: sensor.washer_cost
-      energy: sensor.washer_energy
-      color: color-mix(in srgb, var(--info-color) 55%, var(--secondary-text-color))
-      popup:
-        graphs:
-        - name: Energy per day
-          entities:
-          - sensor.washer_power_monitor_energy
-          stat: change
-          type: bar
-          days: 30
-    - name: Dryer
-      icon: mdi:tumble-dryer
-      entity: sensor.dryer_cost
-      energy: sensor.dryer_energy
-      color: var(--warning-color)
-      popup:
-        graphs:
-        - name: Energy per day
-          entities:
-          - sensor.dryer_power_monitor_energy
           stat: change
           type: bar
           days: 30

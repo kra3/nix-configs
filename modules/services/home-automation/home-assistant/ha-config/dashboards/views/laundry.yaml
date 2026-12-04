@@ -1,8 +1,6 @@
 type: custom:command-centre
 title: Laundry
 path: dash-laundry
-subview: true
-back_path: /dashboard-home/dash-energy
 icon: mdi:washing-machine
 max_columns: 2
 cc_rail: collapsed
@@ -11,6 +9,20 @@ sections:
 - type: grid
   column_span: 2
   cards:
+  - type: custom:tab-hero-card
+    kind: laundry
+    machines:
+    - {name: Washer, status: sensor.washer_status, phase: sensor.washer_phase, last_cycle: sensor.washer_last_cycle}
+    - {name: Dryer, status: sensor.dryer_status, phase: sensor.dryer_phase, last_cycle: sensor.dryer_last_cycle}
+    values:
+    - {entity: sensor.washer_cost, name: Washer month, unit: " kr", decimals: 2}
+    - {entity: sensor.dryer_cost, name: Dryer month, unit: " kr", decimals: 2}
+    care:
+    - {entity: counter.washer_care, every: 10}
+    - {entity: counter.dryer_care, every: 5}
+    - {entity: counter.dryer_water, every: 5}
+    grid_options:
+      columns: full
   - type: heading
     heading: Now
     icon: mdi:washing-machine
@@ -40,63 +52,54 @@ sections:
   column_span: 1
   cards:
   - type: heading
-    heading: Energy
-    icon: mdi:lightning-bolt
+    heading: Recent runs
+    icon: mdi:history
     heading_style: title
-  - type: custom:health-metric-card
-    entity: sensor.washer_power_monitor_energy
-    name: Washer energy today
-    icon: mdi:washing-machine
-    color: "#6ab7ff"
-    decimals: 2
-    hero_from: chart
-    show_date: false
-    chart:
-      type: bar
-      days: 14
-      stat: change
-    secondary:
+  - type: custom:laundry-runs-card
+    compact: true
+    grid_options:
+      columns: full
+    washer: sensor.washer_last_cycle
+    dryer: sensor.dryer_last_cycle
+- type: grid
+  column_span: 1
+  cards:
+  - type: heading
+    heading: Cost
+    icon: mdi:cash
+    heading_style: title
+  - type: custom:plug-cost-card
+    compact: true
+    grid_options:
+      columns: full
+    price: sensor.electricity_price_per_kwh
+    devices:
+    - name: Washer
+      icon: mdi:washing-machine
       entity: sensor.washer_cost
-      prefix: "This month "
-      unit: " kr"
-      decimals: 2
-    popup:
-      graphs:
-      - name: Washer energy per day
-        entities:
-        - sensor.washer_power_monitor_energy
-        days: 30
-        stat: change
-        type: bar
-    grid_options:
-      columns: 12
-  - type: custom:health-metric-card
-    entity: sensor.dryer_power_monitor_energy
-    name: Dryer energy today
-    icon: mdi:tumble-dryer
-    color: "#ffb06b"
-    decimals: 2
-    hero_from: chart
-    show_date: false
-    chart:
-      type: bar
-      days: 14
-      stat: change
-    secondary:
+      energy: sensor.washer_energy
+      color: color-mix(in srgb, var(--info-color) 55%, var(--secondary-text-color))
+      popup:
+        graphs:
+        - name: Energy per day
+          entities:
+          - sensor.washer_power_monitor_energy
+          stat: change
+          type: bar
+          days: 30
+    - name: Dryer
+      icon: mdi:tumble-dryer
       entity: sensor.dryer_cost
-      prefix: "This month "
-      unit: " kr"
-      decimals: 2
-    popup:
-      graphs:
-      - name: Dryer energy per day
-        entities:
-        - sensor.dryer_power_monitor_energy
-        days: 30
-        stat: change
-        type: bar
-    grid_options:
-      columns: 12
+      energy: sensor.dryer_energy
+      color: var(--warning-color)
+      popup:
+        graphs:
+        - name: Energy per day
+          entities:
+          - sensor.dryer_power_monitor_energy
+          stat: change
+          type: bar
+          days: 30
   - type: heading
     heading: Care and checks
     icon: mdi:wrench-clock
@@ -123,15 +126,3 @@ sections:
       every: 5
       unit: dryer runs
       confirm: Emptied the water container? This resets the count.
-- type: grid
-  column_span: 1
-  cards:
-  - type: heading
-    heading: Recent runs
-    icon: mdi:history
-    heading_style: title
-  - type: custom:laundry-runs-card
-    grid_options:
-      columns: full
-    washer: sensor.washer_last_cycle
-    dryer: sensor.dryer_last_cycle

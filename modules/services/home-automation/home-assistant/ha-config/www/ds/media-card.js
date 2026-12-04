@@ -2,7 +2,7 @@ import { sheet, tokens } from "./tokens.js?v=40";
 import { primitives } from "./primitives.js?v=40";
 import { mount } from "./dom.js?v=40";
 import { clock, dayIn } from "./time.js?v=40";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=40";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, brandColor, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=40";
 
 const own = sheet(`
 :host { display: block; }
@@ -35,6 +35,9 @@ input[type=search] { width: 100%; }
 @keyframes pend { 50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 25%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .app.pend, button.p.pend, button.rp.pend { animation: none; } }
 .app.on, button.tab.on, button.chip.on { background: color-mix(in srgb, var(--primary-color) 22%, var(--card-background-color)); color: var(--primary-text-color); }
+.apps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 64px); justify-content: space-between; gap: var(--ds-space-1); }
+.apps .app { min-width: 0; border-radius: 14px; }
+.apps .app.on { background: color-mix(in srgb, var(--brand) 28%, var(--card-background-color)); box-shadow: inset 0 0 0 2px var(--brand); }
 .cmp { display: flex; align-items: center; gap: var(--ds-space-3); width: 100%; min-height: var(--ds-touch); padding: var(--ds-space-1) 0; border: 0; background: none; color: inherit; font: var(--ds-body); text-align: left; cursor: pointer; touch-action: manipulation; }
 .cmp + .cmp { border-top: 1px solid var(--divider-color); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-2); flex-wrap: wrap; }
@@ -122,6 +125,8 @@ button.un .meta { min-width: 0; }
 .cpt .top .art { width: 56px; height: 56px; --mdc-icon-size: 28px; }
 .cpt .ctl, .cpt .apps { flex-wrap: nowrap; gap: var(--ds-space-1); }
 .cpt .tr { padding: 0; }
+.ctl.rcv { padding: var(--ds-space-1); border-radius: 999px; background: color-mix(in srgb, var(--secondary-text-color) 10%, transparent); }
+.top > .ib { align-self: flex-start; }
 .rcv .chip { flex: 1 1 0; min-width: 0; }
 .rcv .chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip.f { min-height: 36px; position: relative; }
@@ -140,17 +145,20 @@ button.un .meta { min-width: 0; }
 .hero.cpt .ctl { flex-wrap: wrap; }
 .hero.glow::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--brand) 32%, transparent), transparent 70%); }
 .tile.hero.tv .top .art { width: auto; height: 160px; align-self: center; }
-.tile.hero.tv.poster .top .art { aspect-ratio: 2 / 3; }
+.tile.hero.tv.poster .top .art { width: min(100%, 220px); height: auto; aspect-ratio: 2 / 3; }
+.tile.hero.tv .ctl:not(.rcv) { justify-content: flex-start; }
+.tile.hero.tv .ctl:not(.rcv) > :nth-child(4) { margin-left: auto; }
 @container (min-width: 600px) {
   .tile.hero { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-auto-rows: min-content; column-gap: var(--ds-space-4); align-content: start; }
   .tile.hero .top { display: contents; }
   .tile.hero .top .art { grid-column: 1; grid-row: 1 / span 4; width: 240px; }
+  .tile.hero.tv .top .art { grid-row: 1 / span 5; }
+  .tile.hero.tv .top .meta { padding-right: var(--ds-touch); box-sizing: border-box; }
   .tile.hero.tv .top .art { width: 240px; height: auto; align-self: start; }
-  .tile.hero.tv.poster .top .art { width: 160px; justify-self: center; }
+  .tile.hero.tv.poster .top .art { width: 200px; justify-self: center; }
   .tile.hero > :not(.top, .bd, .vol), .tile.hero .top .meta { grid-column: 2; }
   .tile.hero .top .meta { text-align: left; }
   .tile.hero .ctl { justify-content: flex-start; }
-  .tile.hero .apps { align-items: flex-start; }
 }
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
 .eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--primary-color); transform-origin: bottom; animation: eq 900ms ease-in-out infinite alternate; }
@@ -480,7 +488,7 @@ class MediaCard extends HTMLElement {
     const m = h("div", "meta");
     const title = ses?.title || a.media_title || a.app_name || a.source || cap(s?.state || "unavailable");
     const sub = ses ? [ses.sub, a.source].filter(Boolean).join(" · ") : a.media_artist || (a.media_title ? a.app_name || a.source : "") || "";
-    m.append(h("div", "tile__label", p.name), h("div", off ? "tile__sub" : "tile__title", off ? "Off" : title), h("div", "tile__sub", this._pend?.e === p.entity ? this._pend.text : off ? (p.apps ? "TV is off — pick an app to turn it on" : "") : sub));
+    m.append(h("div", "tile__label", p.name), h("div", off ? "tile__sub" : "tile__title", off ? "Off" : title), h("div", "tile__sub", this._pend?.e === p.entity ? this._pend.text : off ? (p.apps ? "Pick an app to turn it on" : "") : sub));
     if (!off && (supports(a, 16) || supports(a, 32))) {
       ar.dataset.swipe = "";
       let x0, y0;
@@ -510,7 +518,7 @@ class MediaCard extends HTMLElement {
       ibtn("mdi:skip-next", "Next", () => this._call("media_player", "media_next_track", { entity_id: p.entity })),
     );
     if (!off && a.volume_level != null) ctl.append(...this._stepper(p, a, t));
-    if (p.apps) ctl.append(this._power(p.entity, p.name, p.apps));
+    if (p.apps) top.append(this._power(p.entity, p.name, p.apps));
     if (spk && !this._compact && p.ma && !off && this._players.some((x) => x.ma && x.entity !== p.entity)) {
       const b = h("button", "chip", "Speakers ▾"); b.type = "button"; b.setAttribute("aria-haspopup", "dialog");
       b.addEventListener("click", () => this._speakersSheet(p, b));
@@ -587,6 +595,7 @@ class MediaCard extends HTMLElement {
       const pend = this._pend?.e === p.entity && this._pend.source === app.source;
       const b = h("button", `app${a.source === app.source ? " on" : ""}${pend ? " pend" : ""}`); b.type = "button"; b.setAttribute("aria-label", app.source);
       if (pend) b.setAttribute("aria-busy", "true");
+      b.style.setProperty("--brand", brandColor(app.source));
       if (app.image) { const i = h("img"); i.src = app.image; i.alt = ""; b.append(i); } else b.append(icon(app.icon || "mdi:application"));
       b.addEventListener("click", () => this._busy({ e: p.entity, source: app.source }, (say) => this._openApp(p.entity, app.source, say)));
       box.append(b);
@@ -633,11 +642,11 @@ class MediaCard extends HTMLElement {
     } catch (x) { this._toast(`Could not do that: ${x?.message || x}`); }
   }
 
-  _power(e, name, apps) {
+  _power(e, name, apps, glyph = "mdi:power") {
     const on = this._s(e)?.state !== "off";
     const def = apps?.length && (apps.find((x) => x.default) || apps[0]).source;
     const wake = () => this._busy({ e, source: def }, (say) => this._openApp(e, (s) => (apps.some((x) => x.source === s && !x.console) ? null : def), say));
-    return ibtn("mdi:power", `${name} power ${on ? "off" : "on"}`, () => (on || !apps?.length ? this._call("media_player", on ? "turn_off" : "turn_on", { entity_id: e }) : wake()), on ? "pw on" : "pw");
+    return ibtn(glyph, `${name} power ${on ? "off" : "on"}`, () => (on || !apps?.length ? this._call("media_player", on ? "turn_off" : "turn_on", { entity_id: e }) : wake()), on ? "pw on" : "pw");
   }
 
   _lists(r, a) {
@@ -655,7 +664,7 @@ class MediaCard extends HTMLElement {
     const l = this._lists(r, a);
     const on = s?.state === "on";
     const box = h("div", "ctl rcv");
-    box.append(...(this._compact ? [] : [h("span", "tile__label", "Receiver")]), this._power(r, "Receiver"));
+    box.append(this._power(r, "Receiver", undefined, "mdi:audio-video"));
     const call = (service, data) => this._whenOn(r, 15000, () => this._call("media_player", service, { entity_id: r, ...data }));
     if (l.source_list?.length) box.append(this._picker("Input", l.source_list, on ? a.source : "", (v) => call("select_source", { source: v })));
     if (l.sound_mode_list?.length) box.append(this._picker("Sound", l.sound_mode_list, on ? a.sound_mode : "", (v) => call("select_sound_mode", { sound_mode: v })));

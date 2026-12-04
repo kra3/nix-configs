@@ -1,8 +1,8 @@
 // Compact download client control: one pause/resume toggle and a speed-limit slider.
 
-import { sheet, tokens } from "./ds/tokens.js?v=77";
-import { primitives } from "./ds/primitives.js?v=77";
-import { mount } from "./ds/dom.js?v=77";
+import { sheet, tokens } from "./ds/tokens.js?v=78";
+import { primitives } from "./ds/primitives.js?v=78";
+import { mount } from "./ds/dom.js?v=78";
 
 const own = sheet(`
 :host { display: block; }

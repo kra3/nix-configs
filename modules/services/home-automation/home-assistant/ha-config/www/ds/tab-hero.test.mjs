@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { energyHero, laundryHero, toneColor } from "./tab-hero.js";
+import { energyHero, laundryHero, healthHero, toneColor } from "./tab-hero.js";
 
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const E = { cost: "sensor.c", energy: "sensor.e", power: "sensor.p" };
@@ -49,7 +49,58 @@ test("laundry idle hero names the last run", () => {
   assert.equal(laundryHero(st, cfg, new Date(2026, 11, 6, 9).getTime(), TZ).sentence, "Both machines are idle. Last run: washer, 4 days ago.");
 });
 
+const HC = { sleep: "sensor.sl", steps: "sensor.st", active: "sensor.ac", goals: { steps: 10000, active: 250, sleep: 7.5 } };
+const hs = (sl, st, ac, unit = "min") => ({
+  "sensor.sl": { state: sl, attributes: { unit_of_measurement: unit } }, "sensor.st": { state: st, attributes: {} }, "sensor.ac": { state: ac, attributes: {} },
+});
+
+test("health hero sentence and rings", () => {
+  const h = healthHero(hs("430", "6240", "120"), HC);
+  assert.equal(h.tone, "none");
+  assert.equal(h.sentence, "Slept 7 h 10 min, 6,240 steps so far.");
+  assert.deepEqual(h.rings, [
+    { name: "Steps", pct: 62, text: "6,240 / 10,000" },
+    { name: "Active", pct: 48, text: "120 / 250 kcal" },
+    { name: "Sleep", pct: 96, text: "7 h 10 min / 7.5 h" },
+  ]);
+  assert.equal(healthHero(hs("7.5", "12000", "300", "h"), HC).rings[2].text, "7 h 30 min / 7.5 h");
+  assert.equal(healthHero(hs("7.5", "12000", "300", "h"), HC).rings[0].pct, 100);
+});
+
+test("health hero sleep units and rounding carry", () => {
+  assert.equal(healthHero(hs("7.995", "1", "1", "h"), HC).sentence, "Slept 8 h, 1 steps so far.");
+  assert.equal(healthHero(hs("25800", "1", "1", "s"), HC).sentence, "Slept 7 h 10 min, 1 steps so far.");
+  assert.equal(healthHero(hs("59.6", "1", "1"), HC).rings[2].text, "1 h / 7.5 h");
+});
+
+test("goals can come from helper entities", () => {
+  const st = { ...hs("450", "5000", "100"), "input_number.sg": { state: "5000" }, "input_number.ag": { state: "unavailable" } };
+  const h = healthHero(st, { ...HC, goals: { steps: "input_number.sg", active: "input_number.ag", sleep: 7.5 } });
+  assert.equal(h.rings[0].pct, 100);
+  assert.equal(h.rings[0].goal, "input_number.sg");
+  assert.equal(h.rings[1].text, "100 / 250 kcal");
+  assert.equal(h.rings[2].goal, undefined);
+});
+
+test("bad goals fall back to defaults", () => {
+  const h = healthHero(hs("450", "0", "0"), { ...HC, goals: { steps: 0, active: "x", sleep: -1 } });
+  assert.deepEqual(h.rings.map((r) => r.pct), [0, 0, 100]);
+  assert.equal(h.rings[1].text, "0 / 250 kcal");
+});
+
+test("health hero skips what is unknown", () => {
+  const h = healthHero(hs("unavailable", "900", "unknown"), HC);
+  assert.equal(h.sentence, "900 steps so far.");
+  assert.deepEqual(h.rings.map((r) => r.name), ["Steps"]);
+  assert.equal(healthHero(hs("unknown", "unknown", "unknown"), HC).sentence, "No health data today yet.");
+});
+
+
 test("tone colours are theme variables", () => {
   assert.equal(toneColor("success"), "var(--success-color)");
   assert.equal(toneColor("none"), null);
+});
+
+test("health hero with only active energy still has a sentence", () => {
+  assert.equal(healthHero(hs("unknown", "unknown", "120"), HC).sentence, "120 active kcal so far.");
 });

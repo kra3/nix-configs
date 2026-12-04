@@ -10,21 +10,23 @@ cc_rail: collapsed
 sections:
 - !include ../rail.yaml
 - type: grid
+  column_span: 1
   cards:
-  - type: custom:glance-strip-card
+  - type: custom:tab-hero-card
+    kind: health
+    sleep: sensor.anjalis_iphone_sleep_duration
+    steps: sensor.anjalis_iphone_steps
+    active: sensor.anjalis_iphone_active_energy
+    goals:
+      steps: input_number.anjali_steps_goal
+      active: input_number.anjali_active_goal
+      sleep: input_number.anjali_sleep_goal
+    values:
+    - {entity: sensor.anjalis_iphone_resting_heart_rate, name: Resting HR}
     grid_options:
-      columns: 12
-    rows:
-    - name: Today
-      icon: mdi:heart-pulse
-      values:
-      - {entity: sensor.office_room_withings_anj_weight, decimals: 1}
-      - {entity: sensor.anjalis_iphone_sleep_duration, duration: true, note: " sleep"}
-      - {entity: sensor.anjalis_iphone_steps, unit: " steps"}
-      - {entity: sensor.anjalis_iphone_resting_heart_rate}
-  - type: heading
-    heading: Body composition
-    heading_style: title
+      columns: full
+- type: grid
+  cards:
   - type: custom:streamline-card
     template: health_body
     variables:
@@ -32,8 +34,11 @@ sections:
       w: anj
     grid_options:
       columns: 12
+- type: grid
+  cards:
   - type: heading
     heading: Sleep and vitals
+    icon: mdi:sleep
     heading_style: title
   - type: custom:streamline-card
     template: health_sleep
@@ -86,6 +91,7 @@ sections:
   cards:
   - type: heading
     heading: Past 7 days
+    icon: mdi:calendar-week
     heading_style: title
   - type: custom:streamline-card
     template: health_cumulative
@@ -94,7 +100,6 @@ sections:
       color: "#f2c14e"
       decimals: 0
       entity: sensor.anjalis_iphone_steps
-      goal: 10000
       icon: mdi:shoe-print
       name: Steps
       per_day: "Steps per day"
@@ -111,7 +116,7 @@ sections:
       name: Distance
       per_day: "Distance per day (m)"
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_cumulative
     variables:
@@ -123,7 +128,7 @@ sections:
       name: Floors
       per_day: "Floors climbed per day"
     grid_options:
-      columns: 6
+      columns: 12
   - type: custom:streamline-card
     template: health_cumulative
     variables:
@@ -139,6 +144,7 @@ sections:
   cards:
   - type: heading
     heading: Heart
+    icon: mdi:heart-pulse
     heading_style: title
   - type: custom:streamline-card
     template: health_line_delta

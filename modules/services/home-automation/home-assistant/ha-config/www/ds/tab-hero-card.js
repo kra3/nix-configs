@@ -1,9 +1,9 @@
-import { sheet, tokens } from "./tokens.js?v=67";
-import { primitives } from "./primitives.js?v=67";
-import { drillOr, esc, formatValue, mount } from "./dom.js?v=67";
-import { energyHero, laundryHero, toneColor } from "./tab-hero.js?v=67";
+import { sheet, tokens } from "./tokens.js?v=68";
+import { primitives } from "./primitives.js?v=68";
+import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=68";
+import { energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=68";
 
-const KINDS = { energy: energyHero, laundry: laundryHero };
+const KINDS = { energy: energyHero, health: healthHero, laundry: laundryHero };
 
 const own = sheet(`
 :host { display: block; }
@@ -15,9 +15,24 @@ const own = sheet(`
 .s { font: var(--ds-title); font-size: 20px; font-weight: 700; line-height: 1.3; }
 .vals { display: flex; flex-wrap: wrap; gap: var(--ds-space-1) var(--ds-space-4); color: var(--secondary-text-color); }
 .v b { color: var(--primary-text-color); font-weight: 600; font-variant-numeric: tabular-nums; }
+.act { display: flex; align-items: center; gap: var(--ds-space-4); }
+.act svg { width: 140px; height: 140px; flex: none; transform: rotate(-90deg); }
+.act circle { fill: none; stroke-width: 9; }
+.act .tr { stroke: color-mix(in srgb, var(--rc) 18%, transparent); }
+.act .pr { stroke: var(--rc); stroke-linecap: round; }
+.lg { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+.lg i { width: 8px; height: 8px; border-radius: 50%; background: var(--rc); }
+.lg span { color: var(--secondary-text-color); }
+.lg b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.lg b.full { color: var(--rc); }
+.lg .goal { cursor: pointer; }
+.lg .goal:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
 .v.dt { cursor: pointer; position: relative; z-index: 2; }
 .v.dt:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
 `);
+
+const RC = ["#ff6b81", "#c3e88d", "#79c0ff"];
+const rings = (rs) => !rs?.length ? "" : `<div class="act"><svg viewBox="0 0 100 100" aria-hidden="true">${rs.map((r, i) => { const rad = 44 - i * 11; return `<g style="--rc:${RC[i]}"><circle class="tr" cx="50" cy="50" r="${rad}"/>${r.pct >= 3 ? `<circle class="pr" cx="50" cy="50" r="${rad}" pathLength="100" stroke-dasharray="${r.pct} 100"/>` : ""}</g>`; }).join("")}</svg><div class="lg">${rs.map((r, i) => `<i style="--rc:${RC[i]}"></i><div style="--rc:${RC[i]}"${r.goal ? ` class="goal" role="button" tabindex="0" data-goal="${esc(r.goal)}" aria-label="${esc(r.name)} goal"` : ""}><span>${esc(r.name)}</span> <b class="${r.pct >= 100 ? "full" : ""}">${esc(r.text)}</b></div>`).join("")}</div></div>`;
 
 class TabHeroCard extends HTMLElement {
   setConfig(c) {
@@ -43,7 +58,7 @@ class TabHeroCard extends HTMLElement {
       + (c.tap ? `<button class="hit" aria-label="${esc(m.sentence)} Details"></button>` : "")
       + `<div class="s">${esc(m.sentence)}</div>`
       + (vals.length ? `<div class="vals">${vals.map((v) => `<span class="v${v.di !== undefined ? " dt" : ""}"${v.di !== undefined ? ` role="button" tabindex="0" data-di="${v.di}"` : ""}>${v.name ? `${esc(v.name)} ` : ""}<b>${esc(v.text)}</b>${v.note ? esc(v.note) : ""}${v.tail ? esc(v.tail) : ""}${v.di !== undefined ? " ›" : ""}</span>`).join("")}</div>` : "")
-      + "</div>";
+      + `${rings(m.rings)}</div>`;
     if (html === this._html) return;
     this._html = html;
     this.shadowRoot.innerHTML = html;
@@ -51,6 +66,11 @@ class TabHeroCard extends HTMLElement {
     this.shadowRoot.querySelectorAll(".dt").forEach((el) => {
       const v = c.values[el.dataset.di];
       const open = () => drillOr(this, v.detail, v.entity);
+      el.addEventListener("click", open);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    });
+    this.shadowRoot.querySelectorAll(".goal").forEach((el) => {
+      const open = () => moreInfo(this, el.dataset.goal);
       el.addEventListener("click", open);
       el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     });

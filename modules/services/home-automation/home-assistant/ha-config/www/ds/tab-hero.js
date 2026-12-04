@@ -1,4 +1,4 @@
-import { clock } from "./time.js?v=67";
+import { clock } from "./time.js?v=68";
 const GONE = ["unknown", "unavailable", "", undefined, null];
 const TONES = { success: "var(--success-color)", warning: "var(--warning-color)", error: "var(--error-color)", info: "var(--info-color)" };
 const num = (s) => (s && !GONE.includes(s.state) && isFinite(s.state) ? Number(s.state) : null);
@@ -45,4 +45,30 @@ export const laundryHero = (states, cfg, now = Date.now(), tz) => {
   const when = !last ? "" : ago <= 0 ? `today at ${clock(last.t, tz)}` : ago === 1 ? "yesterday" : `${ago} days ago`;
   const tail = last ? ` Last run: ${last.name.toLowerCase()}, ${when}.` : "";
   return { tone, sentence: parts.length ? `${parts.join(". ")}.` : idle + tail, values };
+};
+
+const group = (v) => Math.round(v).toLocaleString("en-US");
+const TO_MIN = { h: 60, s: 1 / 60, d: 1440 };
+const hm = (x) => { const t = Math.round(x); const h = Math.floor(t / 60); const m = t % 60; return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`; };
+const pct = (v, goal) => Math.max(0, Math.min(100, Math.round((v / goal) * 100)));
+const goalOr = (v, d) => (Number(v) > 0 ? Number(v) : d);
+
+export const healthHero = (states, cfg) => {
+  const cg = cfg.goals || {};
+  const goal = (k, d) => goalOr(typeof cg[k] === "string" ? states[cg[k]]?.state : cg[k], d);
+  const g = { steps: goal("steps", 10000), active: goal("active", 250), sleep: goal("sleep", 7.5) };
+  const gk = (k) => (typeof cg[k] === "string" ? { goal: cg[k] } : {});
+  const sl = states[cfg.sleep];
+  const sleepRaw = num(sl);
+  const sleep = sleepRaw === null ? null : sleepRaw * (TO_MIN[sl.attributes?.unit_of_measurement] ?? 1);
+  const steps = num(states[cfg.steps]);
+  const active = num(states[cfg.active]);
+  const parts = [sleep !== null && `Slept ${hm(sleep)}`, steps !== null && `${group(steps)} steps so far`].filter(Boolean);
+  if (!parts.length && active !== null) parts.push(`${group(active)} active kcal so far`);
+  const rings = [
+    steps !== null && { name: "Steps", ...gk("steps"), pct: pct(steps, g.steps), text: `${group(steps)} / ${group(g.steps)}` },
+    active !== null && { name: "Active", ...gk("active"), pct: pct(active, g.active), text: `${group(active)} / ${group(g.active)} kcal` },
+    sleep !== null && { name: "Sleep", ...gk("sleep"), pct: pct(sleep, g.sleep * 60), text: `${hm(sleep)} / ${g.sleep} h` },
+  ].filter(Boolean);
+  return { tone: "none", sentence: parts.length ? `${parts.join(", ")}.` : "No health data today yet.", rings };
 };

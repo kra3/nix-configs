@@ -6,6 +6,7 @@ card:
     above: 0
   card:
     type: custom:health-metric-card
+    compact: true
     entity: sensor.[[p]]_sleep_duration
     name: Sleep
     icon: mdi:sleep

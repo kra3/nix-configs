@@ -1,0 +1,47 @@
+input_number:
+  arun_steps_goal:
+    name: Arun steps goal
+    icon: mdi:shoe-print
+    min: 1000
+    max: 30000
+    step: 500
+    unit_of_measurement: steps
+    mode: box
+  arun_active_goal:
+    name: Arun active energy goal
+    icon: mdi:fire
+    min: 50
+    max: 1500
+    step: 10
+    unit_of_measurement: kcal
+    mode: box
+  arun_sleep_goal:
+    name: Arun sleep goal
+    icon: mdi:sleep
+    min: 5
+    max: 10
+    step: 0.25
+    unit_of_measurement: h
+  anjali_steps_goal:
+    name: Anjali steps goal
+    icon: mdi:shoe-print
+    min: 1000
+    max: 30000
+    step: 500
+    unit_of_measurement: steps
+    mode: box
+  anjali_active_goal:
+    name: Anjali active energy goal
+    icon: mdi:fire
+    min: 50
+    max: 1500
+    step: 10
+    unit_of_measurement: kcal
+    mode: box
+  anjali_sleep_goal:
+    name: Anjali sleep goal
+    icon: mdi:sleep
+    min: 5
+    max: 10
+    step: 0.25
+    unit_of_measurement: h

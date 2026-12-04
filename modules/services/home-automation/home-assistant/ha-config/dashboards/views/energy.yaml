@@ -16,12 +16,13 @@ sections:
     power: sensor.home_power_estimate
     values:
     - {entity: sensor.energy_cost_month, name: Month, unit: " kr"}
-    - entity: sensor.electricity_price_per_kwh
+    aside:
+      entity: sensor.electricity_price_per_kwh
       name: Price
-      unit: " kr/kWh"
+      unit: kr/kWh
       decimals: 2
-      note: " month avg"
-      split: {attribute: spot, name: spot, rest: fees}
+      note: month avg
+      split: {attribute: spot, name: Spot, rest: Fees}
       detail:
         type: custom:health-metric-card
         entity: sensor.electricity_price_per_kwh

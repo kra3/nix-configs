@@ -1,13 +1,14 @@
 // Room climate tile: status-tinted icon, comfort word and readings; tapping asks the dashboard for a detail pane (cc_detail) and falls back to a history popup.
 
-import { tokens } from "/local/ds/tokens.js?v=68";
-import { primitives } from "/local/ds/primitives.js?v=68";
-import { drill, esc, moreInfo, mount } from "/local/ds/dom.js?v=68";
-import { clock, dayIn } from "/local/ds/time.js?v=68";
+import { tokens } from "/local/ds/tokens.js?v=77";
+import { primitives } from "/local/ds/primitives.js?v=77";
+import { drill, esc, moreInfo, mount } from "/local/ds/dom.js?v=77";
+import { clock, dayIn } from "/local/ds/time.js?v=77";
 
 const STYLE = `
   :host { display: block; }
-  .tile { display: flex; align-items: center; gap: var(--ds-space-3); cursor: pointer; min-height: var(--ds-touch); }
+  .tile { position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--ds-space-3); cursor: pointer; min-height: var(--ds-touch); --g: .14; --gx: 34px; --gy: 50%; --gr: 180px; }
+  .tile > :not(.glow) { position: relative; z-index: 1; }
   .ic { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--c); }
   .ic ha-icon { --mdc-icon-size: 22px; }
   .bd { position: absolute; top: -3px; right: -3px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--card-background-color, #fff); }
@@ -17,6 +18,17 @@ const STYLE = `
   .st { font-weight: 600; color: var(--c); }
   .rd { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
   .rd ha-icon { --mdc-icon-size: 14px; }
+  .crow { display: flex; align-items: center; gap: var(--ds-space-3); cursor: pointer; padding: 8px 12px 8px 14px; background: var(--ha-card-background, var(--card-background-color)); border: 1px solid var(--ha-card-border-color, var(--divider-color)); border-radius: var(--ha-card-border-radius, 12px); }
+  :host([stack="top"]) .crow { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  :host([stack="mid"]) .crow { border-radius: 0; border-top: none; }
+  :host([stack="bot"]) .crow { border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; }
+  :host([stack="mid"]), :host([stack="bot"]) { margin-top: calc(-1 * var(--ha-section-grid-row-gap, var(--row-gap, 8px))); }
+  .crow .ic { width: 32px; height: 32px; }
+  .crow .ic ha-icon { --mdc-icon-size: 18px; }
+  .crow .nm { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crow .st { margin-left: 8px; font-weight: 600; }
+  .crow .vals { color: var(--secondary-text-color); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .crow .chev { color: var(--secondary-text-color); --mdc-icon-size: 18px; }
 `;
 
 const POPUP_STYLE = `
@@ -90,6 +102,8 @@ class ClimateRoomCard extends HTMLElement {
     this._config = config;
     this._html = "";
     if (!this.shadowRoot) mount(this, tokens, primitives);
+    if (config.stack) this.setAttribute("stack", config.stack);
+    else this.removeAttribute("stack");
   }
 
   getCardSize() {
@@ -117,14 +131,25 @@ class ClimateRoomCard extends HTMLElement {
     const line = word
       ? `<span class="st">${esc(word)}</span>${this._reading(c.temperature, "mdi:thermometer", 1)}${this._reading(c.humidity, "mdi:water-percent", 0)}${this._reading(c.dew, "mdi:water-thermometer-outline", 1)}${c.approx ? `<span class="rd">approx.</span>` : ""}`
       : `<span class="st">Not reporting</span>`;
-    const html =
-      `<div class="tile ${word ? "tile--tint" : ""}" role="button" tabindex="0" aria-label="${esc(c.name || "")} climate details" style="--c:${color};--tint:${color}"><div class="ic"><ha-icon icon="${esc(c.icon || "mdi:thermometer")}"></ha-icon>` +
+    const num = (id, d) => {
+      const st = id && this._hass.states[id];
+      const v = st ? parseFloat(st.state) : NaN;
+      return isFinite(v) ? v.toFixed(d) : null;
+    };
+    const t = num(c.temperature, 1), h = num(c.humidity, 0), lx = num(c.lux, 0);
+    const vals = [t !== null && `${c.approx ? "≈" : ""}${t} °C`, h !== null && `${h} %`, lx !== null && `${lx} lx`].filter(Boolean).join(" · ");
+    const calm = word === "Comfortable";
+    const html = c.compact
+      ? `<div class="crow" role="button" tabindex="0" aria-label="${esc(c.name || "")} climate details" style="--c:${calm ? INACTIVE : color}"><div class="ic"><ha-icon icon="${esc(c.icon || "mdi:thermometer")}"></ha-icon></div>` +
+        `<div class="nm">${esc(c.name || "")}${calm ? "" : `<span class="st">${esc(word || "Not reporting")}</span>`}</div><span class="vals">${esc(vals)}</span><ha-icon class="chev" icon="mdi:chevron-right"></ha-icon></div>`
+      :
+      `<div class="tile" role="button" tabindex="0" aria-label="${esc(c.name || "")} climate details" style="--c:${color};--tint:${color}">${word && word !== "Comfortable" ? '<div class="glow glow--on"></div>' : ""}<div class="ic"><ha-icon icon="${esc(c.icon || "mdi:thermometer")}"></ha-icon>` +
       `${badge ? `<div class="bd"><ha-icon icon="${badge}"></ha-icon></div>` : ""}</div>` +
       `<div class="txt"><div class="tile__title">${esc(c.name || "")}</div><div class="line tile__sub">${line}</div></div></div>`;
     if (html !== this._html) {
       this._html = html;
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>${html}`;
-      const tile = this.shadowRoot.querySelector(".tile");
+      const tile = this.shadowRoot.querySelector(".tile, .crow");
       tile.addEventListener("click", () => this._open());
       tile.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {

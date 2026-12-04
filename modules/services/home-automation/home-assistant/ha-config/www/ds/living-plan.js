@@ -1,6 +1,7 @@
-import { sheet } from "./tokens.js?v=68";
-import { esc } from "./dom.js?v=68";
-import { moonIllumination, moonPosition, planAngle } from "./astro.js?v=68";
+import { sheet } from "./tokens.js?v=77";
+import { esc } from "./dom.js?v=77";
+import { moonIllumination, moonPosition, planAngle } from "./astro.js?v=77";
+import { comfortTone } from "./tab-hero.js?v=77";
 
 const rad = Math.PI / 180;
 const MX = 44;
@@ -153,14 +154,19 @@ export function livingHtml(m, cfg, hass, now = new Date(), cams = false) {
     .map((r) => {
       const [x, y, w, h] = r.rect;
       const open = r.badges.filter((b) => b.kind === "opening" && (b.tone === "open" || b.tone === "alert")).length;
-      const label = [r.name, r.lit ? "lights on" : "", r.occupied ? "occupied" : "", open ? `${open} open` : ""].filter(Boolean).join(", ");
-      const glow = r.lit ? `--glow:${Math.round(10 + 22 * r.glow)}%;` : "";
-      return `<button class="room ${r.occupied ? "occ" : ""} ${r.lit ? "lit" : ""}" data-room="${esc(r.name)}" aria-label="${esc(label)}" style="${glow}left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}"><div class="nm">${r.short ? `<span class="f">${esc(r.name)}</span><span class="s">${esc(r.short)}</span>` : esc(r.name)}${r.occupied ? '<span class="dot"></span>' : ""}</div></button>`;
+      const tone = cfg.layer === "comfort" ? comfortTone(r.comfort) : "none";
+      const word = tone === "none" ? "" : r.comfort.toLowerCase();
+      const lit = cfg.layer !== "comfort" && r.lit;
+      const label = [r.name, lit ? "lights on" : "", word, r.occupied ? "occupied" : "", open ? `${open} open` : ""].filter(Boolean).join(", ");
+      const glow = (lit ? `--glow:${Math.round(10 + 22 * r.glow)}%;` : "") + (word ? `--cf:var(--${tone}-color);` : "");
+      return `<button class="room ${r.occupied ? "occ" : ""} ${lit ? "lit" : ""} ${word ? "cf" : ""}" data-room="${esc(r.name)}" aria-label="${esc(label)}" style="${glow}left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}"><div class="nm">${r.short ? `<span class="f">${esc(r.name)}</span><span class="s">${esc(r.short)}</span>` : esc(r.name)}${r.occupied ? '<span class="dot"></span>' : ""}${word ? `<span class="cw">${esc(r.comfort)}</span>` : ""}</div></button>`;
     })
     .join("");
   const image = cfg.image;
-  return `<div class="stage band-${band}" style="aspect-ratio:${sw}/${sh};max-width:calc(55vh * ${sw / sh});margin-inline:auto"><div class="sky"></div>${parts.join("")}<div class="plan img" style="left:${pct(MX, sw)};top:${pct(MT, sh)};width:${pct(W, sw)};height:${pct(H, sh)};${image ? `--img:url(${esc(image)})` : ""}">${svg}${rooms}${marks}${cameras}</div></div><div class="legend"><span><i class="k lit"></i>Lights on</span><span><i class="k occ"></i>Occupied</span><span><svg class="lk op door open" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg><svg class="lk op win open" viewBox="0 0 16 16" aria-hidden="true"><path class="halo" d="M1 8H15"/><path class="sash" d="M1 8H4.5M11.5 8H15"/></svg>Open</span><span><svg class="lk op door alert" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Open while armed</span><span><svg class="lk op door ok" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Closed</span>${cams ? `<span><ha-icon class="k cam" icon="mdi:cctv"></ha-icon>Camera</span>` : ""}<span>${cfg.layer === "lights" ? "Tap a room to toggle, hold for details" : "Tap a room for details"}</span></div>`;
+  return `<div class="stage band-${band}" style="aspect-ratio:${sw}/${sh};max-width:calc(55vh * ${sw / sh});margin-inline:auto"><div class="sky"></div>${parts.join("")}<div class="plan img" style="left:${pct(MX, sw)};top:${pct(MT, sh)};width:${pct(W, sw)};height:${pct(H, sh)};${image ? `--img:url(${esc(image)})` : ""}">${svg}${rooms}${marks}${cameras}</div></div><div class="legend">${cfg.layer === "comfort" ? COMFORT_KEYS : '<span><i class="k lit"></i>Lights on</span>'}<span><i class="k occ"></i>Occupied</span><span><svg class="lk op door open" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg><svg class="lk op win open" viewBox="0 0 16 16" aria-hidden="true"><path class="halo" d="M1 8H15"/><path class="sash" d="M1 8H4.5M11.5 8H15"/></svg>Open</span><span><svg class="lk op door alert" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Open while armed</span><span><svg class="lk op door ok" viewBox="0 0 16 16" aria-hidden="true"><path class="sector" d="M2 14V2A12 12 0 0 1 14 14Z"/><path class="leaf" d="M2 14V2"/><path class="jamb" d="M2 14H14"/></svg>Closed</span>${cams ? `<span><ha-icon class="k cam" icon="mdi:cctv"></ha-icon>Camera</span>` : ""}<span>${cfg.layer === "lights" ? "Tap a room to toggle, hold for details" : "Tap a room for details"}</span></div>`;
 }
+
+const COMFORT_KEYS = `<span><i class="k cf" style="--cf:var(--info-color)"></i>Cool or cold</span><span><i class="k cf" style="--cf:var(--warning-color)"></i>Warm, humid or dry</span><span><i class="k cf" style="--cf:var(--error-color)"></i>Hot</span><span>No colour: comfortable</span>`;
 
 export const livingSheet = sheet(`
   :host { --ds-sun-core: #FFF4B8; --ds-sun: #FFD23F; --ds-sun-edge: #FF9A1F; --ds-sun-ray: #FFB020; --ds-sun-halo: #FFC94D; --ds-beam: #FFC53D; --ds-beam-golden: #FF9E2C; --ds-moon: #E6EEFF; --ds-moon-dark: #6C7BA3; --ds-moon-beam: #8EA6E6; }
@@ -209,6 +215,9 @@ export const livingSheet = sheet(`
   .stage .room::before { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 300ms ease;
     background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--state-light-active-color) calc(var(--glow, 10%) + 8%), transparent), color-mix(in srgb, var(--state-light-active-color) var(--glow, 10%), transparent)); }
   .stage .room.lit::before { opacity: 1; }
+  .stage .room.cf::before { opacity: 1; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--cf) 36%, transparent), color-mix(in srgb, var(--cf) 18%, transparent)); }
+  .stage .cw { display: block; font-weight: 600; color: color-mix(in srgb, var(--cf) 75%, var(--primary-text-color)); }
+  .legend .k.cf { background: var(--cf); }
   .stage .nm { position: relative; display: block; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; hyphens: none; line-height: 1.15; }
   .stage .nm .s { display: none; }
   .stage .dot { animation: ring 3.2s ease-out infinite; }

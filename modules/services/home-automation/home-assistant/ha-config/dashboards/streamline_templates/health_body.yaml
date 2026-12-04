@@ -2,7 +2,7 @@ card:
   type: custom:health-metric-card
   entity: sensor.office_room_withings_[[w]]_weight
   name: Body composition
-  columns: Weight
+  composition: true
   icon: mdi:scale-bathroom
   color: "#9fa8ff"
   date_entity: "[[date_entity]]"

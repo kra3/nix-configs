@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=55";
-import { primitives } from "./primitives.js?v=55";
-import { drillOr, esc, formatValue, mount } from "./dom.js?v=55";
-import { energyHero, laundryHero, toneColor } from "./tab-hero.js?v=55";
+import { sheet, tokens } from "./tokens.js?v=58";
+import { primitives } from "./primitives.js?v=58";
+import { drillOr, esc, formatValue, mount } from "./dom.js?v=58";
+import { energyHero, laundryHero, toneColor } from "./tab-hero.js?v=58";
 
 const KINDS = { energy: energyHero, laundry: laundryHero };
 
@@ -13,7 +13,6 @@ const own = sheet(`
 .hit { all: unset; position: absolute; inset: 0; z-index: 2; cursor: pointer; border-radius: inherit; touch-action: manipulation; }
 .hit:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
 .s { font: var(--ds-title); font-size: 20px; font-weight: 700; line-height: 1.3; }
-.lit .s { color: color-mix(in srgb, var(--c) 70%, var(--primary-text-color)); }
 .vals { display: flex; flex-wrap: wrap; gap: var(--ds-space-1) var(--ds-space-4); color: var(--secondary-text-color); }
 .v b { color: var(--primary-text-color); font-weight: 600; font-variant-numeric: tabular-nums; }
 `);

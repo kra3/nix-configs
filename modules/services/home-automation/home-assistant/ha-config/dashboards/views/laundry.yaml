@@ -55,60 +55,37 @@ sections:
     heading: Energy
     icon: mdi:lightning-bolt
     heading_style: title
-  - type: custom:health-metric-card
-    entity: sensor.washer_power_monitor_energy
-    name: Washer energy today
-    icon: mdi:washing-machine
-    color: "#6ab7ff"
-    decimals: 2
-    hero_from: chart
-    show_date: false
-    chart:
-      type: bar
-      days: 14
-      stat: change
-    secondary:
+  - type: custom:plug-cost-card
+    grid_options:
+      columns: full
+    price: sensor.electricity_price_per_kwh
+    devices:
+    - name: Washer
+      icon: mdi:washing-machine
       entity: sensor.washer_cost
-      prefix: "This month "
-      unit: " kr"
-      decimals: 2
-    popup:
-      graphs:
-      - name: Washer energy per day
-        entities:
-        - sensor.washer_power_monitor_energy
-        days: 30
-        stat: change
-        type: bar
-    grid_options:
-      columns: 12
-  - type: custom:health-metric-card
-    entity: sensor.dryer_power_monitor_energy
-    name: Dryer energy today
-    icon: mdi:tumble-dryer
-    color: "#ffb06b"
-    decimals: 2
-    hero_from: chart
-    show_date: false
-    chart:
-      type: bar
-      days: 14
-      stat: change
-    secondary:
+      energy: sensor.washer_energy
+      color: color-mix(in srgb, var(--info-color) 55%, var(--secondary-text-color))
+      popup:
+        graphs:
+        - name: Energy per day
+          entities:
+          - sensor.washer_power_monitor_energy
+          stat: change
+          type: bar
+          days: 30
+    - name: Dryer
+      icon: mdi:tumble-dryer
       entity: sensor.dryer_cost
-      prefix: "This month "
-      unit: " kr"
-      decimals: 2
-    popup:
-      graphs:
-      - name: Dryer energy per day
-        entities:
-        - sensor.dryer_power_monitor_energy
-        days: 30
-        stat: change
-        type: bar
-    grid_options:
-      columns: 12
+      energy: sensor.dryer_energy
+      color: var(--warning-color)
+      popup:
+        graphs:
+        - name: Energy per day
+          entities:
+          - sensor.dryer_power_monitor_energy
+          stat: change
+          type: bar
+          days: 30
   - type: heading
     heading: Care and checks
     icon: mdi:wrench-clock

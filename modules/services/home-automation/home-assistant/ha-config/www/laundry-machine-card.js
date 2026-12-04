@@ -1,8 +1,8 @@
 // Washer and dryer tiles (phase, finish estimate, live power, last cycle, Emptied button), care counters with a Done reset, and recent loads drawn as phase-coloured bars.
-import { sheet, tokens } from "/local/ds/tokens.js?v=55";
-import { primitives } from "/local/ds/primitives.js?v=55";
-import { drill, drillOr, esc, mount, moreInfo } from "/local/ds/dom.js?v=55";
-import { clock as clockIn, dayIn } from "/local/ds/time.js?v=55";
+import { sheet, tokens } from "/local/ds/tokens.js?v=58";
+import { primitives } from "/local/ds/primitives.js?v=58";
+import { drill, drillOr, esc, mount, moreInfo } from "/local/ds/dom.js?v=58";
+import { clock as clockIn, dayIn } from "/local/ds/time.js?v=58";
 
 const STYLE = sheet(`
   :host { display: block; }

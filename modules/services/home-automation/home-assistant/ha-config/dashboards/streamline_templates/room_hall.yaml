@@ -1,0 +1,19 @@
+# Hall entities for every tab; view is room_tile or room_detail.
+default:
+- view: room_tile
+- slider: ""
+card:
+  type: custom:streamline-card
+  template: "[[view]]"
+  variables:
+    slider: "[[slider]]"
+    name: Hall
+    area: hall
+    icon: mdi:road
+    plan_rect: "254,180,475,60"
+    presence: binary_sensor.room_presence_hall
+    temperature: sensor.hue_pir_hallway_temperature
+    illuminance: sensor.hue_pir_hallway_illuminance
+    light: light.hallway_hall_lights
+    comfort: sensor.hall_comfort
+    approx: "true"

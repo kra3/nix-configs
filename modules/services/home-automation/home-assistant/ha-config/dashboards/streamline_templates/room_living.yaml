@@ -1,0 +1,24 @@
+# Living Room entities for every tab; view is room_tile or room_detail.
+default:
+- view: room_tile
+- slider: ""
+card:
+  type: custom:streamline-card
+  template: "[[view]]"
+  variables:
+    slider: "[[slider]]"
+    name: Living Room
+    area: living_room
+    icon: mdi:sofa
+    plan_rect: "254,6,190,174"
+    presence: binary_sensor.room_presence_living
+    temperature: sensor.living_room_occupancy_temperature
+    humidity: sensor.living_room_occupancy_humidity
+    illuminance: sensor.living_room_occupancy_illuminance
+    light: light.living_room_lights
+    extra_light_1: light.tv_backlight
+    extra_light_1_name: TV Backlight
+    extra_light_1_icon: mdi:television-ambient-light
+    comfort: sensor.living_room_comfort
+    scene: input_text.living_scene
+    dew: sensor.living_room_dew_point

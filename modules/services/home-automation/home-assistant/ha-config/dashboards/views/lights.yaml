@@ -122,20 +122,9 @@ sections:
         humidity: sensor.living_room_occupancy_humidity
         dew: sensor.living_room_dew_point
     - type: custom:streamline-card
-      template: room_tile
+      template: room_bedroom
       variables:
         slider: true
-        name: Bedroom
-        icon: mdi:bed
-        light: light.bedroom_wardrobe_lights
-        extra_light_1: input_boolean.bedroom_nap
-        extra_light_1_name: Nap
-        extra_light_1_icon: mdi:power-sleep
-        plan_rect: "449,6,275,174"
-        comfort: sensor.bedroom_comfort
-        temperature: sensor.bedroom_occupancy_temperature
-        humidity: sensor.bedroom_occupancy_humidity
-        dew: sensor.bedroom_dew_point
     - type: custom:streamline-card
       template: room_tile
       variables:

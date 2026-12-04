@@ -436,24 +436,9 @@ sections:
           state: "on"
     - &room_bedroom
       type: custom:streamline-card
-      template: room_tile
+      template: room_bedroom
       grid_options:
         columns: 6
-      variables:
-        name: Bedroom
-        plan_rect: "449,6,275,174"
-        area: bedroom
-        icon: mdi:bed
-        presence: binary_sensor.bedroom_occupancy_presence
-        temperature: sensor.bedroom_occupancy_temperature
-        humidity: sensor.bedroom_occupancy_humidity
-        illuminance: sensor.bedroom_occupancy_illuminance
-        light: light.bedroom_wardrobe_lights
-        extra_light_1: input_boolean.bedroom_nap
-        extra_light_1_name: Nap
-        extra_light_1_icon: mdi:power-sleep
-        comfort: sensor.bedroom_comfort
-        dew: sensor.bedroom_dew_point
       visibility:
       - condition: or
         conditions:
@@ -666,19 +651,9 @@ sections:
         illuminance: sensor.bedroom_occupancy_illuminance
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_bedroom
           variables:
-            name: Bedroom
-            area: bedroom
-            icon: mdi:bed
-            light: light.bedroom_wardrobe_lights
-            extra_light_1: input_boolean.bedroom_nap
-            extra_light_1_name: Nap
-            extra_light_1_icon: mdi:power-sleep
-            temperature: sensor.bedroom_occupancy_temperature
-            humidity: sensor.bedroom_occupancy_humidity
-            comfort: sensor.bedroom_comfort
-            dew: sensor.bedroom_dew_point
+            view: room_detail
       - name: Dining Room
         area: dining_room
         lights: light.dining_lights

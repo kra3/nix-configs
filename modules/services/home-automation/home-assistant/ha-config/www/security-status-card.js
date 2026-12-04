@@ -1,8 +1,8 @@
 // Security status: one sentence for the state of the house, what is open and for how long, and arm controls.
-import { sheet, tokens } from "./ds/tokens.js?v=51";
-import { primitives } from "./ds/primitives.js?v=51";
-import { esc, mount, moreInfo } from "./ds/dom.js?v=51";
-import { lastSeen, seenText } from "./ds/security.js?v=51";
+import { sheet, tokens } from "./ds/tokens.js?v=52";
+import { primitives } from "./ds/primitives.js?v=52";
+import { esc, mount, moreInfo } from "./ds/dom.js?v=52";
+import { lastSeen, seenText } from "./ds/security.js?v=52";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];
@@ -99,7 +99,7 @@ function secModel(states, areaOf, now, cfg) {
   const warns = (cfg.warn || []).filter((w) => states[w.entity] && states[w.entity].state === "on").map((w) => ({ id: w.entity, label: w.label, icon: w.icon || "mdi:alert-outline" }));
   const blind = armed && camStat.off.length;
   if ((warns.length || blind) && tone !== "bad") tone = "warn";
-  const seen = lastSeen(states, cfg.snapshots, now, Date.parse(states["sensor.ha_started"]?.state));
+  const seen = (armed || astate === "triggered") && lastSeen(states, cfg.snapshots, now, Date.parse(states["sensor.ha_started"]?.state));
   return { lock, seen, tone, title, sub, icon: aicon, alarm: alarm ? alarm.entity_id : "", astate, armed, open, unlocked, dead, people, warns, camStat, blind: blind ? camStat.off : [], now };
 }
 

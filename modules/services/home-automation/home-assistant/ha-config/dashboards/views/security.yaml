@@ -135,26 +135,6 @@ sections:
 - type: grid
   column_span: 2
   cards:
-  - type: custom:popup-tile-card
-    entity: camera.ranger_uno
-    name: Recent events
-    icon: mdi:history
-    subtitle: Reviews and clips
-    title: Recent events
-    width: 900px
-    popup:
-      type: custom:advanced-camera-card
-      cameras:
-      - {<<: *cam_fxd, dependencies: {all_cameras: true}}
-      - {<<: *cam_ptz, dependencies: {all_cameras: true}}
-      - {<<: *cam_uno, dependencies: {all_cameras: true}}
-      view:
-        default: reviews
-        camera_select: current
-      status_bar:
-        style: overlay
-    grid_options:
-      columns: full
   - type: custom:auto-entities
     card:
       type: logbook

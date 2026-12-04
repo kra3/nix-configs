@@ -1,6 +1,6 @@
-import { sheet } from "./tokens.js?v=51";
-import { esc } from "./dom.js?v=51";
-import { moonIllumination, moonPosition, planAngle } from "./astro.js?v=51";
+import { sheet } from "./tokens.js?v=52";
+import { esc } from "./dom.js?v=52";
+import { moonIllumination, moonPosition, planAngle } from "./astro.js?v=52";
 
 const rad = Math.PI / 180;
 const MX = 44;

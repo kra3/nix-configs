@@ -448,6 +448,9 @@ sections:
         humidity: sensor.bedroom_occupancy_humidity
         illuminance: sensor.bedroom_occupancy_illuminance
         light: light.bedroom_wardrobe_lights
+        extra_light_1: input_boolean.bedroom_nap
+        extra_light_1_name: Nap
+        extra_light_1_icon: mdi:power-sleep
         comfort: sensor.bedroom_comfort
         dew: sensor.bedroom_dew_point
       visibility:
@@ -668,6 +671,9 @@ sections:
             area: bedroom
             icon: mdi:bed
             light: light.bedroom_wardrobe_lights
+            extra_light_1: input_boolean.bedroom_nap
+            extra_light_1_name: Nap
+            extra_light_1_icon: mdi:power-sleep
             temperature: sensor.bedroom_occupancy_temperature
             humidity: sensor.bedroom_occupancy_humidity
             comfort: sensor.bedroom_comfort

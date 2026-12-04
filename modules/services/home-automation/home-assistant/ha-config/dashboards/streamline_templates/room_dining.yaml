@@ -1,0 +1,18 @@
+# Dining Room entities for every tab; view is room_tile or room_detail.
+default:
+- view: room_tile
+- slider: ""
+card:
+  type: custom:streamline-card
+  template: "[[view]]"
+  variables:
+    slider: "[[slider]]"
+    name: Dining Room
+    area: dining_room
+    icon: mdi:silverware
+    plan_rect: "9,6,245,234"
+    presence: binary_sensor.room_presence_dining
+    light: light.dining_lights
+    extra_light_1: switch.hue_light_switch_1
+    extra_light_1_name: Xmas light
+    extra_light_1_icon: mdi:pine-tree

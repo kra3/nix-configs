@@ -97,7 +97,7 @@ sections:
               armed_custom_bypass:
                 hide: true
       - &act_hall
-        name: Hall light
+        name: Hallway light
         icon: mdi:lightbulb-on-outline
         when:
           entities:
@@ -316,31 +316,15 @@ sections:
       - condition: user
         users:
         - a1d4401b8b714ebb83f07c5316ab399c
-    - &nap
-      type: tile
-      entity: input_boolean.bedroom_nap
-      name: Bedroom nap
-      icon: mdi:power-sleep
     - type: heading
       heading: Rooms
       icon: mdi:floor-plan
       heading_style: title
     - &room_kitchen
       type: custom:streamline-card
-      template: room_tile
+      template: room_kitchen
       grid_options:
         columns: 6
-      variables:
-        name: Kitchen
-        plan_rect: "104,240,190,118"
-        area: kitchen
-        icon: mdi:fridge
-        presence: binary_sensor.room_presence_kitchen
-        temperature: sensor.hue_pir_kitchen_temperature
-        illuminance: sensor.hue_pir_kitchen_illuminance
-        light: light.kitchen_lights
-        comfort: sensor.kitchen_comfort
-        approx: "true"
       visibility:
       - condition: or
         conditions:
@@ -355,15 +339,9 @@ sections:
           - 6edcc5a09c3144d684077ee362e7394a
     - &room_kitchen_dining
       type: custom:streamline-card
-      template: room_tile
+      template: room_kitchen_dining
       grid_options:
         columns: 6
-      variables:
-        name: Kitchen Dining
-        plan_rect: "9,240,95,118"
-        area: kitchen_dining_room
-        icon: mdi:silverware-fork-knife
-        light: light.kitchen_dining_lights
       visibility:
       - condition: or
         conditions:
@@ -375,25 +353,9 @@ sections:
           - 6edcc5a09c3144d684077ee362e7394a
     - &room_living_room
       type: custom:streamline-card
-      template: room_tile
+      template: room_living
       grid_options:
         columns: 6
-      variables:
-        name: Living Room
-        plan_rect: "254,6,190,174"
-        area: living_room
-        icon: mdi:sofa
-        presence: binary_sensor.room_presence_living
-        temperature: sensor.living_room_occupancy_temperature
-        humidity: sensor.living_room_occupancy_humidity
-        illuminance: sensor.living_room_occupancy_illuminance
-        light: light.living_room_lights
-        extra_light_1: light.tv_backlight
-        extra_light_1_name: TV Backlight
-        extra_light_1_icon: mdi:television-ambient-light
-        comfort: sensor.living_room_comfort
-        scene: input_text.living_scene
-        dew: sensor.living_room_dew_point
       visibility:
       - condition: or
         conditions:
@@ -411,20 +373,9 @@ sections:
           - 6edcc5a09c3144d684077ee362e7394a
     - &room_hall
       type: custom:streamline-card
-      template: room_tile
+      template: room_hall
       grid_options:
         columns: 6
-      variables:
-        name: Hall
-        plan_rect: "254,180,475,60"
-        area: hall
-        icon: mdi:road
-        presence: binary_sensor.room_presence_hall
-        temperature: sensor.hue_pir_hallway_temperature
-        illuminance: sensor.hue_pir_hallway_illuminance
-        light: light.hallway_hall_lights
-        comfort: sensor.hall_comfort
-        approx: "true"
       visibility:
       - condition: or
         conditions:
@@ -436,24 +387,9 @@ sections:
           state: "on"
     - &room_bedroom
       type: custom:streamline-card
-      template: room_tile
+      template: room_bedroom
       grid_options:
         columns: 6
-      variables:
-        name: Bedroom
-        plan_rect: "449,6,275,174"
-        area: bedroom
-        icon: mdi:bed
-        presence: binary_sensor.bedroom_occupancy_presence
-        temperature: sensor.bedroom_occupancy_temperature
-        humidity: sensor.bedroom_occupancy_humidity
-        illuminance: sensor.bedroom_occupancy_illuminance
-        light: light.bedroom_wardrobe_lights
-        extra_light_1: input_boolean.bedroom_nap
-        extra_light_1_name: Nap
-        extra_light_1_icon: mdi:power-sleep
-        comfort: sensor.bedroom_comfort
-        dew: sensor.bedroom_dew_point
       visibility:
       - condition: or
         conditions:
@@ -465,79 +401,36 @@ sections:
           state: "on"
     - &room_bathroom
       type: custom:streamline-card
-      template: home_room_sensor
+      template: room_bathroom
       grid_options:
         columns: 6
-      variables:
-        name: Bathroom
-        plan_rect: "544,240,80,118"
-        area: bathroom
-        icon: mdi:bathtub
-        presence: binary_sensor.bathroom_occupancy_presence
-        temperature: sensor.bathroom_occupancy_temperature
-        humidity: sensor.bathroom_occupancy_humidity
-        illuminance: sensor.bathroom_occupancy_illuminance
-        comfort: sensor.bathroom_comfort
-        dew: sensor.bathroom_dew_point
       visibility:
       - condition: state
         entity: binary_sensor.bathroom_occupancy_presence
         state: "on"
     - &room_laundry
       type: custom:streamline-card
-      template: home_room_sensor
+      template: room_laundry
       grid_options:
         columns: 6
-      variables:
-        name: Laundry
-        plan_rect: "299,240,80,118"
-        area: laundry
-        icon: mdi:tumble-dryer
-        presence: binary_sensor.laundry_occupancy_presence
-        temperature: sensor.laundry_occupancy_temperature
-        humidity: sensor.laundry_occupancy_humidity
-        illuminance: sensor.laundry_occupancy_illuminance
-        comfort: sensor.laundry_comfort
-        dew: sensor.laundry_dew_point
       visibility:
       - condition: state
         entity: binary_sensor.laundry_occupancy_presence
         state: "on"
     - &room_toilet
       type: custom:streamline-card
-      template: home_room_sensor
+      template: room_toilet
       grid_options:
         columns: 6
-      variables:
-        name: Toilet
-        plan_rect: "491,268,53,90"
-        area: toilet
-        icon: mdi:toilet
-        presence: binary_sensor.toilet_occupancy_presence
-        temperature: sensor.toilet_occupancy_temperature
-        humidity: sensor.toilet_occupancy_humidity
-        illuminance: sensor.toilet_occupancy_illuminance
-        comfort: sensor.toilet_comfort
-        dew: sensor.toilet_dew_point
       visibility:
       - condition: state
         entity: binary_sensor.toilet_occupancy_presence
         state: "on"
     - &room_dining_room
       type: custom:streamline-card
-      template: room_tile
+      template: room_dining
       grid_options:
         columns: 6
-      variables:
-        name: Dining Room
-        plan_rect: "9,6,245,234"
-        area: dining_room
-        icon: mdi:silverware
-        presence: binary_sensor.room_presence_dining
-        light: light.dining_lights
-        extra_light_1: switch.hue_light_switch_1
-        extra_light_1_name: Focus light
-        extra_light_1_icon: mdi:desk-lamp
       visibility:
       - condition: or
         conditions:
@@ -549,20 +442,9 @@ sections:
           state: "on"
     - &room_office
       type: custom:streamline-card
-      template: room_tile
+      template: room_office
       grid_options:
         columns: 6
-      variables:
-        name: Office
-        plan_rect: "629,240,100,118"
-        area: office
-        icon: mdi:laptop
-        presence: binary_sensor.room_presence_office
-        light: light.office_room_light
-        extra_light_1: switch.hue_light_switch_2
-        extra_light_1_name: Shelf lights
-        extra_light_1_icon: mdi:led-strip-variant
-        scene: input_text.office_scene
       visibility:
       - condition: or
         conditions:
@@ -590,15 +472,9 @@ sections:
         - 6edcc5a09c3144d684077ee362e7394a
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_kitchen
           variables:
-            name: Kitchen
-            area: kitchen
-            icon: mdi:fridge
-            light: light.kitchen_lights
-            temperature: sensor.hue_pir_kitchen_temperature
-            comfort: sensor.kitchen_comfort
-            approx: "true"
+            view: room_detail
       - name: Kitchen Dining
         area: kitchen_dining_room
         lights: light.kitchen_dining_lights
@@ -606,12 +482,9 @@ sections:
         - 6edcc5a09c3144d684077ee362e7394a
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_kitchen_dining
           variables:
-            name: Kitchen Dining
-            area: kitchen_dining_room
-            icon: mdi:silverware-fork-knife
-            light: light.kitchen_dining_lights
+            view: room_detail
       - name: Living Room
         area: living_room
         lights: light.living_room_lights
@@ -626,21 +499,10 @@ sections:
           state: playing
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_living
           variables:
-            name: Living Room
-            area: living_room
-            icon: mdi:sofa
-            light: light.living_room_lights
-            extra_light_1: light.tv_backlight
-            extra_light_1_name: TV Backlight
-            extra_light_1_icon: mdi:television-ambient-light
-            temperature: sensor.living_room_occupancy_temperature
-            humidity: sensor.living_room_occupancy_humidity
-            comfort: sensor.living_room_comfort
-            scene: input_text.living_scene
-            dew: sensor.living_room_dew_point
-      - name: Hall
+            view: room_detail
+      - name: Hallway
         area: hall
         lights: light.hallway_hall_lights
         temperature: sensor.hue_pir_hallway_temperature
@@ -648,15 +510,9 @@ sections:
         illuminance: sensor.hue_pir_hallway_illuminance
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_hall
           variables:
-            name: Hall
-            area: hall
-            icon: mdi:road
-            light: light.hallway_hall_lights
-            temperature: sensor.hue_pir_hallway_temperature
-            comfort: sensor.hall_comfort
-            approx: "true"
+            view: room_detail
       - name: Bedroom
         area: bedroom
         lights: light.bedroom_wardrobe_lights
@@ -666,34 +522,18 @@ sections:
         illuminance: sensor.bedroom_occupancy_illuminance
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_bedroom
           variables:
-            name: Bedroom
-            area: bedroom
-            icon: mdi:bed
-            light: light.bedroom_wardrobe_lights
-            extra_light_1: input_boolean.bedroom_nap
-            extra_light_1_name: Nap
-            extra_light_1_icon: mdi:power-sleep
-            temperature: sensor.bedroom_occupancy_temperature
-            humidity: sensor.bedroom_occupancy_humidity
-            comfort: sensor.bedroom_comfort
-            dew: sensor.bedroom_dew_point
+            view: room_detail
       - name: Dining Room
         area: dining_room
         lights: light.dining_lights
         presence: binary_sensor.room_presence_dining
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_dining
           variables:
-            name: Dining Room
-            area: dining_room
-            icon: mdi:silverware
-            light: light.dining_lights
-            extra_light_1: switch.hue_light_switch_1
-            extra_light_1_name: Focus light
-            extra_light_1_icon: mdi:desk-lamp
+            view: room_detail
       - name: Office
         area: office
         lights: light.office_room_light
@@ -702,16 +542,9 @@ sections:
         - a1d4401b8b714ebb83f07c5316ab399c
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_office
           variables:
-            name: Office
-            area: office
-            icon: mdi:laptop
-            light: light.office_room_light
-            extra_light_1: switch.hue_light_switch_2
-            extra_light_1_name: Shelf lights
-            extra_light_1_icon: mdi:led-strip-variant
-            scene: input_text.office_scene
+            view: room_detail
       - name: Bathroom
         area: bathroom
         temperature: sensor.bathroom_occupancy_temperature
@@ -720,15 +553,9 @@ sections:
         illuminance: sensor.bathroom_occupancy_illuminance
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_bathroom
           variables:
-            name: Bathroom
-            area: bathroom
-            icon: mdi:bathtub
-            temperature: sensor.bathroom_occupancy_temperature
-            humidity: sensor.bathroom_occupancy_humidity
-            comfort: sensor.bathroom_comfort
-            dew: sensor.bathroom_dew_point
+            view: room_detail
       - name: Laundry
         area: laundry
         temperature: sensor.laundry_occupancy_temperature
@@ -737,15 +564,9 @@ sections:
         illuminance: sensor.laundry_occupancy_illuminance
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_laundry
           variables:
-            name: Laundry
-            area: laundry
-            icon: mdi:tumble-dryer
-            temperature: sensor.laundry_occupancy_temperature
-            humidity: sensor.laundry_occupancy_humidity
-            comfort: sensor.laundry_comfort
-            dew: sensor.laundry_dew_point
+            view: room_detail
       - name: Toilet
         area: toilet
         temperature: sensor.toilet_occupancy_temperature
@@ -754,15 +575,9 @@ sections:
         illuminance: sensor.toilet_occupancy_illuminance
         detail:
           type: custom:streamline-card
-          template: room_detail
+          template: room_toilet
           variables:
-            name: Toilet
-            area: toilet
-            icon: mdi:toilet
-            temperature: sensor.toilet_occupancy_temperature
-            humidity: sensor.toilet_occupancy_humidity
-            comfort: sensor.toilet_comfort
-            dew: sensor.toilet_dew_point
+            view: room_detail
       grid_options:
         columns: full
     - &front_lock
@@ -910,7 +725,7 @@ sections:
         - {entity: sensor.cost_today_dining_room, name: Dining room lights, power: sensor.lights_dining_room_power}
         - {entity: sensor.cost_today_living_room, name: Living room lights, power: sensor.lights_living_room_power}
         - {entity: sensor.cost_today_office, name: Office lights, power: sensor.lights_office_power}
-        - {entity: sensor.cost_today_hall, name: Hall lights, power: sensor.lights_hall_power}
+        - {entity: sensor.cost_today_hall, name: Hallway lights, power: sensor.lights_hall_power}
         - {entity: sensor.cost_today_tv, name: TV, power: sensor.lg_tv_power}
         - {entity: sensor.cost_today_receiver, name: Receiver, power: sensor.marantz_nr1711_power}
         - {entity: sensor.cost_today_camera_duo, name: Camera Duo, power: sensor.camera_duo_power}
@@ -935,7 +750,7 @@ sections:
       - &arrival_hall
         type: tile
         entity: light.hallway_hall_lights
-        name: Hall
+        name: Hallway
         features:
         - type: light-brightness
       away-occupied:
@@ -1081,7 +896,6 @@ sections:
       - *shop_empty
       - *party
       - *manual
-      - *nap
       - *rooms
       - *room_rows
       night-waiting:
@@ -1135,7 +949,6 @@ sections:
       - *sec_tile
       - *front_lock
       - *laundry_machines
-      - *nap
       - *rooms
       - *room_rows
       guest:
@@ -1161,7 +974,7 @@ sections:
         - type: light-brightness
       - type: tile
         entity: light.hallway_hall_lights
-        name: Hall
+        name: Hallway
         features:
         - type: light-brightness
       - type: tile
@@ -1195,7 +1008,6 @@ sections:
       - *room_rows
       - *party
       - *manual
-      - *nap
       home-evening:
       - *m_now
       - *laundry_machines
@@ -1209,7 +1021,6 @@ sections:
       - *shop_empty
       - *party
       - *manual
-      - *nap
       home-night:
       - *sec_tile
       - *front_lock
@@ -1219,7 +1030,6 @@ sections:
       - *room_rows
       - *party
       - *manual
-      - *nap
 badges:
 - type: custom:mushroom-template-badge
   entity: person.anjalipc

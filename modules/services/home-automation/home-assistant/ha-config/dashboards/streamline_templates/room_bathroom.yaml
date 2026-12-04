@@ -1,0 +1,17 @@
+# Bathroom entities for every tab; view is home_room_sensor or room_detail.
+default:
+- view: home_room_sensor
+card:
+  type: custom:streamline-card
+  template: "[[view]]"
+  variables:
+    name: Bathroom
+    area: bathroom
+    icon: mdi:bathtub
+    plan_rect: "544,240,80,118"
+    presence: binary_sensor.bathroom_occupancy_presence
+    temperature: sensor.bathroom_occupancy_temperature
+    humidity: sensor.bathroom_occupancy_humidity
+    illuminance: sensor.bathroom_occupancy_illuminance
+    comfort: sensor.bathroom_comfort
+    dew: sensor.bathroom_dew_point

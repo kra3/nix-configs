@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=41";
-import { primitives } from "./primitives.js?v=41";
-import { drillOr, mount } from "./dom.js?v=41";
-import { brightnessPct, climateParts, comfortPill, cropGeometry, glowAlpha, lightColor, lightLabel, sinceText, sliderCall } from "./room-tile.js?v=41";
+import { sheet, tokens } from "./tokens.js?v=42";
+import { primitives } from "./primitives.js?v=42";
+import { drillOr, mount } from "./dom.js?v=42";
+import { brightnessPct, climateParts, comfortPill, cropGeometry, glowAlpha, lightColor, lightLabel, sinceText, sliderCall } from "./room-tile.js?v=42";
 
 const own = sheet(`
 :host { display: block; height: 100%; }
@@ -9,11 +9,8 @@ const own = sheet(`
   display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
 .hit { position: absolute; inset: 0; z-index: 1; width: 100%; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; border-radius: inherit; touch-action: manipulation; }
 .hit:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
-.glow { position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0;
-  background: radial-gradient(circle at 38px 34px, color-mix(in srgb, var(--c) calc(var(--g) * 100%), transparent) 0, transparent 150px); animation: breathe 4s ease-in-out infinite; }
 .on .glow { opacity: 1; }
 .on { background: color-mix(in srgb, var(--c) 4%, var(--ha-card-background, var(--card-background-color))); }
-@keyframes breathe { 50% { opacity: .8; } }
 .art { position: absolute; right: 0; top: 0; bottom: 0; width: 40%; display: grid; place-items: center; pointer-events: none; z-index: 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
 .crop { position: relative; border-radius: 8px; overflow: hidden; }
@@ -57,7 +54,6 @@ const own = sheet(`
 .sl span { font: var(--ds-label); font-variant-numeric: tabular-nums; width: 3.2em; text-align: right; color: var(--secondary-text-color); }
 .bar { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 4px; height: 3px; pointer-events: none; }
 .bar i { display: block; height: 100%; border-radius: 3px; background: var(--c); transition: width var(--ds-motion-state) var(--ds-ease); }
-@media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
 `);
 
 const IMG = { w: 736, h: 374 };

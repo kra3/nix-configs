@@ -10,6 +10,14 @@ sections:
   column_span: 4
   cards:
   - type: custom:security-status-card
+    lock: lock.front_door
+    snapshots:
+    - image: image.ranger_duo_fxd_person
+      name: Living room
+    - image: image.ranger_duo_ptz_person
+      name: Dining room
+    - image: image.ranger_uno_person
+      name: Office
     exclude:
     - binary_sensor.house_exits_open_status
     - lock.front_front_door_nw
@@ -33,10 +41,6 @@ sections:
 - type: grid
   column_span: 2
   cards:
-  - type: heading
-    heading: Cameras
-    icon: mdi:cctv
-    heading_style: title
   - type: custom:advanced-camera-card
     cameras: &sec_cams
     - &cam_fxd
@@ -69,6 +73,8 @@ sections:
     live:
       display:
         mode: grid
+        grid_columns: 3
+        grid_selected_width_factor: 1
     view:
       dim: true
       triggers:
@@ -126,25 +132,9 @@ sections:
       mode: camera
     grid_options:
       columns: full
-  - type: custom:streamline-card
-    template: camera_tile
-    variables:
-      camera: camera.ranger_duo_fxd
-      person: binary_sensor.ranger_duo_fxd_person_occupancy
-    grid_options: &col4
-      columns: 4
-  - type: custom:streamline-card
-    template: camera_tile
-    variables:
-      camera: camera.ranger_duo_ptz
-      person: binary_sensor.ranger_duo_ptz_person_occupancy
-    grid_options: *col4
-  - type: custom:streamline-card
-    template: camera_tile
-    variables:
-      camera: camera.ranger_uno
-      person: binary_sensor.ranger_uno_person_occupancy
-    grid_options: *col4
+- type: grid
+  column_span: 2
+  cards:
   - type: custom:popup-tile-card
     entity: camera.ranger_uno
     name: Recent events
@@ -165,96 +155,10 @@ sections:
         style: overlay
     grid_options:
       columns: full
-- type: grid
-  cards:
-  - type: heading
-    heading: Locks
-    icon: mdi:lock
-    heading_style: title
-  - type: custom:auto-entities
-    card:
-      type: grid
-      columns: 1
-      square: false
-    card_param: cards
-    show_empty: false
-    filter:
-      include:
-      - domain: lock
-        state: /^(locked|unlocked|locking|unlocking|jammed|open|opening)$/
-        options:
-          type: tile
-          state_content:
-          - state
-          - area_name
-          features:
-          - type: lock-commands
-          tap_action:
-            action: fire-dom-event
-            cc_detail:
-              type: vertical-stack
-              cards:
-              - type: tile
-                entity: this.entity_id
-                state_content:
-                - state
-                - area_name
-                features:
-                - type: lock-commands
-              - type: logbook
-                hours_to_show: 24
-                target:
-                  entity_id: this.entity_id
-      exclude:
-      - entity_id: lock.front_front_door_nw
-      - entity_id: lock.yale_front_door
-      - entity_id: lock.yale_front_door_secure_mode
-    grid_options:
-      columns: 12
-  - type: custom:auto-entities
-    card:
-      type: entities
-      title: Not reporting
-      show_header_toggle: false
-    show_empty: false
-    filter:
-      include:
-      - domain: binary_sensor
-        attributes:
-          device_class: door
-        state: /^(unknown|unavailable)$/
-      - domain: binary_sensor
-        attributes:
-          device_class: window
-        state: /^(unknown|unavailable)$/
-      - domain: binary_sensor
-        attributes:
-          device_class: garage_door
-        state: /^(unknown|unavailable)$/
-      - domain: binary_sensor
-        attributes:
-          device_class: opening
-        state: /^(unknown|unavailable)$/
-      - domain: lock
-        state: /^(unknown|unavailable)$/
-      exclude:
-      - entity_id: lock.front_front_door_nw
-      - entity_id: binary_sensor.front_front_door_nw_door
-      - entity_id: lock.yale_front_door
-      - entity_id: lock.yale_front_door_secure_mode
-      - entity_id: binary_sensor.yale_front_door_door
-    grid_options:
-      columns: 12
-- type: grid
-  column_span: 3
-  cards:
-  - type: heading
-    heading: Activity
-    icon: mdi:history
-    heading_style: title
   - type: custom:auto-entities
     card:
       type: logbook
+      title: Activity
       hours_to_show: 24
     show_empty: false
     filter:

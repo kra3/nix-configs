@@ -2,6 +2,14 @@
 # Computed once here so dashboard cards can reference plain entity state via
 # native `visibility:` conditions instead of duplicating Jinja per-card.
 template:
+  - trigger:
+      - trigger: homeassistant
+        event: start
+    sensor:
+      - name: "HA started"
+        unique_id: ha_started
+        device_class: timestamp
+        state: "{{ now().isoformat() }}"
   - sensor:
       - name: "Dashboard Time Period"
         unique_id: dashboard_time_period

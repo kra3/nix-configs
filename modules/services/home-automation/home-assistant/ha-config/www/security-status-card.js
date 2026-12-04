@@ -1,7 +1,8 @@
 // Security status: one sentence for the state of the house, what is open and for how long, and arm controls.
-import { sheet, tokens } from "./ds/tokens.js?v=41";
-import { primitives } from "./ds/primitives.js?v=41";
-import { esc, mount, moreInfo } from "./ds/dom.js?v=41";
+import { sheet, tokens } from "./ds/tokens.js?v=42";
+import { primitives } from "./ds/primitives.js?v=42";
+import { esc, mount, moreInfo } from "./ds/dom.js?v=42";
+import { lastSeen, seenText } from "./ds/security.js?v=42";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];
@@ -48,6 +49,8 @@ function secModel(states, areaOf, now, cfg) {
     .filter((s) => s.state === "on")
     .map((s) => ({ id: s.entity_id, name: name(s), area: where(s), since: Date.parse(s.last_changed) }))
     .sort((a, b) => a.since - b.since);
+  const lk = cfg.lock && states[cfg.lock];
+  const lock = lk ? { id: lk.entity_id, state: lk.state } : null;
   const unlocked = locks.filter((s) => ["unlocked", "open", "jammed"].includes(s.state)).map((s) => ({ id: s.entity_id, name: name(s), state: s.state }));
   const dead = [...openings, ...locks].filter((s) => GONE.includes(s.state)).map((s) => ({ id: s.entity_id, name: name(s) }));
   const awayStates = ["armed_away", "armed_vacation"];
@@ -96,27 +99,47 @@ function secModel(states, areaOf, now, cfg) {
   const warns = (cfg.warn || []).filter((w) => states[w.entity] && states[w.entity].state === "on").map((w) => ({ id: w.entity, label: w.label, icon: w.icon || "mdi:alert-outline" }));
   const blind = armed && camStat.off.length;
   if ((warns.length || blind) && tone !== "bad") tone = "warn";
-  return { tone, title, sub, icon: aicon, alarm: alarm ? alarm.entity_id : "", astate, armed, open, unlocked, dead, people, warns, camStat, blind: blind ? camStat.off : [], now };
+  const seen = lastSeen(states, cfg.snapshots, now, Date.parse(states["sensor.ha_started"]?.state));
+  return { lock, seen, tone, title, sub, icon: aicon, alarm: alarm ? alarm.entity_id : "", astate, armed, open, unlocked, dead, people, warns, camStat, blind: blind ? camStat.off : [], now };
 }
 
-function secHtml(m, showDead) {
+const LOCK = {
+  locked: ["mdi:lock", "Locked", "good"],
+  unlocked: ["mdi:lock-open-variant", "Unlocked", "warn"],
+  open: ["mdi:door-open", "Open", "warn"],
+  jammed: ["mdi:lock-alert", "Jammed", "bad"],
+  locking: ["mdi:lock-clock", "Locking", ""],
+  unlocking: ["mdi:lock-clock", "Unlocking", ""],
+};
+
+function lockHtml(l, ask) {
+  if (!l) return "";
+  const confirm = ask && l.state === "locked";
+  const [icon, label, tone] = LOCK[l.state] || ["mdi:lock-question", titleCase(l.state), "warn"];
+  const act = l.state === "locked" ? (confirm ? "Confirm unlock" : "Unlock") : ["unlocked", "open"].includes(l.state) ? "Lock" : "";
+  return `<div class="lock ${tone}"><button class="lk" data-act="more" data-id="${esc(l.id)}"><ha-icon icon="${icon}"></ha-icon>${esc(label)}</button>${act ? `<button class="btn${confirm ? " confirm" : ""}" data-act="lock">${act}</button>` : ""}</div>`;
+}
+
+function secHtml(m, showDead, confirm) {
   const chip = (cls, icon, label, extra, attrs) =>
     `<button class="chip chip--tint ${cls}" ${attrs}><ha-icon icon="${icon}"></ha-icon><span class="lbl">${esc(label)}</span>${extra ? `<span class="detail">${esc(extra)}</span>` : ""}</button>`;
   const chips = [
     ...m.people.map((p) => chip("bad pulse", "mdi:walk", "Person", p.area, `data-act="more" data-id="${esc(p.id)}"`)),
     ...m.open.map((o) => chip(m.armed ? "bad" : "amber", "mdi:door-open", o.name, [o.area, ago(o.since, m.now)].filter(Boolean).join(" · "), `data-act="more" data-id="${esc(o.id)}"`)),
-    ...m.unlocked.map((l) => chip("warn", "mdi:lock-open-variant", l.name, l.state, `data-act="more" data-id="${esc(l.id)}"`)),
+    ...m.unlocked.filter((l) => l.id !== m.lock?.id).map((l) => chip("warn", "mdi:lock-open-variant", l.name, l.state, `data-act="more" data-id="${esc(l.id)}"`)),
     ...m.warns.map((w) => chip("warn", w.icon, w.label, "", `data-act="more" data-id="${esc(w.id)}"`)),
     ...(m.blind.length ? [chip("warn", "mdi:cctv-off", "Detection off", m.blind.join(", "), `data-act="none"`)] : []),
     ...(m.camStat.total ? [chip("info", "mdi:cctv", "Cameras", `${m.camStat.rec} recording · ${m.camStat.det} detecting`, `data-act="none"`)] : []),
     ...(m.dead.length ? [chip("warn", "mdi:access-point-off", `${m.dead.length} not reporting`, "", `data-act="dead"`)] : []),
   ].join("");
   const deadRow = showDead && m.dead.length ? `<div class="dead">${m.dead.map((d) => `<button class="link" data-act="more" data-id="${esc(d.id)}">${esc(d.name)}</button>`).join("")}</div>` : "";
-  const arm = m.alarm
-    ? `<div class="arm"><button class="btn on" data-act="alarm"><ha-icon icon="${m.icon}"></ha-icon>${m.astate === "disarmed" ? "Arm" : "Disarm"}</button></div>`
+  const arm = m.alarm || m.lock
+    ? `<div class="arm">${lockHtml(m.lock, confirm)}${m.alarm ? `<button class="btn on" data-act="alarm"><ha-icon icon="${m.icon}"></ha-icon>${m.astate === "disarmed" ? "Arm" : "Disarm"}</button>` : ""}</div>`
     : "";
-  return `<div class="card ${m.tone}">
-    <div class="top"><ha-icon class="lead" icon="${m.icon}"></ha-icon><div class="txt"><div class="title">${esc(m.title)}</div><div class="sub">${esc(m.sub)}</div></div>${arm}</div>
+  const seen = m.seen ? `<div class="seen"></div>` : "";
+  const seenSub = m.seen ? `<div class="sub">Last seen ${esc(seenText(m.seen.at, m.now))} · ${esc(m.seen.name)}</div>` : "";
+  return `<div class="card ${m.tone}${m.seen ? " has-seen" : ""}">${seen}<div class="glow${m.tone === "neutral" ? "" : " glow--on"}"></div>
+    <div class="top"><ha-icon class="lead" icon="${m.icon}"></ha-icon><div class="txt"><div class="title">${esc(m.title)}</div><div class="sub">${esc(m.sub)}</div>${seenSub}</div>${arm}</div>
     ${chips ? `<div class="chips">${chips}</div>` : ""}${deadRow}
   </div>`;
 }
@@ -124,7 +147,14 @@ function secHtml(m, showDead) {
 const STYLE = `
   :host { display: block; }
   ha-card { overflow: hidden; }
-  .card { padding: 14px 16px; --c: var(--secondary-text-color); border-left: 4px solid var(--c); }
+  .card { position: relative; overflow: hidden; padding: var(--ds-tile-pad); --c: var(--secondary-text-color); --g: .22; --gx: 34px; --gy: 30px; --gr: 220px;
+    background: color-mix(in srgb, var(--c) 4%, var(--ha-card-background, var(--card-background-color))); }
+  .card.neutral { background: none; }
+  .card > :not(.glow):not(.seen) { position: relative; z-index: 1; }
+  .seen { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .seen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.78), rgba(0,0,0,.35)); }
+  .has-seen { min-height: 168px; }
+  .has-seen .title, .has-seen .sub, .has-seen .link { color: #fff; }
   .card.good { --c: var(--success-color); }
   .card.warn { --c: var(--warning-color); }
   .card.bad { --c: var(--error-color); }
@@ -133,7 +163,15 @@ const STYLE = `
   .txt { flex: 1; min-width: 180px; }
   .title { font-size: 20px; font-weight: 700; color: var(--primary-text-color); }
   .sub { font-size: 13px; color: var(--secondary-text-color); margin-top: 2px; }
-  .arm { display: flex; gap: 8px; }
+  .arm { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .lock { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; --t: var(--secondary-text-color); background: color-mix(in srgb, var(--t) 14%, transparent); }
+  .lock.good { --t: var(--success-color); }
+  .lock.warn { --t: var(--warning-color); }
+  .lock.bad { --t: var(--error-color); }
+  .lk { font: var(--ds-label); border: 0; background: none; cursor: pointer; color: var(--t); display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px 0 10px; }
+  .lk ha-icon { --mdc-icon-size: 18px; }
+  .lock .btn { min-height: 40px; }
+  .lock .btn.confirm { background: var(--warning-color); color: #000; }
   .btn { font: var(--ds-label); border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: var(--ds-touch); padding: 0 var(--ds-space-4); border-radius: 999px; touch-action: manipulation; color: var(--primary-text-color); background: var(--secondary-background-color); }
   .btn ha-icon { --mdc-icon-size: 18px; }
   .btn.on { background: color-mix(in srgb, var(--c) 28%, transparent); color: var(--c); }
@@ -175,6 +213,7 @@ class SecurityStatusCard extends HTMLElement {
 
   disconnectedCallback() {
     clearInterval(this._timer);
+    clearTimeout(this._confirmTimer);
   }
 
   set hass(hass) {
@@ -185,11 +224,14 @@ class SecurityStatusCard extends HTMLElement {
 
   _render() {
     this._model = secModel(this._hass.states, (id) => areaFor(this._hass, id, this._config), Date.now(), this._config);
-    const html = secHtml(this._model, this._showDead);
-    if (html === this._html) return;
-    this._html = html;
-    this.shadowRoot.innerHTML = `<ha-card>${html}</ha-card>`;
-    for (const el of this.shadowRoot.querySelectorAll("[data-act]")) el.addEventListener("click", () => this._tap(el));
+    const html = secHtml(this._model, this._showDead, this._confirm);
+    if (html !== this._html) {
+      this._html = html;
+      this.shadowRoot.innerHTML = `<ha-card>${html}</ha-card>`;
+      for (const el of this.shadowRoot.querySelectorAll("[data-act]")) el.addEventListener("click", () => this._tap(el));
+    }
+    const seen = this.shadowRoot.querySelector(".seen");
+    if (seen) seen.style.backgroundImage = `url(${JSON.stringify(this._model.seen.url)})`;
   }
 
   _moreInfo(entityId) {
@@ -205,7 +247,23 @@ class SecurityStatusCard extends HTMLElement {
       this._html = "";
       return this._render();
     }
+    if (act === "lock") return this._lockTap(m.lock);
     if (act === "alarm") return this._openAlarmo(m.alarm, m.astate === "disarmed" ? m.open : []);
+  }
+
+  _lockTap(l) {
+    clearTimeout(this._confirmTimer);
+    if (l.state === "locked" && !this._confirm) {
+      this._confirm = true;
+      this._confirmTimer = setTimeout(() => {
+        this._confirm = false;
+        this._render();
+      }, 4000);
+      return this._render();
+    }
+    this._confirm = false;
+    this._hass.callService("lock", l.state === "locked" ? "unlock" : "lock", { entity_id: l.id });
+    this._render();
   }
 
   async _openAlarmo(entity, open = []) {

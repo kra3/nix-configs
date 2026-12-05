@@ -118,6 +118,7 @@ sections:
     entity: sensor.system_monitor_processor_use
     name: CPU
     tile: true
+    gauge: {warn: 70, crit: 90}
     icon: mdi:cpu-64-bit
     color: "#ff9f6b"
     decimals: 0
@@ -169,6 +170,7 @@ sections:
     entity: sensor.system_monitor_memory_use
     name: Memory
     tile: true
+    gauge: {warn: 80, crit: 90}
     icon: mdi:memory
     color: "#6bb6ff"
     decimals: 1
@@ -212,6 +214,7 @@ sections:
     entity: sensor.system_monitor_disk_use
     name: Disk
     tile: true
+    gauge: {warn: 75, crit: 85}
     icon: mdi:harddisk
     color: "#8fd9c0"
     decimals: 1
@@ -223,7 +226,7 @@ sections:
     show_date: false
     chart:
       type: line
-      days: 7
+      days: 30
     delta:
       mode: absolute
       decimals: 1
@@ -252,6 +255,7 @@ sections:
     entity: sensor.zfs_tank_used_gib
     name: ZFS tank
     tile: true
+    gauge: {warn: 75, crit: 85}
     icon: mdi:database
     color: "#8fd9c0"
     decimals: 0

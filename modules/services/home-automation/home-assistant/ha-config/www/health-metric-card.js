@@ -235,6 +235,29 @@ function todaySvg(m, color, now, opts = {}) {
   return `<svg class="hmc-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${out}</svg>`;
 }
 
+// Edge-to-edge area chart for tile mode; stretched to the tile width.
+function tileArea(series, color) {
+  const W = 420;
+  const H = 64;
+  if (series.length < 2) return "";
+  const t0 = series[0].t;
+  const span = series[series.length - 1].t - t0 || 1;
+  const vals = series.map((p) => p.v);
+  let lo = Math.min(...vals);
+  let hi = Math.max(...vals);
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const pts = series.map((p) => [((p.t - t0) / span) * (W - 6), 8 + (1 - (p.v - lo) / (hi - lo)) * (H - 16)]);
+  const d = smoothPath(pts);
+  const e = pts[pts.length - 1];
+  return (
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${color}" stop-opacity="0.38"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>` +
+    `<path d="${d}L${e[0].toFixed(1)},${H}L0,${H}Z" fill="url(#tg)"/>` +
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
+    `<path d="M${e[0].toFixed(1)},${e[1].toFixed(1)}h0" stroke="${color}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`
+  );
+}
+
 function ringSvg(score, size) {
   const r = size / 2 - 5;
   const c = 2 * Math.PI * r;
@@ -448,7 +471,7 @@ function arrowSvg(dir) {
 }
 
 // Sparkline in a 140x52 box. type: "line" (dots on a polyline) or "bar" (one slot per day).
-function sparkSvg(series, type, days, color, W = 140, stretch = false) {
+function sparkSvg(series, type, days, color, W = 140) {
   const H = 52;
   const pad = 6;
   const vals = series.map((p) => p.v);
@@ -482,7 +505,7 @@ function sparkSvg(series, type, days, color, W = 140, stretch = false) {
         `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(H - 3 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" ` +
         `rx="${(bw / 2).toFixed(1)}" fill="${color}" opacity="${last ? 1 : 0.85}"/>`;
     });
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="${stretch ? "none" : "xMidYMid meet"}">${out}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${out}</svg>`;
   }
 
   const t0 = series[0].t;
@@ -491,10 +514,7 @@ function sparkSvg(series, type, days, color, W = 140, stretch = false) {
   const ys = (v) => (max === min ? H / 2 : pad + (1 - (v - min) / (max - min)) * (H - 2 * pad));
   const pts = series.map((p) => [xs(p.t), ys(p.v)]);
   const line = pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-  const end = pts[pts.length - 1];
-  const dots = stretch
-    ? `<path d="M${end[0].toFixed(1)},${end[1].toFixed(1)}h0" stroke="${color}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`
-    : pts
+  const dots = pts
     .map(
       (p, i) =>
         `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === pts.length - 1 ? 3.4 : 2.4}" ` +
@@ -503,9 +523,9 @@ function sparkSvg(series, type, days, color, W = 140, stretch = false) {
     .join("");
   const poly =
     pts.length > 1
-      ? `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${stretch ? ' vector-effect="non-scaling-stroke"' : ""}/>`
+      ? `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`
       : "";
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="${stretch ? "none" : "xMidYMid meet"}">${poly}${dots}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${poly}${dots}</svg>`;
 }
 
 const STYLE = `
@@ -596,9 +616,17 @@ const STYLE = `
   .tile .unit { font-size: 13px; }
   .tile .alt { margin-left: 8px; font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; }
   .tile .hero, .tile .hero * { line-height: 28px; }
-  .tile .tspark { margin: 4px 0; }
-  .tile .tspark svg { width: 100%; height: 40px; display: block; }
-  .tile .rs { font-size: 12px; color: var(--secondary-text-color); }
+  ha-card:has(.tile) { overflow: hidden; }
+  .tile { padding: 16px 16px 0; }
+  .tile .rs { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ttop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .ttop > div { min-width: 0; }
+  .tring { position: relative; flex: none; width: 44px; height: 44px; }
+  .tring svg { width: 44px; height: 44px; transform: rotate(-90deg); }
+  .tring ha-icon { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; --mdc-icon-size: 20px; color: var(--tc); }
+  .tile .cap { margin-top: auto; padding-top: 8px; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+  .tarea { margin: 2px -16px 0; }
+  .tarea svg { display: block; width: 100%; height: 56px; }
   .score { font-weight: 600; color: var(--c); }
 `;
 
@@ -881,7 +909,7 @@ class HealthMetricCard extends HTMLElement {
       ? `<div class="empty">No data yet</div>`
       : type === "line" && main.length < 2
         ? ""
-        : sparkSvg(main, type, c.chart.days || 7, accent, c.tile ? 420 : 140, !!c.tile);
+        : sparkSvg(main, type, c.chart.days || 7, accent);
 
     const itemHtml = c.items
       .map((it, i) => {
@@ -975,10 +1003,36 @@ class HealthMetricCard extends HTMLElement {
       if (c.tile) {
         const lbl = c.name || (st && st.attributes.friendly_name) || "";
         const sub = rs.filter((x) => x !== date);
+        const g = c.gauge;
+        const gsrc = g && (g.entity || [].concat(c.secondary || [])[0]?.entity || c.entity);
+        const gv = g ? parseFloat(this._hass.states[gsrc]?.state) : NaN;
+        const tone = !isFinite(gv) ? "" : gv >= g.crit ? "bad" : gv >= g.warn ? "mid" : "good";
+        const tc = tone ? TONE_COLOR[tone] : accent;
+        const line = tone === "mid" || tone === "bad" ? tc : accent;
+        const ring = isFinite(gv)
+          ? `<div class="tring" style="--tc:${tc}"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--divider-color)" stroke-width="4"/>` +
+            `<circle cx="22" cy="22" r="19" fill="none" stroke="${tc}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(119.4 * Math.max(0, Math.min(gv, 100)) / 100).toFixed(1)} 119.4"/></svg>` +
+            `${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}</div>`
+          : "";
+        let cap = "";
+        if (main.length > 1) {
+          const f = (v) => { const m = this._formatMain(v); return `${m.text} ${m.unit}`.replace(/\s+/g, " ").trim(); };
+          if (c.chart.period === "hour") {
+            const pk = main.reduce((a, b) => (b.v > a.v ? b : a));
+            const at = new Date(pk.t).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+            cap = `${c.chart.hours || 24} h \u00b7 peak ${f(pk.v)} at ${at}`;
+          } else {
+            const dv = main[main.length - 1].v - main[0].v;
+            const m = this._formatMain(Math.abs(dv));
+            cap = `${c.chart.days || 7} days \u00b7 ${dv < 0 ? MINUS : "+"}${m.text} ${m.unit}`.replace(/\s+/g, " ").trim();
+          }
+        }
+        const tint = line !== accent ? `;background:color-mix(in srgb, ${tc} 12%, var(--ha-card-background, var(--card-background-color)))` : "";
         const thtml =
-          `<style>${STYLE}</style><ha-card style="--accent:${accent}">` +
-          `<div class="card tile" role="button" tabindex="0"><div class="tl">${lbl}</div><div class="hero">${heroHtml}</div>` +
-          `<div class="tspark">${spark}</div>${sub.length ? `<div class="rs">${sub.join(" \u00b7 ")}</div>` : ""}</div></ha-card>`;
+          `<style>${STYLE}</style><ha-card style="--accent:${accent}${tint}">` +
+          `<div class="card tile" role="button" tabindex="0"><div class="ttop"><div><div class="tl">${lbl}</div><div class="hero">${heroHtml}</div>` +
+          `${sub.length ? `<div class="rs">${sub.join(" \u00b7 ")}</div>` : ""}</div>${ring}</div>` +
+          `${cap ? `<div class="cap">${cap}</div>` : ""}<div class="tarea">${tileArea(main, line)}</div></div></ha-card>`;
         if (thtml !== this._html) {
           this._html = thtml;
           this.shadowRoot.innerHTML = thtml;

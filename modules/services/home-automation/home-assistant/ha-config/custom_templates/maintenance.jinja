@@ -70,7 +70,7 @@
 {%- macro refs() -%}
 {%- set ns = namespace(r=[]) -%}
 {%- set ignored = ['webostv.turn_on', 'statistics.percentOfEpisodes'] -%}
-{%- for e in state_attr('sensor.watchman_missing_entities', 'entities') or [] if not e.id.endswith('.jinja') and e.id not in ignored -%}
+{%- for e in state_attr('sensor.watchman_missing_entities', 'entities') or [] if not e.id.endswith('.jinja') and e.id not in ignored and not expand(e.id) -%}
 {%- set files = e.occurrences.split('\n') | reject('match', '^\\.storage/') | map('regex_replace', ':.*$', '') | map('regex_replace', '^.*/', '') | unique | list -%}
 {%- if files -%}{%- set ns.r = ns.r + [{'id': e.id, 'files': files}] -%}{%- endif -%}
 {%- endfor -%}
@@ -138,6 +138,29 @@
   'detail': (u.installed ~ ' → ' ~ u.latest) if u.installed and u.latest else 'An update is waiting'
 }] -%}
 {%- endfor -%}
+{%- from 'network.jinja' import unnamed, dns_spike -%}
+{%- set sp = dns_spike() | from_json -%}
+{%- if sp -%}
+{%- set ns.a = ns.a + [{
+  'rank': 1,
+  'severity': 'warning',
+  'icon': 'mdi:dns-outline',
+  'short': 'DNS spike',
+  'title': 'DNS queries spiked to ' ~ sp.last ~ ' in the last hour',
+  'detail': 'Usual is about ' ~ sp.median ~ ' an hour' ~ ('; busiest client today: ' ~ sp.client if sp.client else '') ~ '.'
+}] -%}
+{%- endif -%}
+{%- set nd = unnamed() | from_json -%}
+{%- if nd -%}
+{%- set ns.a = ns.a + [{
+  'rank': 1,
+  'severity': 'warning',
+  'icon': 'mdi:help-network-outline',
+  'short': (nd | length) ~ (' unnamed device' if nd | length == 1 else ' unnamed devices'),
+  'title': (nd | length) ~ (' device on the network has no name' if nd | length == 1 else ' devices on the network have no name'),
+  'detail': (nd | join(', ')) ~ '. Name it under Settings → Devices, or hide its tracker.'
+}] -%}
+{%- endif -%}
 {%- set broken = refs() | from_json | length -%}
 {%- if broken > 0 -%}
 {%- set ns.a = ns.a + [{

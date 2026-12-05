@@ -77,7 +77,7 @@ sections:
     - name: Washer
       icon: mdi:washing-machine
       entity: sensor.washer_cost
-      energy: sensor.washer_energy
+      energy: sensor.washer_power_monitor_energy
       color: color-mix(in srgb, var(--info-color) 55%, var(--secondary-text-color))
       popup:
         graphs:
@@ -90,7 +90,7 @@ sections:
     - name: Dryer
       icon: mdi:tumble-dryer
       entity: sensor.dryer_cost
-      energy: sensor.dryer_energy
+      energy: sensor.dryer_power_monitor_energy
       color: var(--warning-color)
       popup:
         graphs:

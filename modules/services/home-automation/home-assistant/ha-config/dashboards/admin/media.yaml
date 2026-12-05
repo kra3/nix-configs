@@ -5,32 +5,44 @@ icon: mdi:download-network
 max_columns: 2
 sections:
 - type: grid
+  column_span: 2
+  cards:
+  - type: custom:tab-hero-card
+    kind: checks
+    ok: Downloads and libraries are fine.
+    values:
+    - {entity: sensor.media_play_active_clients, name: Watching, decimals: 0}
+    - {entity: sensor.arr_queue_total, name: Arr queue, decimals: 0}
+    - {entity: sensor.media_disk_used, name: Media disk, unit: " %", decimals: 0}
+    aside:
+      entity: sensor.sabnzbd_karunagath_in_speed
+      name: SABnzbd
+      unit: MB/s
+      decimals: 1
+      detail:
+        type: custom:download-control-card
+        switch: switch.sabnzbd_downloading
+        number: number.sabnzbd_karunagath_in_speedlimit
+        color: "#6bb6ff"
+        limit_label: Limit
+    checks:
+    - {entity: binary_sensor.radarr_health, name: Radarr, ok: ["off"], text: Radarr reports a problem, tone: error, icon: mdi:movie-open-remove}
+    - {entity: binary_sensor.sabnzbd_karunagath_in_warnings, name: SABnzbd, ok: ["off"], text: SABnzbd has warnings, icon: mdi:alert}
+    - {entity: sensor.seerr_open_issues, name: Seerr issues, above: 0, text: "{v} open issues", icon: mdi:alert-circle-outline}
+    - {entity: sensor.media_disk_used, name: Media disk, above: 90, text: "media disk {v} % full", icon: mdi:harddisk}
+    - {entity: sensor.seerr_pending_requests, name: Requests, above: 0, text: "{v} requests waiting", tone: info, icon: mdi:clock-alert-outline}
+    grid_options:
+      columns: full
+- type: grid
   cards:
   - type: heading
     heading: Downloads
     icon: mdi:download
     heading_style: title
-  - type: custom:download-control-card
-    switch: switch.sabnzbd_downloading
-    number: number.sabnzbd_karunagath_in_speedlimit
-    color: "#6bb6ff"
-    limit_label: Limit
-    grid_options:
-      columns: 12
-  - type: conditional
-    conditions:
-    - condition: state
-      entity: binary_sensor.sabnzbd_karunagath_in_warnings
-      state: "on"
-    card:
-      type: tile
-      entity: binary_sensor.sabnzbd_karunagath_in_warnings
-      name: SABnzbd warnings
-    grid_options:
-      columns: 12
   - type: custom:health-metric-card
     entity: sensor.sabnzbd_karunagath_in_speed
     name: SABnzbd
+    compact: true
     icon: mdi:download
     color: "#6bb6ff"
     decimals: 1
@@ -69,6 +81,7 @@ sections:
   - type: custom:health-metric-card
     entity: sensor.sabnzbd_karunagath_in_overall_total
     name: SABnzbd today
+    compact: true
     icon: mdi:cloud-download-outline
     color: "#8fd9c0"
     decimals: 1
@@ -91,6 +104,7 @@ sections:
   - type: custom:health-metric-card
     entity: sensor.slskd_download_speed
     name: Soulseek
+    compact: true
     icon: mdi:music-note-plus
     color: "#f5c28b"
     decimals: 1
@@ -146,6 +160,7 @@ sections:
   - type: custom:health-metric-card
     entity: sensor.seerr_total_requests
     name: Seerr
+    compact: true
     icon: mdi:movie-open-plus-outline
     color: "#c9a7e8"
     decimals: 0
@@ -241,6 +256,7 @@ sections:
   - type: custom:health-metric-card
     entity: sensor.arr_queue_total
     name: Arr queues
+    compact: true
     icon: mdi:package-down
     color: "#6bb6ff"
     decimals: 0
@@ -283,30 +299,6 @@ sections:
         days: 7
     grid_options:
       columns: 12
-  - type: conditional
-    conditions:
-    - condition: numeric_state
-      entity: sensor.seerr_pending_requests
-      above: 0
-    card:
-      type: tile
-      entity: sensor.seerr_pending_requests
-      name: Pending requests
-      icon: mdi:clock-alert-outline
-    grid_options:
-      columns: 12
-  - type: conditional
-    conditions:
-    - condition: numeric_state
-      entity: sensor.seerr_open_issues
-      above: 0
-    card:
-      type: tile
-      entity: sensor.seerr_open_issues
-      name: Open issues
-      icon: mdi:alert-circle-outline
-    grid_options:
-      columns: 12
   - type: tile
     entity: event.seerr_last_media_event
     name: Last event
@@ -321,6 +313,7 @@ sections:
   - type: custom:health-metric-card
     entity: sensor.jellyfin_movies
     name: Jellyfin
+    compact: true
     icon: mdi:filmstrip-box-multiple
     color: "#9d8cff"
     decimals: 0
@@ -365,6 +358,7 @@ sections:
   - type: custom:health-metric-card
     entity: sensor.navidrome_tracks
     name: Navidrome
+    compact: true
     icon: mdi:music-box-multiple-outline
     color: "#f5c28b"
     decimals: 0
@@ -412,17 +406,6 @@ sections:
     name: Last library scan
     grid_options:
       columns: 12
-  - type: conditional
-    conditions:
-    - condition: numeric_state
-      entity: sensor.media_play_active_clients
-      above: 0
-    card:
-      type: tile
-      entity: sensor.media_play_active_clients
-      name: Watching now
-    grid_options:
-      columns: 12
 - type: grid
   cards:
   - type: heading
@@ -432,6 +415,7 @@ sections:
   - type: custom:health-metric-card
     entity: sensor.media_disk_used_gb
     name: Media disk
+    compact: true
     icon: mdi:harddisk
     color: "#8fd9c0"
     decimals: 0
@@ -474,17 +458,6 @@ sections:
         entities:
         - sensor.media_disk_used
         days: 90
-    grid_options:
-      columns: 12
-  - type: conditional
-    conditions:
-    - condition: state
-      entity: binary_sensor.radarr_health
-      state: "on"
-    card:
-      type: tile
-      entity: binary_sensor.radarr_health
-      name: Radarr health
     grid_options:
       columns: 12
 visible:

@@ -38,6 +38,7 @@
                   "jellyfin.${config.vars.acme.domain}:10.3.2.1"
                   "navidrome.${config.vars.acme.domain}:10.3.2.1"
                   "dns.${config.vars.acme.domain}:10.3.2.1"
+                  "dns2.${config.vars.acme.domain}:192.168.1.39"
                   "nvr.${config.vars.acme.domain}:10.3.2.1"
                   "mqtt.${config.vars.acme.domain}:10.3.2.1"
                   "ht:192.168.1.75"
@@ -155,6 +156,8 @@
           homeassistant_latitude: ${config.sops.placeholder."homeassistant.latitude"}
           homeassistant_longitude: ${config.sops.placeholder."homeassistant.longitude"}
           mosquitto_pwd: ${config.sops.placeholder."mqtt.password"}
+          adguard_user: "${config.sops.placeholder."dns.adguard.username"}"
+          adguard_password: "${config.sops.placeholder."homepage.adguard_password"}"
           alarm_code: ${config.sops.placeholder."homeassistant.alarm_code"}
           camera_announce_bearer: "Bearer ${config.sops.placeholder."surveillance.camera_announce.token"}"
           lidarr_api_key: ${config.sops.placeholder."media.lidarr.api_key"}

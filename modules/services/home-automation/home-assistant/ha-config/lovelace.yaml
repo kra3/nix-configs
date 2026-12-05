@@ -8,35 +8,35 @@ resources:
     type: module
   - url: /local/community/streamline-card/streamline-card.js?v=@streamline-card@
     type: module
-  - url: /local/health-metric-card.js?v=64
+  - url: /local/health-metric-card.js?v=74
     type: module
   - url: /local/download-control-card.js?v=24
     type: module
-  - url: /local/status-row-card.js?v=77
+  - url: /local/status-row-card.js?v=82
     type: module
-  - url: /local/laundry-machine-card.js?v=77
+  - url: /local/laundry-machine-card.js?v=80
     type: module
   - url: /local/scene-picker-card.js?v=24
     type: module
-  - url: /local/light-logic-card.js?v=77
+  - url: /local/light-logic-card.js?v=80
     type: module
   - url: /local/mode-switch-card.js?v=23
     type: module
-  - url: /local/comfort-card.js?v=77
+  - url: /local/comfort-card.js?v=80
     type: module
-  - url: /local/maintenance-cards.js?v=77
+  - url: /local/maintenance-cards.js?v=80
     type: module
-  - url: /local/climate-room-card.js?v=77
+  - url: /local/climate-room-card.js?v=80
     type: module
-  - url: /local/home-hero-card.js?v=77
+  - url: /local/home-hero-card.js?v=80
     type: module
-  - url: /local/popup-tile-card.js?v=77
+  - url: /local/popup-tile-card.js?v=80
     type: module
-  - url: /local/outdoor-card.js?v=77
+  - url: /local/outdoor-card.js?v=80
     type: module
   - url: /local/trip-card.js?v=7
     type: module
-  - url: /local/security-status-card.js?v=77
+  - url: /local/security-status-card.js?v=80
     type: module
   - url: /local/receiver-tint.js?v=1
     type: module
@@ -50,29 +50,33 @@ resources:
     type: module
   - url: /local/community/lovelace-auto-entities/auto-entities.js?v=@lovelace-auto-entities@
     type: module
-  - url: /local/ds/command-centre-view.js?v=77
+  - url: /local/ds/command-centre-view.js?v=80
     type: module
-  - url: /local/ds/attention-pills-card.js?v=77
+  - url: /local/ds/attention-pills-card.js?v=80
     type: module
-  - url: /local/ds/room-rows-card.js?v=77
+  - url: /local/ds/room-rows-card.js?v=80
     type: module
-  - url: /local/ds/area-room-card.js?v=77
+  - url: /local/ds/area-room-card.js?v=80
     type: module
-  - url: /local/ds/cost-list-card.js?v=77
+  - url: /local/ds/cost-list-card.js?v=80
     type: module
-  - url: /local/ds/situation-stack-card.js?v=77
+  - url: /local/ds/situation-stack-card.js?v=80
     type: module
-  - url: /local/ds/living-plan-card.js?v=77
+  - url: /local/ds/living-plan-card.js?v=80
     type: module
-  - url: /local/ds/glance-strip-card.js?v=77
+  - url: /local/ds/glance-strip-card.js?v=80
     type: module
-  - url: /local/ds/tab-hero-card.js?v=77
+  - url: /local/ds/network-path-card.js?v=85
     type: module
-  - url: /local/ds/action-row-card.js?v=77
+  - url: /local/ds/dns-card.js?v=2
     type: module
-  - url: /local/ds/media-card.js?v=77
+  - url: /local/ds/tab-hero-card.js?v=80
     type: module
-  - url: /local/ds/room-tile-card.js?v=77
+  - url: /local/ds/action-row-card.js?v=80
+    type: module
+  - url: /local/ds/media-card.js?v=80
+    type: module
+  - url: /local/ds/room-tile-card.js?v=80
     type: module
 dashboards:
   lovelace-map:

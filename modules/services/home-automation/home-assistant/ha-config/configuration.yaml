@@ -49,6 +49,8 @@ recorder:
   exclude:
     entity_globs:
       - sensor.*_illuminance
+      - sensor.dns_stats_*
+      - sensor.dns_status_*
       - sensor.daylight_reference
       - binary_sensor.*_occupancy
       - switch.ranger_*_detect

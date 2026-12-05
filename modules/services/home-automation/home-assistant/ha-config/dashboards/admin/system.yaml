@@ -2,36 +2,143 @@ type: custom:command-centre
 title: System
 path: system
 icon: mdi:server
-max_columns: 3
+max_columns: 2
 sections:
 - type: grid
+  column_span: 2
+  cards:
+  - type: custom:tab-hero-card
+    kind: checks
+    ok: All systems normal.
+    values:
+    - {entity: sensor.system_monitor_processor_use, name: CPU, unit: " %", decimals: 0}
+    - {entity: sensor.system_monitor_memory_usage, name: Memory, unit: " %", decimals: 0}
+    - {entity: sensor.system_monitor_disk_usage, name: Disk, unit: " %", decimals: 0}
+    aside:
+      entity: sensor.power_monitor_1_power
+      name: Server power
+      unit: W
+      decimals: 0
+      detail:
+        type: vertical-stack
+        card_mod:
+          style: |
+            :host {
+              --vertical-stack-card-gap: 1px;
+              --stack-card-gap: 1px;
+              --ha-card-border-radius: 0;
+              --ha-card-border-width: 0px;
+              --ha-card-box-shadow: none;
+              display: block;
+              overflow: hidden;
+              border-radius: 12px;
+              background: var(--divider-color, rgba(127, 127, 127, 0.25));
+              border: 1px solid var(--ha-card-border-color, var(--divider-color, rgba(127, 127, 127, 0.25)));
+            }
+        cards:
+        - type: custom:status-row-card
+          color: "#ffd86b"
+          layout: chips
+          min_width: 120px
+          head:
+          - entity: switch.power_monitor_1
+            name: Socket
+            icon: mdi:power-socket-eu
+            hide_when:
+            - "on"
+          - entity: switch.power_monitor_1_child_lock
+            name: Child lock
+            icon: mdi:lock-open-variant
+            hide_when:
+            - "on"
+          - entity: select.power_monitor_1_power_on_behavior
+            name: After a power cut
+            icon: mdi:power-settings
+            hide_when:
+            - "on"
+            labels:
+              "on": Turns on
+              "off": Stays off
+          spark:
+            entity: sensor.power_monitor_1_power
+            title: Server power, last 24 h
+            hours: 24
+            hero: true
+          items:
+          - entity: sensor.power_monitor_1_voltage
+            name: Voltage
+            icon: mdi:sine-wave
+            unit: true
+            tap: more-info
+          - entity: sensor.power_monitor_1_current
+            name: Current
+            icon: mdi:current-ac
+            unit: true
+            tap: more-info
+        - type: custom:health-metric-card
+          entity: sensor.power_monitor_1_energy
+          name: Energy today
+          icon: mdi:lightning-bolt
+          color: "#ffd86b"
+          decimals: 2
+          hero_from: chart
+          show_date: false
+          chart:
+            type: bar
+            days: 14
+            stat: change
+          popup:
+            graphs:
+            - name: Energy per day
+              entities:
+              - sensor.power_monitor_1_energy
+              days: 30
+              stat: change
+              type: bar
+    checks:
+    - {entity: binary_sensor.office_room_ex3600_t0_wan_status, name: Internet, ok: ["on"], text: internet offline, tone: error, icon: mdi:web-off}
+    - {entity: binary_sensor.zfs_pool_problem, name: ZFS pool, ok: ["off"], text: ZFS pool problem, tone: error, icon: mdi:database-alert}
+    - {entity: binary_sensor.network_powerline_network_network_problem, name: Powerline, ok: ["off"], text: powerline problem, icon: mdi:power-plug-off}
+    - {entity: binary_sensor.network_d_link, name: D-Link, ok: ["on"], text: D-Link offline, icon: mdi:wifi-off}
+    - {entity: binary_sensor.network_surasa, name: Surasa, ok: ["on"], text: Surasa offline, icon: mdi:raspberry-pi}
+    - {entity: sensor.system_monitor_disk_usage, name: Disk, above: 85, text: "disk {v} % full", icon: mdi:harddisk}
+    - {entity: sensor.zfs_tank_used, name: ZFS tank, above: 85, text: "ZFS tank {v} % full", icon: mdi:database}
+    - {entity: sensor.system_monitor_memory_usage, name: Memory, above: 90, text: "memory {v} % used", icon: mdi:memory}
+    - {entity: sensor.system_monitor_processor_temperature, name: CPU temperature, above: 80, text: "CPU at {v} °C", icon: mdi:thermometer-alert}
+    - {entity: switch.adguard_home_protection_2, name: DNS filtering, ok: ["on"], text: DNS filtering off, icon: mdi:dns}
+    - {entity: sensor.devices_offline, name: Devices, ok: ["All online"], text: devices offline, tone: error, icon: mdi:lan-disconnect}
+    - {entity: sensor.lowest_battery, name: Batteries, ok: ["All OK", "No data"], text: "low battery: {state}", icon: mdi:battery-alert-variant-outline}
+    - {entity: sensor.broken_references, name: Config, ok: ["All resolved"], text: "{state} broken", icon: mdi:link-variant-off}
+    - {entity: sensor.updates_available, name: Updates, ok: ["All current"], text: "update waiting: {state}", tone: info, icon: mdi:update}
+    grid_options:
+      columns: full
+- type: grid
+  column_span: 1
   cards:
   - type: heading
-    heading: Compute
-    icon: mdi:cpu-64-bit
+    heading: System
+    icon: mdi:server
     heading_style: title
+  - type: heading
+    heading: Resources
+    icon: mdi:chart-line
+    heading_style: subtitle
     badges:
     - type: entity
       entity: sensor.system_monitor_last_boot
-  - type: custom:mushroom-template-card
-    primary: Maintenance
-    secondary: "Batteries, devices not reporting"
-    icon: mdi:wrench
-    tap_action:
-      action: navigate
-      navigation_path: /dashboard-admin/maintenance
-    grid_options:
-      columns: full
   - type: custom:health-metric-card
     entity: sensor.system_monitor_processor_use
     name: CPU
+    tile: true
+    gauge: {warn: 70, crit: 90}
     icon: mdi:cpu-64-bit
     color: "#ff9f6b"
     decimals: 0
     show_date: false
     chart:
       type: line
-      days: 7
+      period: hour
+      hours: 24
     delta:
       mode: range
       decimals: 0
@@ -70,149 +177,12 @@ sections:
           name: 15 min
         days: 7
     grid_options:
-      columns: 12
-  - type: heading
-    heading: Internet
-    icon: mdi:web
-    heading_style: title
-  - type: custom:status-row-card
-    grid_options:
-      columns: 12
-    layout: chips
-    head:
-    - entity: binary_sensor.office_room_ex3600_t0_wan_status
-      name: ""
-      icon: mdi:web
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
-    - entity: sensor.office_room_ex3600_t0_external_ip
-      name: ""
-      icon: mdi:ip-network
-    spark:
-      title: Last 24 h
-      hours: 24
-      scale: 0.008192
-      unit: Mbit/s
-      decimals: 1
-      series:
-      - entity: sensor.office_room_ex3600_t0_download_speed
-        name: Download
-      - entity: sensor.office_room_ex3600_t0_upload_speed
-        name: Upload
-    items:
-    - entity: sensor.wan_speed
-      name: ""
-      icon: mdi:swap-vertical
-    - entity: sensor.wan_down_this_month
-      name: Month
-      icon: mdi:lan-disconnect
-    - entity: sensor.wan_down_this_year
-      name: Year
-  - type: heading
-    heading: Powerline
-    icon: mdi:power-plug
-    heading_style: title
-  - type: custom:status-row-card
-    grid_options:
-      columns: 12
-    layout: chips
-    head:
-    - entity: binary_sensor.network_powerline_network_network_problem
-      name: ""
-      icon: mdi:power-plug
-      labels:
-        "off": Healthy
-        "on": Problem
-      colors:
-        "off": success
-        "on": error
-    - entity: sensor.network_powerline_network_adapters_online
-      name: ""
-      icon: mdi:connection
-      labels:
-        "2": 2/2
-        "1": 1/2
-        "0": 0/2
-      colors:
-        "2": success
-        other: warning
-    - entity: sensor.network_powerline_network_slowest_link
-      name: ""
-      icon: mdi:speedometer
-      unit: true
-      align: end
-    spark:
-      title: Last 24 h
-      hours: 24
-      unit: Mbit/s
-      series:
-      - entity: sensor.network_powerline_97_62_9f_tx_rate
-        name: To AP
-      - entity: sensor.network_powerline_97_62_8f_tx_rate
-        name: To router
-    items:
-    - entity: binary_sensor.network_powerline_97_62_9f_status
-      name: Router side
-      icon: mdi:router-network
-      hide_when:
-      - "on"
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
-    - entity: binary_sensor.network_powerline_97_62_8f_status
-      name: AP side
-      icon: mdi:access-point
-      hide_when:
-      - "on"
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
-  - type: heading
-    heading: Network devices
-    icon: mdi:lan
-    heading_style: title
-  - type: custom:status-row-card
-    grid_options:
-      columns: 12
-    layout: chips
-    items:
-    - entity: binary_sensor.network_d_link
-      name: D-Link
-      icon: mdi:wifi
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
-    - entity: binary_sensor.network_surasa
-      name: Surasa
-      icon: mdi:raspberry-pi
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
-- type: grid
-  cards:
-  - type: heading
-    heading: Memory and storage
-    icon: mdi:memory
-    heading_style: title
+      columns: 6
   - type: custom:health-metric-card
     entity: sensor.system_monitor_memory_use
     name: Memory
+    tile: true
+    gauge: {warn: 80, crit: 90}
     icon: mdi:memory
     color: "#6bb6ff"
     decimals: 1
@@ -226,7 +196,8 @@ sections:
     show_date: false
     chart:
       type: line
-      days: 7
+      period: hour
+      hours: 24
       scale: 0.0009765625
     delta:
       mode: range
@@ -250,10 +221,12 @@ sections:
         - sensor.system_monitor_swap_usage
         days: 7
     grid_options:
-      columns: 12
+      columns: 6
   - type: custom:health-metric-card
     entity: sensor.system_monitor_disk_use
     name: Disk
+    tile: true
+    gauge: {warn: 75, crit: 85}
     icon: mdi:harddisk
     color: "#8fd9c0"
     decimals: 1
@@ -265,7 +238,7 @@ sections:
     show_date: false
     chart:
       type: line
-      days: 7
+      days: 30
     delta:
       mode: absolute
       decimals: 1
@@ -289,10 +262,15 @@ sections:
         - sensor.system_monitor_disk_usage
         days: 7
     grid_options:
-      columns: 12
+      columns: 6
   - type: custom:health-metric-card
     entity: sensor.zfs_tank_used_gib
-    name: ZFS tank
+    name: ZFS pools
+    tile: true
+    gauge: {warn: 75, crit: 85}
+    rows:
+    - {name: tank, entity: sensor.zfs_tank_used, frag: sensor.zfs_tank_fragmentation}
+    - {name: rpool, entity: sensor.zfs_rpool_used, frag: sensor.zfs_rpool_fragmentation}
     icon: mdi:database
     color: "#8fd9c0"
     decimals: 0
@@ -305,6 +283,27 @@ sections:
     chart:
       type: line
       days: 30
+    popup:
+      title: ZFS pools
+      graphs:
+      - name: Used space
+        entities: [{entity: sensor.zfs_tank_used_gib, name: tank}, {entity: sensor.zfs_rpool_used_gib, name: rpool}]
+        days: 30
+        unit: GiB
+        decimals: 0
+        ranges: [7, 30, 90, 365]
+      - name: Used share of pool
+        entities: [{entity: sensor.zfs_tank_used, name: tank}, {entity: sensor.zfs_rpool_used, name: rpool}]
+        days: 30
+        unit: "%"
+        decimals: 1
+        ranges: [7, 30, 90, 365]
+      - name: Fragmentation
+        entities: [{entity: sensor.zfs_tank_fragmentation, name: tank}, {entity: sensor.zfs_rpool_fragmentation, name: rpool}]
+        days: 30
+        unit: "%"
+        decimals: 0
+        ranges: [7, 30, 90, 365]
     delta:
       mode: absolute
       decimals: 1
@@ -330,122 +329,129 @@ sections:
       days: 7
       decimals: 0
       unit: "%"
-    popup:
-      graphs:
-      - name: Tank used
-        entities:
-        - entity: sensor.zfs_tank_used_gib
-          name: tank
-        days: 30
-      - name: Pool usage (percent)
-        entities:
-        - entity: sensor.zfs_tank_used
-          name: tank
-        - entity: sensor.zfs_rpool_used
-          name: rpool
-        days: 30
-      - name: Fragmentation
-        entities:
-        - entity: sensor.zfs_tank_fragmentation
-          name: tank
-        - entity: sensor.zfs_rpool_fragmentation
-          name: rpool
-        days: 30
     grid_options:
-      columns: 12
-  - type: conditional
-    conditions:
-    - condition: state
-      entity: binary_sensor.zfs_pool_problem
-      state: "on"
-    card:
-      type: tile
-      entity: binary_sensor.zfs_pool_problem
-      name: ZFS pool problem
-    grid_options:
-      columns: 12
-- type: grid
-  cards:
+      columns: 6
   - type: heading
-    heading: Server power
-    icon: mdi:flash
-    heading_style: title
-  - type: vertical-stack
-    grid_options:
-      columns: full
-    card_mod:
-      style: |
-        :host {
-          --vertical-stack-card-gap: 1px;
-          --stack-card-gap: 1px;
-          --ha-card-border-radius: 0;
-          --ha-card-border-width: 0px;
-          --ha-card-box-shadow: none;
-          display: block;
-          overflow: hidden;
-          border-radius: 12px;
-          background: var(--divider-color, rgba(127, 127, 127, 0.25));
-          border: 1px solid var(--ha-card-border-color, var(--divider-color, rgba(127, 127, 127, 0.25)));
-        }
+    heading: Network
+    icon: mdi:lan
+    heading_style: subtitle
+  - type: custom:network-path-card
+    nodes:
+    - {id: internet, name: Internet, icon: mdi:web, entity: binary_sensor.office_room_ex3600_t0_wan_status, ok: ["on"], ip: sensor.office_room_ex3600_t0_external_ip}
+    - {id: router, parent: internet, name: Router, icon: mdi:router-network, entity: sensor.office_room_ex3600_t0_external_ip, ip: 192.168.1.1, link: {entity: sensor.wan_speed}}
+    - {id: sutala, parent: router, name: Sutala, icon: mdi:server, ip: 192.168.1.10, link: {label: LAN}}
+    - {id: dlink, parent: router, name: D-Link, icon: mdi:access-point, entity: binary_sensor.network_d_link, ok: ["on"], ip: 192.168.1.250, link: {label: Powerline, entity: sensor.network_powerline_network_slowest_link, problem: binary_sensor.network_powerline_network_network_problem}}
+    - {id: surasa, parent: dlink, name: Surasa, icon: mdi:raspberry-pi, entity: binary_sensor.network_surasa, ok: ["on"], ip: 192.168.1.39, link: {label: Wi-Fi}}
+    devices:
+      platform: zyxel_ex3301
+      default: router
+      ports:
+        Device.Ethernet.Interface.1: sutala
+        Device.Ethernet.Interface.3: dlink
     cards:
     - type: custom:status-row-card
-      color: "#ffd86b"
       layout: chips
-      min_width: 120px
-      head:
-      - entity: switch.power_monitor_1
-        name: Socket
-        icon: mdi:power-socket-eu
-        hide_when:
-        - "on"
-      - entity: switch.power_monitor_1_child_lock
-        name: Child lock
-        icon: mdi:lock-open-variant
-        hide_when:
-        - "on"
-      - entity: select.power_monitor_1_power_on_behavior
-        name: After a power cut
-        icon: mdi:power-settings
-        hide_when:
-        - "on"
-        labels:
-          "on": Turns on
-          "off": Stays off
       spark:
-        entity: sensor.power_monitor_1_power
-        title: Server power, last 24 h
-        hours: 24
-        hero: true
+        title: Line speed, last 30 days
+        hours: 720
+        unit: Mbit/s
+        series:
+        - entity: sensor.internet_download
+          name: Download
+        - entity: sensor.internet_upload
+          name: Upload
+        popup:
+          title: Internet line speed
+          graphs:
+          - name: Download and upload
+            entities: [{entity: sensor.internet_download, name: Download}, {entity: sensor.internet_upload, name: Upload}]
+            days: 30
+            unit: Mbit/s
+            ranges: [7, 30, 90, 365]
+          - name: Ping
+            entities: [{entity: sensor.internet_ping, name: Ping}]
+            days: 30
+            unit: ms
+            decimals: 1
+            ranges: [7, 30, 90, 365]
       items:
-      - entity: sensor.power_monitor_1_voltage
-        name: Voltage
-        icon: mdi:sine-wave
-        unit: true
-        tap: more-info
-      - entity: sensor.power_monitor_1_current
-        name: Current
-        icon: mdi:current-ac
-        unit: true
-        tap: more-info
-    - type: custom:health-metric-card
-      entity: sensor.power_monitor_1_energy
-      name: Energy today
-      icon: mdi:lightning-bolt
-      color: "#ffd86b"
-      decimals: 2
-      hero_from: chart
-      show_date: false
-      chart:
-        type: bar
-        days: 14
-        stat: change
-      popup:
-        graphs:
-        - name: Energy per day
-          entities:
-          - sensor.power_monitor_1_energy
-          days: 30
-          stat: change
-          type: bar
+      - entity: sensor.wan_down_this_month
+        name: Down this month
+        icon: mdi:lan-disconnect
+      - entity: sensor.wan_down_this_year
+        name: This year
+    - type: custom:status-row-card
+      layout: chips
+      spark:
+        title: Powerline, last 24 h
+        hours: 24
+        unit: Mbit/s
+        series:
+        - entity: sensor.network_powerline_97_62_9f_tx_rate
+          name: To AP
+        - entity: sensor.network_powerline_97_62_8f_tx_rate
+          name: To router
+        popup:
+          title: Powerline link rate
+          graphs:
+          - name: To AP and to router
+            entities: [{entity: sensor.network_powerline_97_62_9f_tx_rate, name: To AP}, {entity: sensor.network_powerline_97_62_8f_tx_rate, name: To router}]
+            days: 30
+            unit: Mbit/s
+            ranges: [7, 30, 90, 365]
+      items:
+      - entity: sensor.network_powerline_network_adapters_online
+        name: Adapters
+        icon: mdi:connection
+        labels:
+          "2": 2 of 2
+          "1": 1 of 2
+          "0": 0 of 2
+        colors:
+          "2": success
+          other: warning
+    - type: custom:dns-card
+      pause: script.dns_pause
+      resume: script.dns_resume
+      clients_platform: zyxel_ex3301
+      resolvers:
+      - {name: Sutala, stats: sensor.dns_stats_sutala, status: sensor.dns_status_sutala}
+      - {name: Surasa, stats: sensor.dns_stats_surasa, status: sensor.dns_status_surasa}
+    grid_options:
+      columns: full
+- type: grid
+  column_span: 1
+  cards:
+  - type: heading
+    heading: Maintenance
+    icon: mdi:wrench
+    heading_style: title
+  - type: heading
+    heading: Needs attention
+    icon: mdi:wrench-clock
+    heading_style: subtitle
+  - type: custom:attention-list-card
+    entity: sensor.needs_attention
+    details:
+      entity: sensor.broken_references
+      title: Config references
+    grid_options:
+      columns: full
+  - type: heading
+    heading: Personal devices
+    icon: mdi:cellphone
+    heading_style: subtitle
+  - type: custom:personal-list-card
+    entity: sensor.personal_devices
+    grid_options:
+      columns: full
+  - type: heading
+    heading: Batteries
+    icon: mdi:battery-heart-variant
+    heading_style: subtitle
+  - type: custom:battery-list-card
+    entity: sensor.battery_report
+    grid_options:
+      columns: full
 visible:
 - user: a1d4401b8b714ebb83f07c5316ab399c

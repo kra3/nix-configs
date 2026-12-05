@@ -1,0 +1,35 @@
+{%- macro unnamed() -%}
+{%- set ns = namespace(d=[]) -%}
+{%- for e in integration_entities('zyxel_ex3301') | select('match', 'device_tracker\\.') -%}
+{%- set mac = state_attr(e, 'mac_address') or '' -%}
+{%- if is_state(e, 'home') and not is_hidden_entity(e) and not device_attr(device_id(e), 'name_by_user') and mac[1:2] | lower not in ['2', '6', 'a', 'e'] -%}
+{%- set ns.d = ns.d + [(state_attr(e, 'ip_address') or '?') ~ ' ' ~ (state_attr(e, 'hostname') or 'Unknown')] -%}
+{%- endif -%}
+{%- endfor -%}
+{{ ns.d | sort | tojson }}
+{%- endmacro -%}
+
+{%- macro client_name(ip) -%}
+{%- set ns = namespace(n=ip) -%}
+{%- for e in integration_entities('zyxel_ex3301') if state_attr(e, 'ip_address') == ip -%}
+{%- set ns.n = device_attr(device_id(e), 'name_by_user') or state_attr(e, 'friendly_name') -%}
+{%- endfor -%}
+{{ ns.n }}
+{%- endmacro -%}
+
+{%- macro dns_spike() -%}
+{%- set a = state_attr('sensor.dns_stats_sutala', 'dns_queries') or [] -%}
+{%- set b = state_attr('sensor.dns_stats_surasa', 'dns_queries') or [] -%}
+{%- set ns = namespace(q=[]) -%}
+{%- for i in range(a | length) -%}{%- set ns.q = ns.q + [a[i] + (b[i] if i < b | length else 0)] -%}{%- endfor -%}
+{%- if ns.q | length < 8 -%}{}{%- else -%}
+{%- set last = ns.q[-2] -%}
+{%- set base = ns.q[:-2] | sort -%}
+{%- set med = base[(base | length) // 2] -%}
+{%- if last > 500 and last > 3 * med -%}
+{%- set top = (state_attr('sensor.dns_stats_sutala', 'top_clients') or [{}]) | first -%}
+{%- set ip = (top.keys() | list | first) if top else '' -%}
+{{ {'last': last, 'median': med, 'client': client_name(ip) if ip else ''} | tojson }}
+{%- else -%}{}{%- endif -%}
+{%- endif -%}
+{%- endmacro -%}

@@ -139,6 +139,57 @@ sections:
   column_span: 1
   cards:
   - type: heading
+    heading: Cost, estimated
+    icon: mdi:cash
+    heading_style: title
+  - type: custom:plug-cost-card
+    grid_options:
+      columns: full
+    price: sensor.electricity_price_per_kwh
+    devices:
+    - name: Lights
+      icon: mdi:lightbulb-group
+      entity: sensor.lights_cost
+      energy: sensor.lights_energy
+      color: var(--success-color)
+      popup:
+        graphs:
+        - name: Energy per day
+          entities:
+          - sensor.lights_energy
+          stat: change
+          type: bar
+          days: 30
+    - name: Devices
+      icon: mdi:television
+      entity: sensor.devices_cost
+      energy: sensor.estimated_devices_energy
+      color: var(--primary-color)
+      popup:
+        graphs:
+        - name: Energy per day
+          entities:
+          - sensor.estimated_devices_energy
+          stat: change
+          type: bar
+          days: 30
+    - name: Home server
+      icon: mdi:flash
+      entity: sensor.sutala_cost
+      energy: sensor.power_monitor_1_energy
+      color: var(--state-active-color)
+      popup:
+        graphs:
+        - name: Energy per day
+          entities:
+          - sensor.power_monitor_1_energy
+          stat: change
+          type: bar
+          days: 30
+- type: grid
+  column_span: 1
+  cards:
+  - type: heading
     heading: Cost today by device (approx.)
     icon: mdi:cash-clock
     heading_style: title
@@ -166,54 +217,3 @@ sections:
     - {entity: sensor.cost_today_dishwasher, name: Dishwasher, power: sensor.dishwasher_power}
     - {entity: sensor.cost_today_microwave, name: Microwave, power: sensor.microwave_power}
     - {entity: sensor.cost_today_hood, name: Hood, power: sensor.hood_power}
-- type: grid
-  column_span: 1
-  cards:
-  - type: heading
-    heading: Cost, estimated
-    icon: mdi:cash
-    heading_style: title
-  - type: custom:plug-cost-card
-    grid_options:
-      columns: full
-    price: sensor.electricity_price_per_kwh
-    devices:
-    - name: Lights
-      icon: mdi:lightbulb-group
-      entity: sensor.lights_cost
-      energy: sensor.lights_energy
-      color: var(--success-color)
-      popup:
-        graphs:
-        - name: Energy per day
-          entities:
-          - sensor.lights_energy
-          stat: change
-          type: bar
-          days: 30
-    - name: Devices
-      icon: mdi:television
-      entity: sensor.devices_cost
-      energy: sensor.devices_energy
-      color: var(--primary-color)
-      popup:
-        graphs:
-        - name: Energy per day
-          entities:
-          - sensor.estimated_devices_energy
-          stat: change
-          type: bar
-          days: 30
-    - name: Home server
-      icon: mdi:flash
-      entity: sensor.sutala_cost
-      energy: sensor.sutala_energy
-      color: var(--state-active-color)
-      popup:
-        graphs:
-        - name: Energy per day
-          entities:
-          - sensor.power_monitor_1_energy
-          stat: change
-          type: bar
-          days: 30

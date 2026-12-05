@@ -30,12 +30,8 @@ template:
       - name: "WAN Speed"
         unique_id: wan_speed
         state: >-
-          {% set d = states('sensor.office_room_ex3600_t0_download_speed') %}
-          {% set u = states('sensor.office_room_ex3600_t0_upload_speed') %}
-          {% set dm = (d | float(0)) * 0.008192 %}
-          {% set um = (u | float(0)) * 0.008192 %}
-          ↓ {{ dm | round(2 if dm < 1 else 1) }} · ↑ {{ um | round(2 if um < 1 else 1) }} Mb/s
-        availability: "{{ is_number(states('sensor.office_room_ex3600_t0_download_speed')) }}"
+          ↓ {{ states('sensor.internet_download') | float(0) | round(0) | int }} · ↑ {{ states('sensor.internet_upload') | float(0) | round(0) | int }} Mbit/s
+        availability: "{{ is_number(states('sensor.internet_download')) }}"
 
       - name: "WAN Down This Month"
         unique_id: wan_down_this_month
@@ -62,3 +58,27 @@ utility_meter:
   wan_outages_year:
     source: sensor.wan_outages_total
     cycle: yearly
+
+mqtt:
+  sensor:
+    - name: Internet download
+      unique_id: internet_speedtest_download
+      state_topic: sutala/speedtest
+      value_template: "{{ value_json.download }}"
+      unit_of_measurement: Mbit/s
+      device_class: data_rate
+      state_class: measurement
+      json_attributes_topic: sutala/speedtest
+    - name: Internet upload
+      unique_id: internet_speedtest_upload
+      state_topic: sutala/speedtest
+      value_template: "{{ value_json.upload }}"
+      unit_of_measurement: Mbit/s
+      device_class: data_rate
+      state_class: measurement
+    - name: Internet ping
+      unique_id: internet_speedtest_ping
+      state_topic: sutala/speedtest
+      value_template: "{{ value_json.ping }}"
+      unit_of_measurement: ms
+      state_class: measurement

@@ -110,18 +110,20 @@ powercalc:
           standby_power: 0
           fixed:
             power: 2
-        - power_sensor_id: sensor.fridge_power
-          energy_sensor_id: sensor.fridge_energy
-        - power_sensor_id: sensor.hob_power
-          energy_sensor_id: sensor.hob_energy
-        - power_sensor_id: sensor.hood_power
-          energy_sensor_id: sensor.hood_energy
-        - power_sensor_id: sensor.dishwasher_power
-          energy_sensor_id: sensor.dishwasher_energy
-        - power_sensor_id: sensor.oven_power
-          energy_sensor_id: sensor.oven_energy
-        - power_sensor_id: sensor.microwave_power
-          energy_sensor_id: sensor.microwave_energy
+        - create_group: Kitchen appliances
+          entities:
+            - power_sensor_id: sensor.fridge_power
+              energy_sensor_id: sensor.fridge_energy
+            - power_sensor_id: sensor.hob_power
+              energy_sensor_id: sensor.hob_energy
+            - power_sensor_id: sensor.hood_power
+              energy_sensor_id: sensor.hood_energy
+            - power_sensor_id: sensor.dishwasher_power
+              energy_sensor_id: sensor.dishwasher_energy
+            - power_sensor_id: sensor.oven_power
+              energy_sensor_id: sensor.oven_energy
+            - power_sensor_id: sensor.microwave_power
+              energy_sensor_id: sensor.microwave_energy
 
 template:
   - sensor:
@@ -183,7 +185,7 @@ template:
         unit_of_measurement: kr
         state_class: measurement
         state: >-
-          {{ (states('sensor.washer_cost') | float(0) + states('sensor.dryer_cost') | float(0) + states('sensor.sutala_cost') | float(0) + states('sensor.lights_cost') | float(0) + states('sensor.devices_cost') | float(0) + states('sensor.energy_fees_month') | float(0)) | round(2) }}
+          {{ (states('sensor.washer_cost') | float(0) + states('sensor.dryer_cost') | float(0) + states('sensor.sutala_cost') | float(0) + states('sensor.lights_cost') | float(0) + states('sensor.devices_cost') | float(0) + states('sensor.energy_fees_month') | float(0) * now().day / ((now().replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)).day) | round(2) }}
 
       - name: "Energy Fees Month"
         unique_id: energy_fees_month

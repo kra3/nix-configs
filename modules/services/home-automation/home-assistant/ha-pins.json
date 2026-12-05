@@ -109,6 +109,13 @@
       "kind": "zip",
       "asset": "watchman.zip",
       "hash": "sha256-UDWLWf310xc7FpDO24EmUcF98rYlkjKaDnKVXFRF9cI="
+    },
+    "zyxel_ex3301": {
+      "repo": "ignaci0/ha-zyxel-ex3301",
+      "version": "v1.2.2",
+      "kind": "tree",
+      "subpath": "custom_components/zyxel_ex3301",
+      "hash": "sha256-FWpzb+xQ9kVW6+tqHCcbeAE3k4kPunq5y0URgwwUuyQ="
     }
   },
   "frontend": {

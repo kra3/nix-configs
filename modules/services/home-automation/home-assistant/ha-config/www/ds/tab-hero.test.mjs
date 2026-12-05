@@ -149,3 +149,30 @@ test("tone colours are theme variables", () => {
 test("health hero with only active energy still has a sentence", () => {
   assert.equal(healthHero(hs("unknown", "unknown", "120"), HC).sentence, "120 active kcal so far.");
 });
+
+import { checksHero } from "./tab-hero.js";
+
+test("checksHero: all clear uses the ok sentence and no tone", () => {
+  const m = checksHero({ "binary_sensor.wan": { state: "on" }, "sensor.disk": { state: "40" } }, { ok: "All systems normal.", checks: [{ entity: "binary_sensor.wan", name: "Internet", ok: ["on"] }, { entity: "sensor.disk", name: "Disk", above: 85 }] });
+  assert.equal(m.sentence, "All systems normal.");
+  assert.equal(m.tone, "none");
+  assert.deepEqual(m.chips, []);
+});
+
+test("checksHero: failing checks lead the sentence, worst tone first", () => {
+  const states = { "binary_sensor.wan": { state: "off" }, "sensor.disk": { state: "91.4" }, "sensor.req": { state: "2" } };
+  const m = checksHero(states, { checks: [
+    { entity: "sensor.req", name: "Requests", above: 0, text: "{v} requests waiting", tone: "info" },
+    { entity: "sensor.disk", name: "Disk", above: 85, text: "disk {v} % full" },
+    { entity: "binary_sensor.wan", name: "Internet", ok: ["on"], text: "internet offline", tone: "error" },
+  ] });
+  assert.equal(m.sentence, "Internet offline, disk 91 % full and 1 more.");
+  assert.equal(m.tone, "error");
+  assert.deepEqual(m.chips.map((c) => c.text), ["Internet offline", "Disk 91 % full", "2 requests waiting"]);
+});
+
+test("checksHero: a missing sensor counts as not reporting", () => {
+  const m = checksHero({ "sensor.x": { state: "unavailable" } }, { checks: [{ entity: "sensor.x", name: "Powerline", ok: ["off"] }] });
+  assert.equal(m.sentence, "Powerline not reporting.");
+  assert.equal(m.tone, "error");
+});

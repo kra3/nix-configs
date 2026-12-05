@@ -37,6 +37,7 @@
     flakeModules.nixos.profiles-media-reading-server
     flakeModules.nixos.profiles-media-reading-acquire
     flakeModules.nixos.profiles-media-streaming-server
+    flakeModules.nixos.services-speedtest
     flakeModules.nixos.services-system-nix-allow-unfree
     flakeModules.nixos.services-system-nix-autoupgrade
     flakeModules.nixos.services-system-surasa-autodeploy

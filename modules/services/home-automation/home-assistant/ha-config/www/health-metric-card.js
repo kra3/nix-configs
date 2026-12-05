@@ -1,5 +1,5 @@
 // Compact health metric card: headline value, delta chip, sparkline and optional sub-metrics.
-import { drill, moreInfo } from "./ds/dom.js?v=77";
+import { drill, moreInfo } from "./ds/dom.js?v=80";
 
 const MINUS = "−";
 
@@ -235,6 +235,51 @@ function todaySvg(m, color, now, opts = {}) {
   return `<svg class="hmc-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${out}</svg>`;
 }
 
+// Edge-to-edge area chart for tile mode; stretched to the tile width.
+function tileArea(series, color) {
+  const W = 420;
+  const H = 64;
+  if (series.length < 2) return "";
+  const t0 = series[0].t;
+  const span = series[series.length - 1].t - t0 || 1;
+  const vals = series.map((p) => p.v);
+  let lo = Math.min(...vals);
+  let hi = Math.max(...vals);
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const pts = series.map((p) => [((p.t - t0) / span) * (W - 6), 8 + (1 - (p.v - lo) / (hi - lo)) * (H - 16)]);
+  const d = smoothPath(pts);
+  const e = pts[pts.length - 1];
+  return (
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${color}" stop-opacity="0.38"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>` +
+    `<path d="${d}L${e[0].toFixed(1)},${H}L0,${H}Z" fill="url(#tg)"/>` +
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
+    `<path d="M${e[0].toFixed(1)},${e[1].toFixed(1)}h0" stroke="${color}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`
+  );
+}
+
+// Several series on one shared scale, lines only; for tiles that compare pools or devices.
+function tileLines(list) {
+  const W = 420;
+  const H = 64;
+  const all = list.flatMap((l) => l.pts);
+  if (all.length < 2) return "";
+  const t0 = Math.min(...all.map((p) => p.t));
+  const span = Math.max(...all.map((p) => p.t)) - t0 || 1;
+  let lo = Math.min(...all.map((p) => p.v));
+  let hi = Math.max(...all.map((p) => p.v));
+  if (hi === lo) { hi += 1; lo -= 1; }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` + list.filter((l) => l.pts.length > 1).map((l, i) => {
+    const pts = l.pts.map((p) => [((p.t - t0) / span) * (W - 6), 8 + (1 - (p.v - lo) / (hi - lo)) * (H - 16)]);
+    const e = pts[pts.length - 1];
+    const d = smoothPath(pts);
+    return `<defs><linearGradient id="tl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l.color}" stop-opacity="0.3"/><stop offset="1" stop-color="${l.color}" stop-opacity="0"/></linearGradient></defs>` +
+      `<path d="${d}L${e[0].toFixed(1)},${H}L${pts[0][0].toFixed(1)},${H}Z" fill="url(#tl${i})"/>` +
+      `<path d="${d}" fill="none" stroke="${l.color}" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
+      `<path d="M${e[0].toFixed(1)},${e[1].toFixed(1)}h0" stroke="${l.color}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  }).join("") + `</svg>`;
+}
+
 function ringSvg(score, size) {
   const r = size / 2 - 5;
   const c = 2 * Math.PI * r;
@@ -363,6 +408,8 @@ function collapseRuns(series) {
   for (const p of series) {
     if (!out.length || Math.abs(p.v - out[out.length - 1].v) > 1e-9) out.push(p);
   }
+  const last = series[series.length - 1];
+  if (last && out[out.length - 1] !== last) out.push(last);
   return out;
 }
 
@@ -448,8 +495,7 @@ function arrowSvg(dir) {
 }
 
 // Sparkline in a 140x52 box. type: "line" (dots on a polyline) or "bar" (one slot per day).
-function sparkSvg(series, type, days, color) {
-  const W = 140;
+function sparkSvg(series, type, days, color, W = 140) {
   const H = 52;
   const pad = 6;
   const vals = series.map((p) => p.v);
@@ -586,6 +632,35 @@ const STYLE = `
   .row .chip { margin-top: 0; padding: 1px 8px 1px 4px; font-size: 12px; }
   .row .chip svg { width: 12px; height: 12px; }
   .row .meta svg { width: 16px; height: 16px; }
+  .tile { box-sizing: border-box; height: 100%; }
+  ha-card:has(.tile) { height: 100%; }
+  .tile { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .tile .tl { font-size: 12px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--secondary-text-color); }
+  .tile .value { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .tile .unit { font-size: 13px; }
+  .tile .alt { margin-left: 8px; font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .tile .hero, .tile .hero * { line-height: 28px; }
+  ha-card:has(.tile) { overflow: hidden; }
+  .tile { padding: 16px 16px 0; }
+  .tile .rs { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ttop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .ttop > div { min-width: 0; }
+  .tring { position: relative; flex: none; width: 44px; height: 44px; }
+  .tring svg { width: 44px; height: 44px; transform: rotate(-90deg); }
+  .tile { container-type: inline-size; }
+  .tring .rv { display: none; position: absolute; inset: 0; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tc); }
+  @container (max-width: 250px) { .tile.rows .tring { display: none; } .tile .alt, .tring ha-icon { display: none; } .tring .rv { display: grid; } }
+  .tring ha-icon { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; --mdc-icon-size: 20px; color: var(--tc); }
+  .prows { display: grid; gap: 4px; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .prow { display: grid; grid-template-columns: 38px minmax(24px, 1fr) 34px auto; align-items: center; gap: 8px; }
+  .prow b { text-align: right; }
+  .pb { height: 6px; border-radius: 3px; background: var(--divider-color); overflow: hidden; }
+  .pb i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+  .pf { color: var(--secondary-text-color); white-space: nowrap; }
+  .ttop > div:first-child { flex: 1; min-width: 0; }
+  .tile .cap { margin-top: auto; padding-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+  .tarea { margin: 2px -16px 0; }
+  .tarea svg { display: block; width: 100%; height: 56px; }
   .score { font-weight: 600; color: var(--c); }
 `;
 
@@ -656,11 +731,13 @@ class HealthMetricCard extends HTMLElement {
 
   getCardSize() {
     if (this._config && this._config.compact) return 1;
+    if (this._config && this._config.tile) return 3;
     return this._config && this._config.items.length ? 4 : 3;
   }
 
   getGridOptions() {
     if (this._config && this._config.compact) return { columns: 12, min_columns: 3 };
+    if (this._config && this._config.tile) return { columns: 6, min_columns: 3 };
     return { columns: 6, min_columns: 3 };
   }
 
@@ -694,7 +771,8 @@ class HealthMetricCard extends HTMLElement {
     const now = spec.end ? new Date(new Date(spec.end).getFullYear(), new Date(spec.end).getMonth(), new Date(spec.end).getDate() + 1) : new Date();
     const last = spec.end ? new Date(spec.end) : now;
     const monthly = spec.period === "month";
-    const start = monthly ? new Date(last.getFullYear(), last.getMonth() - (spec.months - 1), 1) : new Date(last.getFullYear(), last.getMonth(), last.getDate() - (days - 1));
+    const hourly = spec.period === "hour";
+    const start = hourly ? new Date(now.getTime() - (spec.hours || 24) * 3600000) : monthly ? new Date(last.getFullYear(), last.getMonth() - (spec.months - 1), 1) : new Date(last.getFullYear(), last.getMonth(), last.getDate() - (days - 1));
     const st = hass.states[entityId];
     let source = spec.source || "auto";
     if (source === "auto" || monthly) source = monthly || (st && st.attributes.state_class) ? "statistics" : "history";
@@ -706,7 +784,7 @@ class HealthMetricCard extends HTMLElement {
           start_time: start.toISOString(),
           end_time: now.toISOString(),
           statistic_ids: [entityId],
-          period: monthly ? "month" : "day",
+          period: monthly ? "month" : hourly ? "hour" : "day",
           types: stat === "reading" ? ["min", "max"] : [stat === "last" ? "mean" : stat],
         });
         const rows = res[entityId] || [];
@@ -718,7 +796,7 @@ class HealthMetricCard extends HTMLElement {
       } catch (e) {
         pts = [];
       }
-      if (!pts.length && !monthly) source = "history";
+      if (!pts.length && !monthly && !hourly) source = "history";
     }
     if (source === "history") {
       const res = await hass.callWS({
@@ -763,6 +841,7 @@ class HealthMetricCard extends HTMLElement {
     const c = this._config;
     const jobs = [
       this._series(c.entity, c.chart).then((s) => (this._data.main = c.chart.type === "bar" ? s : collapseRuns(s))),
+      ...(c.rows || []).map((r, i) => this._series(r.entity, c.chart).then((s) => (this._data["row" + i] = collapseRuns(s)))),
       ...c.items.map((it, i) =>
         this._itemSeries(it).then((s) => (this._data["item" + i] = collapseRuns(s)))
       ),
@@ -941,7 +1020,7 @@ class HealthMetricCard extends HTMLElement {
 
     const date = c.show_date === false ? "" : this._metaDate();
     const chev = `<span class="meta"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
-    if (c.compact) {
+    if (c.compact || c.tile) {
       const rs = [...subs];
       for (const it of c.items) {
         const ist = this._hass.states[it.entity];
@@ -956,6 +1035,63 @@ class HealthMetricCard extends HTMLElement {
       const sc = this._data.score;
       if (sc !== undefined && sc !== null) rs.unshift(`<span class="score" style="--c:${TONE_COLOR[scoreTone(sc)]}">Score ${sc}</span>`);
       if (date) rs.push(date);
+      if (c.tile) {
+        const lbl = c.name || (st && st.attributes.friendly_name) || "";
+        const sub = rs.filter((x) => x !== date);
+        const g = c.gauge;
+        const gsrc = g && (g.entity || [].concat(c.secondary || [])[0]?.entity || c.entity);
+        const num = (e) => parseFloat(this._hass.states[e]?.state);
+        const rows = c.rows || [];
+        const gv = !g ? NaN : rows.length ? Math.max(...rows.map((r) => num(r.entity))) : num(gsrc);
+        const tone = !isFinite(gv) ? "" : gv >= g.crit ? "bad" : gv >= g.warn ? "mid" : "good";
+        const tc = tone ? TONE_COLOR[tone] : accent;
+        const line = tone === "mid" || tone === "bad" ? tc : accent;
+        const ring = isFinite(gv)
+          ? `<div class="tring" style="--tc:${tc}"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--divider-color)" stroke-width="4"/>` +
+            `<circle cx="22" cy="22" r="19" fill="none" stroke="${tc}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(119.4 * Math.max(0, Math.min(gv, 100)) / 100).toFixed(1)} 119.4"/></svg>` +
+            `${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}<span class="rv">${Math.round(gv)}</span></div>`
+          : "";
+        let cap = "";
+        if (rows.length) cap = `${c.chart.days || 7} days \u00b7 used`;
+        else if (main.length > 1) {
+          const f = (v) => { const m = this._formatMain(v); return `${m.text} ${m.unit}`.replace(/\s+/g, " ").trim(); };
+          if (c.chart.period === "hour") {
+            const pk = main.reduce((a, b) => (b.v > a.v ? b : a));
+            const at = new Date(pk.t).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+            cap = `${c.chart.hours || 24} h \u00b7 busiest hour ${at}, ${f(pk.v)} avg`;
+          } else {
+            const dv = main[main.length - 1].v - main[0].v;
+            const m = this._formatMain(Math.abs(dv));
+            cap = `${c.chart.days || 7} days \u00b7 ${c.chart.title ? `${c.chart.title} ` : ""}${dv < 0 ? MINUS : "+"}${m.text} ${m.unit}`.replace(/\s+/g, " ").trim();
+          }
+        }
+        const pct = (v) => (isFinite(v) ? `${Math.round(v)} %` : "\u2013");
+        const rowColor = (r, i) => r.color || PALETTE[i % PALETTE.length];
+        const body = rows.length
+          ? `<div class="prows">${rows.map((r, i) => {
+              const u = num(r.entity);
+              const f = num(r.frag);
+              const ft = f >= (r.frag_crit ?? 70) ? "bad" : f >= (r.frag_warn ?? 50) ? "mid" : "";
+              return `<div class="prow"><span>${r.name}</span><span class="pb"><i style="width:${isFinite(u) ? Math.min(u, 100) : 0}%;background:${rowColor(r, i)}"></i></span><b>${pct(u)}</b>` +
+                `<span class="pf"${ft ? ` style="color:${TONE_COLOR[ft]}"` : ""}>frag ${pct(f)}</span></div>`;
+            }).join("")}</div>`
+          : `<div class="hero">${heroHtml}</div>${sub.length ? `<div class="rs">${sub.join(" \u00b7 ")}</div>` : ""}`;
+        const tint = line !== accent ? `;background:color-mix(in srgb, ${tc} 12%, var(--ha-card-background, var(--card-background-color)))` : "";
+        const thtml =
+          `<style>${STYLE}</style><ha-card style="--accent:${accent}${tint}">` +
+          `<div class="card tile${rows.length ? " rows" : ""}" role="button" tabindex="0"><div class="ttop"><div><div class="tl">${lbl}</div>${body}</div>${ring}</div>` +
+          `${cap ? `<div class="cap">${cap}</div>` : ""}<div class="tarea">${rows.length ? tileLines(rows.map((r, i) => ({ pts: this._data["row" + i] || [], color: rowColor(r, i) }))) : tileArea(main, line)}</div></div></ha-card>`;
+        if (thtml !== this._html) {
+          this._html = thtml;
+          this.shadowRoot.innerHTML = thtml;
+          const el = this.shadowRoot.querySelector(".card");
+          el.addEventListener("click", () => this._tap());
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this._tap(); }
+          });
+        }
+        return;
+      }
       const chip = /class="chip (good|bad)/.test(under) ? under.replace(/<div class="sub">[\s\S]*<\/div>$/, "") : "";
       const rhtml =
         `<style>${STYLE}</style><ha-card style="--accent:${accent}">` +

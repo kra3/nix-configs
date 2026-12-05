@@ -981,7 +981,7 @@ class HealthMetricCard extends HTMLElement {
           const el = this.shadowRoot.querySelector(".card");
           el.addEventListener("click", () => this._tap());
           el.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") this._tap();
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this._tap(); }
           });
         }
         return;

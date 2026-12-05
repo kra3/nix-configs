@@ -1,6 +1,6 @@
-import { sheet, tokens } from "./tokens.js?v=77";
-import { primitives } from "./primitives.js?v=77";
-import { SEVERITY, mount } from "./dom.js?v=77";
+import { sheet, tokens } from "./tokens.js?v=80";
+import { primitives } from "./primitives.js?v=80";
+import { SEVERITY, mount } from "./dom.js?v=80";
 
 const own = sheet(`
 :host { display: block; }

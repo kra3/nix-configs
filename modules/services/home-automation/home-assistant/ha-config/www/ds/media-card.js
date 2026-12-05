@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=77";
-import { primitives } from "./primitives.js?v=77";
-import { mount } from "./dom.js?v=77";
-import { clock, dayIn } from "./time.js?v=77";
-import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, brandColor, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=77";
+import { sheet, tokens } from "./tokens.js?v=80";
+import { primitives } from "./primitives.js?v=80";
+import { mount } from "./dom.js?v=80";
+import { clock, dayIn } from "./time.js?v=80";
+import { orderPlayers, defaultTarget, mergeEvents, mergeRecent, mergeResume, resumeSource, pickSession, pickTvSession, brandColor, isId, ymdIn, startMs, stepVolume, volFromY, swipeDir, supports, letterIndex, extraPlayers, FILTERS, searchTypes, parseSearch, unwrap, parseTracks, parseAlbums, DETAIL, detailArgs, upNextItems, isCompact, teaserOpen, pushRecent, favOnly, pickLast, itemSub, groupPlayers, SEARCH_TABS, ALBUM_TYPES, sortsFor, libQuery, nowPlaying, progress, sessionNowPlaying } from "./media.js?v=80";
 
 const own = sheet(`
 :host { display: block; }
@@ -182,6 +182,7 @@ const CAL_ICON = { radarr: "mdi:movie-open", sonarr: "mdi:television-classic" };
 const cap = (x) => (x ? x[0].toUpperCase() + x.slice(1) : "");
 const listsKey = (e) => `media-card:lists:${e}`;
 const live = (s) => s?.state === "playing" || s?.state === "paused";
+const shown = (p, s) => live(s) || (!!p.apps && !!s && !["off", "standby", "unavailable", "unknown"].includes(s.state));
 const TARGET = "media-card:target";
 const SEARCHES = "media-card:searches";
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } } };
@@ -340,7 +341,7 @@ class MediaCard extends HTMLElement {
   }
 
   _renderCompact() {
-    const act = orderPlayers(this._players, this._hass.states).filter((p) => live(this._s(p.entity)));
+    const act = orderPlayers(this._players, this._hass.states).filter((p) => shown(p, this._s(p.entity)));
     this.hidden = !act.length;
     this._wrap.replaceChildren(...(act.length ? [this._compactTile(act)] : []));
   }
@@ -360,7 +361,7 @@ class MediaCard extends HTMLElement {
         art = x.art || art;
       }
       const ap = (p.apps || []).find((x) => x.source === np.app);
-      const t = h("div", `npt${art ? "" : " brand-glow"}${s.state === "paused" ? " paused" : ""}`);
+      const t = h("div", `npt${art ? "" : " brand-glow"}${s.state !== "playing" ? " paused" : ""}`);
       t.style.setProperty("--brand", np.brand);
       if (art) { const bd = h("div", "bd"); bd.style.backgroundImage = `url("${art}")`; t.append(bd); }
       const pic = h("div", `pic${art ? "" : " ap"}`);

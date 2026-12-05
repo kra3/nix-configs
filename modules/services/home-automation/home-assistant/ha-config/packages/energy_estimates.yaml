@@ -183,7 +183,7 @@ template:
         unit_of_measurement: kr
         state_class: measurement
         state: >-
-          {{ (states('sensor.washer_cost') | float(0) + states('sensor.dryer_cost') | float(0) + states('sensor.sutala_cost') | float(0) + states('sensor.lights_cost') | float(0) + states('sensor.devices_cost') | float(0) + states('sensor.energy_fees_month') | float(0)) | round(2) }}
+          {{ (states('sensor.washer_cost') | float(0) + states('sensor.dryer_cost') | float(0) + states('sensor.sutala_cost') | float(0) + states('sensor.lights_cost') | float(0) + states('sensor.devices_cost') | float(0) + states('sensor.energy_fees_month') | float(0) * now().day / ((now().replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)).day) | round(2) }}
 
       - name: "Energy Fees Month"
         unique_id: energy_fees_month

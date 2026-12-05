@@ -1,4 +1,4 @@
-import { clock } from "./time.js?v=77";
+import { clock } from "./time.js?v=80";
 const GONE = ["unknown", "unavailable", "", undefined, null];
 const TONES = { success: "var(--success-color)", warning: "var(--warning-color)", error: "var(--error-color)", info: "var(--info-color)" };
 const num = (s) => (s && !GONE.includes(s.state) && isFinite(s.state) ? Number(s.state) : null);
@@ -114,5 +114,33 @@ export const climateHero = (states, cfg) => {
     tone: tone !== "none" ? tone : airOut ? "info" : "none",
     sentence: [comfort, vent].filter(Boolean).join(" ").replace(/ \+(\d+)\b/g, " and $1 more"),
     chips,
+  };
+};
+
+const checkFails = (c, s) => {
+  const v = num(s);
+  if (c.ok) return !c.ok.includes(s.state);
+  if (c.bad) return c.bad.includes(s.state);
+  if (c.above != null) return v != null && v > c.above;
+  return c.below != null && v != null && v < c.below;
+};
+
+export const checksHero = (states, cfg) => {
+  const bad = [];
+  for (const c of cfg.checks) {
+    const s = states[c.entity];
+    const gone = !s || GONE.includes(s.state);
+    if (!gone && !checkFails(c, s)) continue;
+    const v = num(s);
+    const text = gone ? `${c.name} not reporting` : (c.text || `${c.name} {state}`).replace("{state}", s.state).replace("{v}", v == null ? s.state : Math.round(v).toLocaleString("en-US"));
+    bad.push({ raw: text, text: `${text[0].toUpperCase()}${text.slice(1)}`, tone: gone ? "error" : c.tone || "warning", icon: c.icon || "mdi:alert-circle-outline", entity: c.entity });
+  }
+  bad.sort((a, b) => RANK[b.tone] - RANK[a.tone]);
+  const words = bad.map((b) => b.raw);
+  const lead = words.length > 2 ? `${words.slice(0, 2).join(", ")} and ${words.length - 2} more` : words.join(" and ");
+  return {
+    sentence: bad.length ? `${lead[0].toUpperCase()}${lead.slice(1)}.` : cfg.ok || "All clear.",
+    tone: worst(bad.map((b) => b.tone)),
+    chips: bad,
   };
 };

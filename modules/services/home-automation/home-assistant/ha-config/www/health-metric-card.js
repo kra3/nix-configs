@@ -1,5 +1,5 @@
 // Compact health metric card: headline value, delta chip, sparkline and optional sub-metrics.
-import { drill, moreInfo } from "./ds/dom.js?v=77";
+import { drill, moreInfo } from "./ds/dom.js?v=80";
 
 const MINUS = "−";
 
@@ -448,8 +448,7 @@ function arrowSvg(dir) {
 }
 
 // Sparkline in a 140x52 box. type: "line" (dots on a polyline) or "bar" (one slot per day).
-function sparkSvg(series, type, days, color) {
-  const W = 140;
+function sparkSvg(series, type, days, color, W = 140) {
   const H = 52;
   const pad = 6;
   const vals = series.map((p) => p.v);
@@ -586,6 +585,16 @@ const STYLE = `
   .row .chip { margin-top: 0; padding: 1px 8px 1px 4px; font-size: 12px; }
   .row .chip svg { width: 12px; height: 12px; }
   .row .meta svg { width: 16px; height: 16px; }
+  .tile { box-sizing: border-box; height: 100%; }
+  ha-card:has(.tile) { height: 100%; }
+  .tile { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .tile .tl { font-size: 12px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--secondary-text-color); }
+  .tile .value { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .tile .unit { font-size: 13px; }
+  .tile .alt { margin-left: 8px; font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .tile .tspark { margin: 4px 0; }
+  .tile .tspark svg { width: 100%; height: 40px; display: block; }
+  .tile .rs { font-size: 12px; color: var(--secondary-text-color); }
   .score { font-weight: 600; color: var(--c); }
 `;
 
@@ -656,11 +665,13 @@ class HealthMetricCard extends HTMLElement {
 
   getCardSize() {
     if (this._config && this._config.compact) return 1;
+    if (this._config && this._config.tile) return 3;
     return this._config && this._config.items.length ? 4 : 3;
   }
 
   getGridOptions() {
     if (this._config && this._config.compact) return { columns: 12, min_columns: 3 };
+    if (this._config && this._config.tile) return { columns: 6, min_columns: 3 };
     return { columns: 6, min_columns: 3 };
   }
 
@@ -694,7 +705,8 @@ class HealthMetricCard extends HTMLElement {
     const now = spec.end ? new Date(new Date(spec.end).getFullYear(), new Date(spec.end).getMonth(), new Date(spec.end).getDate() + 1) : new Date();
     const last = spec.end ? new Date(spec.end) : now;
     const monthly = spec.period === "month";
-    const start = monthly ? new Date(last.getFullYear(), last.getMonth() - (spec.months - 1), 1) : new Date(last.getFullYear(), last.getMonth(), last.getDate() - (days - 1));
+    const hourly = spec.period === "hour";
+    const start = hourly ? new Date(now.getTime() - (spec.hours || 24) * 3600000) : monthly ? new Date(last.getFullYear(), last.getMonth() - (spec.months - 1), 1) : new Date(last.getFullYear(), last.getMonth(), last.getDate() - (days - 1));
     const st = hass.states[entityId];
     let source = spec.source || "auto";
     if (source === "auto" || monthly) source = monthly || (st && st.attributes.state_class) ? "statistics" : "history";
@@ -706,7 +718,7 @@ class HealthMetricCard extends HTMLElement {
           start_time: start.toISOString(),
           end_time: now.toISOString(),
           statistic_ids: [entityId],
-          period: monthly ? "month" : "day",
+          period: monthly ? "month" : hourly ? "hour" : "day",
           types: stat === "reading" ? ["min", "max"] : [stat === "last" ? "mean" : stat],
         });
         const rows = res[entityId] || [];
@@ -718,7 +730,7 @@ class HealthMetricCard extends HTMLElement {
       } catch (e) {
         pts = [];
       }
-      if (!pts.length && !monthly) source = "history";
+      if (!pts.length && !monthly && !hourly) source = "history";
     }
     if (source === "history") {
       const res = await hass.callWS({
@@ -865,7 +877,7 @@ class HealthMetricCard extends HTMLElement {
       ? `<div class="empty">No data yet</div>`
       : type === "line" && main.length < 2
         ? ""
-        : sparkSvg(main, type, c.chart.days || 7, accent);
+        : sparkSvg(main, type, c.chart.days || 7, accent, c.tile ? 420 : 140);
 
     const itemHtml = c.items
       .map((it, i) => {
@@ -941,7 +953,7 @@ class HealthMetricCard extends HTMLElement {
 
     const date = c.show_date === false ? "" : this._metaDate();
     const chev = `<span class="meta"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
-    if (c.compact) {
+    if (c.compact || c.tile) {
       const rs = [...subs];
       for (const it of c.items) {
         const ist = this._hass.states[it.entity];
@@ -956,6 +968,24 @@ class HealthMetricCard extends HTMLElement {
       const sc = this._data.score;
       if (sc !== undefined && sc !== null) rs.unshift(`<span class="score" style="--c:${TONE_COLOR[scoreTone(sc)]}">Score ${sc}</span>`);
       if (date) rs.push(date);
+      if (c.tile) {
+        const lbl = c.name || (st && st.attributes.friendly_name) || "";
+        const sub = rs.filter((x) => x !== date);
+        const thtml =
+          `<style>${STYLE}</style><ha-card style="--accent:${accent}">` +
+          `<div class="card tile" role="button" tabindex="0"><div class="tl">${lbl}</div><div class="hero">${heroHtml}</div>` +
+          `<div class="tspark">${spark}</div>${sub.length ? `<div class="rs">${sub.join(" \u00b7 ")}</div>` : ""}</div></ha-card>`;
+        if (thtml !== this._html) {
+          this._html = thtml;
+          this.shadowRoot.innerHTML = thtml;
+          const el = this.shadowRoot.querySelector(".card");
+          el.addEventListener("click", () => this._tap());
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this._tap(); }
+          });
+        }
+        return;
+      }
       const chip = /class="chip (good|bad)/.test(under) ? under.replace(/<div class="sub">[\s\S]*<\/div>$/, "") : "";
       const rhtml =
         `<style>${STYLE}</style><ha-card style="--accent:${accent}">` +

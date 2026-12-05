@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.ghostfolio = {
         containerConfig = {
-          image = "docker.io/ghostfolio/ghostfolio:3.101.0@sha256:e23dd1e608986e23365a5e6a357c3ad049c8e11343390449f6798dd54704cb2e";
+          image = "docker.io/ghostfolio/ghostfolio:3.102.0@sha256:1a4b3fb13239eea2f4866fcfaf62e70958cdf621d2b8c2116430c79e59d3afa8";
           healthCmd = "i=0; while [ $i -lt 12 ]; do curl -sf http://localhost:3333/api/v1/health && exit 0; sleep 2; i=$((i+1)); done; exit 1";
           healthOnFailure = "none";
           healthInterval = "60s";

@@ -1,0 +1,84 @@
+- id: voice_whats_open
+  alias: Voice · what is open
+  description: Answers which doors and windows are open, naming any contact it cannot read.
+  triggers:
+  - trigger: conversation
+    command:
+    - "what('s| is) open"
+    - "(is anything|are any (doors|windows)) open"
+  actions:
+  - set_conversation_response: >-
+      {%- set contacts = {
+        'binary_sensor.front_door_open': 'Front Door',
+        'binary_sensor.hallway_door_contact_contact': 'Hallway Door',
+        'binary_sensor.patio_door_contact_contact': 'Patio Door',
+        'binary_sensor.living_room_window_left_contact_contact': 'Living Room Window (L)',
+        'binary_sensor.living_room_window_right_contact_contact': 'Living Room Window (R)',
+        'binary_sensor.bedroom_window_left_contact_contact': 'Bedroom Window (L)',
+        'binary_sensor.bedroom_window_right_contact_contact': 'Bedroom Window (R)',
+        'binary_sensor.kitchen_dining_window_left_contact_contact': 'Kitchen Dining Window'
+      } -%}
+      {%- set ns = namespace(bad=[]) -%}
+      {%- for entity, label in contacts.items() if states(entity) in ['unknown', 'unavailable'] -%}
+        {%- set ns.bad = ns.bad + [label] -%}
+      {%- endfor -%}
+      {%- set summary = 'binary_sensor.house_exits_open_status' -%}
+      {%- if states(summary) in ['unknown', 'unavailable'] -%}
+        I can't tell what is open right now.
+      {%- else -%}
+        {%- set open = state_attr(summary, 'open_names') -%}
+        {%- if open %}Open: {{ open }}.{% elif not ns.bad %}Everything is closed.{% endif -%}
+        {%- if ns.bad %} I can't read: {{ ns.bad | join(', ') }}.{% endif -%}
+      {%- endif -%}
+  mode: parallel
+
+- id: voice_laundry
+  alias: Voice · laundry status
+  description: Answers the state of the washer and the dryer.
+  triggers:
+  - trigger: conversation
+    command:
+    - "is the (laundry|washing|washer|washing machine|dryer) (done|finished)"
+    - "[what is the] laundry status"
+  actions:
+  - set_conversation_response: >-
+      {%- set washer = states('sensor.washer_status') -%}
+      {%- set dryer = states('sensor.dryer_status') -%}
+      Washer: {{ 'unknown' if washer in ['unknown', 'unavailable', 'Unknown'] else washer }}
+      {%- if washer == 'Running' %}, {{ states('sensor.washer_phase') }}{% endif %}. Dryer: {{ 'unknown' if dryer in ['unknown', 'unavailable', 'Unknown'] else dryer }}
+      {%- if dryer == 'Running' %}, {{ states('sensor.dryer_phase') }}{% endif %}.
+  mode: parallel
+
+- id: voice_temperature
+  alias: Voice · room temperature
+  description: Answers the temperature of one room or the house average.
+  triggers:
+  - trigger: conversation
+    command:
+    - "[what('s| is)] [the] temperature (in|of) [the] {room}"
+    - "how (warm|cold|hot) is [it in] [the] {room}"
+    - "[what('s| is)] [the] {room} temperature"
+  actions:
+  - set_conversation_response: >-
+      {%- set rooms = {
+        'bedroom': 'sensor.bedroom_occupancy_temperature',
+        'livingroom': 'sensor.living_room_occupancy_temperature',
+        'kitchen': 'sensor.hue_pir_kitchen_temperature',
+        'hallway': 'sensor.hue_pir_hallway_temperature',
+        'hall': 'sensor.hue_pir_hallway_temperature',
+        'bathroom': 'sensor.bathroom_occupancy_temperature',
+        'toilet': 'sensor.toilet_occupancy_temperature',
+        'laundry': 'sensor.laundry_occupancy_temperature',
+        'laundryroom': 'sensor.laundry_occupancy_temperature',
+        'house': 'sensor.average_temperature'
+      } -%}
+      {%- set said = trigger.slots.room | lower | trim(' ?.!') -%}
+      {%- set key = said | replace(' ', '') -%}
+      {%- if key not in rooms -%}
+        I know these rooms: bedroom, living room, kitchen, hallway, bathroom, toilet, laundry room and house.
+      {%- elif not is_number(states(rooms[key])) -%}
+        The {{ said }} temperature is unavailable.
+      {%- else -%}
+        The {{ said }} is {{ states(rooms[key]) | float | round(1) }} degrees.
+      {%- endif -%}
+  mode: parallel

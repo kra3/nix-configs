@@ -144,7 +144,7 @@
         id: stopped
       - condition: state
         entity_id: alarm_control_panel.vasudha_secure
-        state: [armed_away, armed_vacation]
+        state: [armed_away, armed_vacation, armed_custom_bypass]
       sequence:
       - action: switch.turn_on
         target:

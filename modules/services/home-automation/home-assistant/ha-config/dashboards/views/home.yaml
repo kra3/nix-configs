@@ -95,7 +95,9 @@ sections:
               armed_home:
                 hide: true
               armed_custom_bypass:
-                hide: true
+                button_label: Pets
+                button_icon: mdi:paw
+                state_label: Armed with pets
       - &act_hall
         name: Hallway light
         icon: mdi:lightbulb-on-outline

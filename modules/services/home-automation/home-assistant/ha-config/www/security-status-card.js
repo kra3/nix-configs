@@ -12,7 +12,7 @@ const ALARM = {
   armed_night: ["mdi:shield-moon", "Armed night"],
   armed_home: ["mdi:shield-home", "Armed home"],
   armed_vacation: ["mdi:shield-airplane", "Armed vacation"],
-  armed_custom_bypass: ["mdi:shield-half-full", "Armed"],
+  armed_custom_bypass: ["mdi:paw", "Armed with pets"],
   arming: ["mdi:shield-sync", "Arming"],
   pending: ["mdi:shield-alert", "Pending"],
   triggered: ["mdi:bell-ring", "Triggered"],
@@ -53,7 +53,7 @@ function secModel(states, areaOf, now, cfg) {
   const lock = lk ? { id: lk.entity_id, state: lk.state } : null;
   const unlocked = locks.filter((s) => ["unlocked", "open", "jammed"].includes(s.state)).map((s) => ({ id: s.entity_id, name: name(s), state: s.state }));
   const dead = [...openings, ...locks].filter((s) => GONE.includes(s.state)).map((s) => ({ id: s.entity_id, name: name(s) }));
-  const awayStates = ["armed_away", "armed_vacation"];
+  const awayStates = ["armed_away", "armed_vacation", "armed_custom_bypass"];
   const away = awayStates.includes((states[cfg.alarm] || {}).state) || (!cfg.alarm && awayStates.includes((all.find((s) => s.entity_id.startsWith("alarm_control_panel.")) || {}).state));
   const people = all
     .filter((s) => /^binary_sensor\..*_person_occupancy$/.test(s.entity_id) && !!states["camera." + s.entity_id.slice(14, -17)] !== away && s.state === "on")
@@ -287,7 +287,7 @@ class SecurityStatusCard extends HTMLElement {
     if (open.length) {
       card = document.createElement("div");
       card.className = "ssc-force";
-      card.innerHTML = `<h3>Arm with sensors open?</h3><p>${open.map((o) => esc(o.name)).join(", ")} will be bypassed.</p><input type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="err"></div><div class="row"><button data-mode="night">Night</button><button data-mode="away">Away</button><button data-mode="vacation">Vacation</button></div>`;
+      card.innerHTML = `<h3>Arm with sensors open?</h3><p>${open.map((o) => esc(o.name)).join(", ")} will be bypassed.</p><input type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="err"></div><div class="row"><button data-mode="night">Night</button><button data-mode="away">Away</button><button data-mode="custom">Pets</button><button data-mode="vacation">Vacation</button></div>`;
       card.addEventListener("click", async (e) => {
         const b = e.target.closest("button[data-mode]");
         if (!b) return;
@@ -300,7 +300,7 @@ class SecurityStatusCard extends HTMLElement {
       });
     } else {
       const helpers = await window.loadCardHelpers();
-      card = await helpers.createCardElement({ type: "custom:alarmo-card", entity });
+      card = await helpers.createCardElement({ type: "custom:alarmo-card", entity, states: { armed_custom_bypass: { button_label: "Pets", button_icon: "mdi:paw", state_label: "Armed with pets" } } });
       card.hass = this._hass;
     }
     const ov = document.createElement("div");

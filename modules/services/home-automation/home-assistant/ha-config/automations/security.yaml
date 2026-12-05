@@ -248,6 +248,7 @@
     to:
     - armed_away
     - armed_vacation
+    - armed_custom_bypass
     trigger: state
   - trigger: numeric_state
     entity_id: zone.home
@@ -258,6 +259,7 @@
     state:
     - armed_away
     - armed_vacation
+    - armed_custom_bypass
   - condition: template
     value_template: >-
       {{ trigger.entity_id != 'zone.home'

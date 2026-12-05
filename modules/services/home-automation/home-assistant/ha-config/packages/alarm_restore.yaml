@@ -12,6 +12,7 @@ input_select:
       - none
       - armed_away
       - armed_vacation
+      - armed_custom_bypass
       - armed_night
 
 # All restart-safe, so a restart mid-wait doesn't drop the hand-back or the escalation.

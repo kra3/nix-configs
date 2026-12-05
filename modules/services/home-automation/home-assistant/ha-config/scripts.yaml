@@ -122,6 +122,7 @@ frigate_sync_detect_to_alarm_state:
         state:
         - armed_away
         - armed_vacation
+        - armed_custom_bypass
       sequence:
       - action: switch.turn_on
         target:

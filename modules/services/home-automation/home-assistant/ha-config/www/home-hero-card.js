@@ -35,7 +35,7 @@ const ALARM = {
   armed_night: ["mdi:shield-moon", "Armed night", "good"],
   armed_home: ["mdi:shield-home", "Armed home", "good"],
   armed_vacation: ["mdi:shield-airplane", "Armed vacation", "good"],
-  armed_custom_bypass: ["mdi:shield-half-full", "Armed", "good"],
+  armed_custom_bypass: ["mdi:paw", "Armed with pets", "good"],
   arming: ["mdi:shield-sync", "Arming", "warn"],
   pending: ["mdi:shield-alert", "Pending", "warn"],
   triggered: ["mdi:bell-ring", "Triggered", "bad"],

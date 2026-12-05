@@ -15,7 +15,7 @@ sections:
   - type: custom:tab-hero-card
     kind: health
     sleep: sensor.anjalis_iphone_sleep_duration
-    steps: sensor.anjalis_iphone_steps
+    steps: sensor.anjalis_iphone_health_steps
     active: sensor.anjalis_iphone_active_energy
     goals:
       steps: input_number.anjali_steps_goal
@@ -99,7 +99,7 @@ sections:
       above: -1
       color: "#f2c14e"
       decimals: 0
-      entity: sensor.anjalis_iphone_steps
+      entity: sensor.anjalis_iphone_health_steps
       icon: mdi:shoe-print
       name: Steps
       per_day: "Steps per day"
@@ -110,11 +110,12 @@ sections:
     variables:
       above: -1
       color: "#f2c14e"
-      entity: sensor.anjalis_iphone_distance
+      entity: sensor.anjalis_iphone_walking_running_distance
       format: distance
       icon: mdi:map-marker-distance
       name: Distance
-      per_day: "Distance per day (m)"
+      per_day: "Distance per day (km)"
+      scale: 1000
     grid_options:
       columns: 12
   - type: custom:streamline-card

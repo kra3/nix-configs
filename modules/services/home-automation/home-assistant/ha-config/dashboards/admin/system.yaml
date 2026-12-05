@@ -334,124 +334,63 @@ sections:
     heading_style: subtitle
   - type: custom:network-path-card
     nodes:
-    - {name: Internet, icon: mdi:web, entity: binary_sensor.office_room_ex3600_t0_wan_status, ok: ["on"]}
-    - {name: Router, icon: mdi:router-network, entity: sensor.office_room_ex3600_t0_external_ip}
-    - {name: D-Link, icon: mdi:access-point, entity: binary_sensor.network_d_link, ok: ["on"]}
-    - {name: Surasa, icon: mdi:raspberry-pi, entity: binary_sensor.network_surasa, ok: ["on"]}
-    links:
-    - {entity: sensor.wan_speed}
-    - {label: Powerline, entity: sensor.network_powerline_network_slowest_link, problem: binary_sensor.network_powerline_network_network_problem}
-    - {label: Wi-Fi}
+    - {id: internet, name: Internet, icon: mdi:web, entity: binary_sensor.office_room_ex3600_t0_wan_status, ok: ["on"], ip: sensor.office_room_ex3600_t0_external_ip}
+    - {id: router, parent: internet, name: Router, icon: mdi:router-network, entity: sensor.office_room_ex3600_t0_external_ip, ip: 192.168.1.1, link: {entity: sensor.wan_speed}}
+    - {id: sutala, parent: router, name: Sutala, icon: mdi:server, ip: 192.168.1.10, link: {label: LAN}}
+    - {id: dlink, parent: router, name: D-Link, icon: mdi:access-point, entity: binary_sensor.network_d_link, ok: ["on"], ip: 192.168.1.250, link: {label: Powerline, entity: sensor.network_powerline_network_slowest_link, problem: binary_sensor.network_powerline_network_network_problem}}
+    - {id: surasa, parent: dlink, name: Surasa, icon: mdi:raspberry-pi, entity: binary_sensor.network_surasa, ok: ["on"], ip: 192.168.1.39, link: {label: Wi-Fi}}
+    cards:
+    - type: custom:status-row-card
+      layout: chips
+      spark:
+        title: Internet, last 24 h
+        hours: 24
+        scale: 0.008192
+        unit: Mbit/s
+        decimals: 1
+        series:
+        - entity: sensor.office_room_ex3600_t0_download_speed
+          name: Download
+        - entity: sensor.office_room_ex3600_t0_upload_speed
+          name: Upload
+      items:
+      - entity: sensor.wan_down_this_month
+        name: Down this month
+        icon: mdi:lan-disconnect
+      - entity: sensor.wan_down_this_year
+        name: This year
+    - type: custom:status-row-card
+      layout: chips
+      spark:
+        title: Powerline, last 24 h
+        hours: 24
+        unit: Mbit/s
+        series:
+        - entity: sensor.network_powerline_97_62_9f_tx_rate
+          name: To AP
+        - entity: sensor.network_powerline_97_62_8f_tx_rate
+          name: To router
+      items:
+      - entity: sensor.network_powerline_network_adapters_online
+        name: Adapters
+        icon: mdi:connection
+        labels:
+          "2": 2 of 2
+          "1": 1 of 2
+          "0": 0 of 2
+        colors:
+          "2": success
+          other: warning
+    - type: custom:glance-strip-card
+      rows:
+      - name: DNS
+        icon: mdi:dns
+        values:
+        - {entity: sensor.adguard_home_dns_queries_2, unit: "", note: " queries"}
+        - {entity: sensor.adguard_home_dns_queries_blocked_ratio_2, decimals: 1, unit: " %", note: " blocked"}
+        - {entity: sensor.adguard_home_average_processing_speed_2, decimals: 0, unit: " ms", note: " avg"}
     grid_options:
       columns: full
-  - type: custom:glance-strip-card
-    rows:
-    - name: DNS
-      icon: mdi:dns
-      values:
-      - {entity: sensor.adguard_home_dns_queries_2, unit: "", note: " queries"}
-      - {entity: sensor.adguard_home_dns_queries_blocked_ratio_2, decimals: 1, unit: " %", note: " blocked"}
-      - {entity: sensor.adguard_home_average_processing_speed_2, decimals: 0, unit: " ms", note: " avg"}
-    grid_options:
-      columns: full
-  - type: custom:status-row-card
-    grid_options:
-      columns: 12
-    layout: chips
-    head:
-    - entity: binary_sensor.office_room_ex3600_t0_wan_status
-      name: ""
-      icon: mdi:web
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
-    - entity: sensor.office_room_ex3600_t0_external_ip
-      name: ""
-      icon: mdi:ip-network
-    spark:
-      title: Last 24 h
-      hours: 24
-      scale: 0.008192
-      unit: Mbit/s
-      decimals: 1
-      series:
-      - entity: sensor.office_room_ex3600_t0_download_speed
-        name: Download
-      - entity: sensor.office_room_ex3600_t0_upload_speed
-        name: Upload
-    items:
-    - entity: sensor.wan_speed
-      name: ""
-      icon: mdi:swap-vertical
-    - entity: sensor.wan_down_this_month
-      name: Month
-      icon: mdi:lan-disconnect
-    - entity: sensor.wan_down_this_year
-      name: Year
-  - type: custom:status-row-card
-    grid_options:
-      columns: 12
-    layout: chips
-    head:
-    - entity: binary_sensor.network_powerline_network_network_problem
-      name: ""
-      icon: mdi:power-plug
-      labels:
-        "off": Healthy
-        "on": Problem
-      colors:
-        "off": success
-        "on": error
-    - entity: sensor.network_powerline_network_adapters_online
-      name: ""
-      icon: mdi:connection
-      labels:
-        "2": 2/2
-        "1": 1/2
-        "0": 0/2
-      colors:
-        "2": success
-        other: warning
-    - entity: sensor.network_powerline_network_slowest_link
-      name: ""
-      icon: mdi:speedometer
-      unit: true
-      align: end
-    spark:
-      title: Last 24 h
-      hours: 24
-      unit: Mbit/s
-      series:
-      - entity: sensor.network_powerline_97_62_9f_tx_rate
-        name: To AP
-      - entity: sensor.network_powerline_97_62_8f_tx_rate
-        name: To router
-    items:
-    - entity: binary_sensor.network_powerline_97_62_9f_status
-      name: Router side
-      icon: mdi:router-network
-      hide_when:
-      - "on"
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
-    - entity: binary_sensor.network_powerline_97_62_8f_status
-      name: AP side
-      icon: mdi:access-point
-      hide_when:
-      - "on"
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
 - type: grid
   column_span: 1
   cards:

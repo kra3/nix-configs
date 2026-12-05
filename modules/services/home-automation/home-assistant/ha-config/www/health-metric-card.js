@@ -623,6 +623,9 @@ const STYLE = `
   .ttop > div { min-width: 0; }
   .tring { position: relative; flex: none; width: 44px; height: 44px; }
   .tring svg { width: 44px; height: 44px; transform: rotate(-90deg); }
+  .tile { container-type: inline-size; }
+  .tring .rv { display: none; position: absolute; inset: 0; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tc); }
+  @container (max-width: 250px) { .tile .alt, .tring ha-icon { display: none; } .tring .rv { display: grid; } }
   .tring ha-icon { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; --mdc-icon-size: 20px; color: var(--tc); }
   .tile .cap { margin-top: auto; padding-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
   .tarea { margin: 2px -16px 0; }
@@ -1012,7 +1015,7 @@ class HealthMetricCard extends HTMLElement {
         const ring = isFinite(gv)
           ? `<div class="tring" style="--tc:${tc}"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--divider-color)" stroke-width="4"/>` +
             `<circle cx="22" cy="22" r="19" fill="none" stroke="${tc}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(119.4 * Math.max(0, Math.min(gv, 100)) / 100).toFixed(1)} 119.4"/></svg>` +
-            `${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}</div>`
+            `${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}<span class="rv">${Math.round(gv)}</span></div>`
           : "";
         let cap = "";
         if (main.length > 1) {

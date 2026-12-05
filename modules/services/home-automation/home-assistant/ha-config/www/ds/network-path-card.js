@@ -1,72 +1,127 @@
 import { sheet, tokens } from "./tokens.js?v=80";
 import { esc, formatValue, moreInfo, mount } from "./dom.js?v=80";
 
+const ROW = 84;
+const GAP = 12;
 const own = sheet(`
 :host { display: block; }
-.path { display: flex; align-items: flex-start; padding: var(--ds-space-4) var(--ds-space-3); background: var(--ha-card-background, var(--card-background-color));
-  border-radius: var(--ds-radius-tile); border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color)); }
-button.n { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--ds-space-1); width: 64px; padding: 0; border: 0; background: none;
-  color: inherit; font: var(--ds-label); cursor: pointer; touch-action: manipulation; }
+.panel { container-type: inline-size; background: var(--ha-card-background, var(--card-background-color)); border-radius: var(--ds-radius-tile);
+  border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color)); overflow: hidden; }
+.tree { display: grid; grid-template-columns: var(--cols); grid-auto-rows: ${ROW}px; row-gap: ${GAP}px; padding: var(--ds-space-4) var(--ds-space-3) var(--ds-space-2); }
+button.n { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; touch-action: manipulation; min-width: 0; }
 button.n:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: var(--ds-space-2); }
-.dot { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; --mdc-icon-size: 20px;
+.dot { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 2px; border-radius: 50%; --mdc-icon-size: 20px;
   color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent); }
-.nm { color: var(--secondary-text-color); white-space: nowrap; }
-.l { flex: 1; min-width: 24px; display: flex; flex-direction: column; align-items: center; gap: var(--ds-space-1); padding-top: 19px; }
-.ln { width: 100%; height: 2px; border-radius: 1px; background: var(--c); }
-.ln.bad { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px); }
-.lt { font: 400 11px/1.3 var(--ds-font); color: var(--secondary-text-color); text-align: center; font-variant-numeric: tabular-nums; }
+.nm { font: var(--ds-label); white-space: nowrap; }
+.ip { font: 400 11px/1.3 var(--ds-font); color: var(--secondary-text-color); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.l { position: relative; min-width: 0; }
+.ln { position: absolute; left: 0; right: 0; top: 19px; border-top: 2px solid var(--c); }
+.el { position: absolute; left: 32px; right: 0; top: ${40 - ROW - GAP}px; height: ${ROW + GAP - 19}px; border: 0 solid var(--c);
+  border-left-width: 2px; border-bottom-width: 2px; border-bottom-left-radius: 12px; }
+.bad .ln, .bad .el { border-style: dashed; }
+.lt { position: absolute; left: 4px; right: 4px; top: 26px; font: 400 11px/1.3 var(--ds-font); color: var(--secondary-text-color); text-align: center; font-variant-numeric: tabular-nums; }
+.elb .lt { left: 68px; }
+.kids > * { display: block; border-top: 1px solid var(--divider-color); --ha-card-background: transparent; --card-background-color: transparent;
+  --ha-card-border-width: 0; --ha-card-box-shadow: none; --ha-card-border-radius: 0; }
+@container (max-width: 440px) { .lt { display: none; } .ip { font-size: 10px; } }
 `);
 
 const OK = "var(--success-color, #4caf50)";
 const BAD = "var(--error-color)";
 const IDLE = "var(--disabled-text-color, #888)";
 const dead = (s) => !s || s.state === "unavailable" || s.state === "unknown";
+const text = (h, v, spec = {}) => {
+  if (!v || !v.includes(".") || !h.states[v]) return v || "";
+  const s = h.states[v];
+  return dead(s) ? "" : isNaN(s.state) ? s.state : formatValue(s, spec).text;
+};
 
-// Nodes left to right with the links between them; red where the chain breaks.
+// Network tree: the first child continues the row, later children branch onto new rows; child cards share the panel.
 class NetworkPathCard extends HTMLElement {
   constructor() {
     super();
     this._root = mount(this, tokens, own);
+    this._root.innerHTML = `<div class="panel"><div class="tree"></div><div class="kids"></div></div>`;
   }
 
   setConfig(c) {
     if (!Array.isArray(c?.nodes) || c.nodes.length < 2) throw new Error("network-path-card: at least two nodes are required");
     this._config = c;
     this._key = null;
+    this._layout();
+    this._kids = null;
   }
 
-  getCardSize() { return 2; }
+  _layout() {
+    const nodes = this._config.nodes;
+    const byId = new Map(nodes.map((n, i) => [n.id ?? n.name, i]));
+    const kids = nodes.map(() => []);
+    nodes.forEach((n, i) => { if (n.parent !== undefined) kids[byId.get(n.parent)].push(i); });
+    const pos = [];
+    let row = 0;
+    const walk = (i, depth, r) => {
+      pos[i] = { depth, row: r };
+      kids[i].forEach((k, j) => walk(k, depth + 1, j === 0 ? r : ++row));
+    };
+    walk(nodes.findIndex((n) => n.parent === undefined), 0, 0);
+    this._pos = pos;
+    this._byId = byId;
+    this._depth = Math.max(...pos.map((p) => p.depth));
+  }
+
+  getCardSize() { return 3 + (this._config?.cards?.length || 0) * 2; }
   getGridOptions() { return { columns: "full", min_columns: 6 }; }
 
+  async _mountKids(h) {
+    const cards = this._config.cards || [];
+    this._kids = [];
+    if (!cards.length) return;
+    const helpers = await window.loadCardHelpers();
+    this._kids = await Promise.all(cards.map((c) => helpers.createCardElement(c)));
+    this._kids.forEach((k) => { k.hass = this._hass; });
+    this._root.querySelector(".kids").replaceChildren(...this._kids);
+  }
+
   set hass(h) {
-    const { nodes, links = [] } = this._config;
-    const up = nodes.map((n) => { const s = h.states[n.entity]; return !dead(s) && (!n.ok || n.ok.includes(s.state)); });
-    const ls = links.map((l, i) => {
-      const p = l.problem && h.states[l.problem];
-      const bad = !up[i] || !up[i + 1] || (p && p.state === "on");
-      const s = l.entity && h.states[l.entity];
-      const v = !s || dead(s) ? "" : isNaN(s.state) ? s.state : formatValue(s, l).text;
-      return { bad, text: [l.label, v].filter(Boolean).join(" ") };
+    this._hass = h;
+    if (!this._kids) this._mountKids(h);
+    else this._kids.forEach((k) => { k.hass = h; });
+    const nodes = this._config.nodes;
+    const up = nodes.map((n) => { const s = h.states[n.entity]; return !n.entity || (!dead(s) && (!n.ok || n.ok.includes(s.state))); });
+    const view = nodes.map((n, i) => {
+      const l = n.link || {};
+      const p = n.parent !== undefined ? this._byId.get(n.parent) : -1;
+      const bad = p >= 0 && (!up[i] || !up[p] || (l.problem && h.states[l.problem]?.state === "on"));
+      return { up: up[i], bad, ip: text(h, n.ip), lt: [l.label, text(h, l.entity, l)].filter(Boolean).join(" "), p };
     });
-    const key = JSON.stringify([up, ls]);
+    const key = JSON.stringify(view);
     if (key === this._key) return;
     this._key = key;
+    const cols = Array.from({ length: this._depth + 1 }, (_, d) => (d ? "minmax(24px, 1fr) 64px" : "64px")).join(" ");
     let html = "";
     nodes.forEach((n, i) => {
-      html += `<button class="n" data-i="${i}" aria-label="${esc(n.name)} ${up[i] ? "online" : "offline"}"><span class="dot" style="--c:${up[i] ? OK : BAD}"><ha-icon icon="${esc(n.icon)}"></ha-icon></span><span class="nm">${esc(n.name)}</span></button>`;
-      const l = ls[i];
-      if (i < nodes.length - 1) html += `<div class="l"><div class="ln${l?.bad ? " bad" : ""}" style="--c:${l?.bad ? BAD : up[i] ? OK : IDLE}"></div>${l?.text ? `<div class="lt">${esc(l.text)}</div>` : ""}</div>`;
+      const { depth, row } = this._pos[i];
+      const v = view[i];
+      const r = row + 1;
+      if (v.p >= 0) {
+        const elbow = this._pos[v.p].row !== row;
+        const c = v.bad ? BAD : up[v.p] ? OK : IDLE;
+        html += elbow
+          ? `<div class="l elb${v.bad ? " bad" : ""}" style="grid-row:${r};grid-column:${2 * depth - 1} / span 2;--c:${c}"><div class="el"></div>${v.lt ? `<div class="lt">${esc(v.lt)}</div>` : ""}</div>`
+          : `<div class="l${v.bad ? " bad" : ""}" style="grid-row:${r};grid-column:${2 * depth};--c:${c}"><div class="ln"></div>${v.lt ? `<div class="lt">${esc(v.lt)}</div>` : ""}</div>`;
+      }
+      html += `<button class="n" data-i="${i}" style="grid-row:${r};grid-column:${2 * depth + 1}" aria-label="${esc(n.name)} ${v.up ? "online" : "offline"}">` +
+        `<span class="dot" style="--c:${v.up ? OK : BAD}"><ha-icon icon="${esc(n.icon)}"></ha-icon></span><span class="nm">${esc(n.name)}</span>${v.ip ? `<span class="ip">${esc(v.ip)}</span>` : ""}</button>`;
     });
-    const box = document.createElement("div");
-    box.className = "path";
-    box.innerHTML = html;
-    box.querySelectorAll("button.n").forEach((b) => b.addEventListener("click", () => moreInfo(this, nodes[b.dataset.i].entity)));
-    this._root.replaceChildren(box);
+    const tree = this._root.querySelector(".tree");
+    tree.style.setProperty("--cols", cols);
+    tree.innerHTML = html;
+    tree.querySelectorAll("button.n").forEach((b) => b.addEventListener("click", () => { const e = nodes[b.dataset.i].entity; if (e) moreInfo(this, e); }));
   }
 }
 
 if (!customElements.get("network-path-card")) {
   customElements.define("network-path-card", NetworkPathCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "network-path-card", name: "Network path", description: "Devices in a chain, showing where a connection breaks." });
+  window.customCards.push({ type: "network-path-card", name: "Network path", description: "Network devices as a tree, showing where a connection breaks." });
 }

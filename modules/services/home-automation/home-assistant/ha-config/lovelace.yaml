@@ -8,7 +8,7 @@ resources:
     type: module
   - url: /local/community/streamline-card/streamline-card.js?v=@streamline-card@
     type: module
-  - url: /local/health-metric-card.js?v=73
+  - url: /local/health-metric-card.js?v=74
     type: module
   - url: /local/download-control-card.js?v=24
     type: module
@@ -68,7 +68,7 @@ resources:
     type: module
   - url: /local/ds/network-path-card.js?v=85
     type: module
-  - url: /local/ds/dns-card.js?v=1
+  - url: /local/ds/dns-card.js?v=2
     type: module
   - url: /local/ds/tab-hero-card.js?v=80
     type: module

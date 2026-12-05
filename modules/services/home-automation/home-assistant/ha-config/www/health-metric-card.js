@@ -649,7 +649,7 @@ const STYLE = `
   .tring svg { width: 44px; height: 44px; transform: rotate(-90deg); }
   .tile { container-type: inline-size; }
   .tring .rv { display: none; position: absolute; inset: 0; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tc); }
-  @container (max-width: 250px) { .tile .alt, .tring ha-icon { display: none; } .tring .rv { display: grid; } }
+  @container (max-width: 250px) { .tile.rows .tring { display: none; } .tile .alt, .tring ha-icon { display: none; } .tring .rv { display: grid; } }
   .tring ha-icon { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; --mdc-icon-size: 20px; color: var(--tc); }
   .prows { display: grid; gap: 4px; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
   .prow { display: grid; grid-template-columns: 38px minmax(24px, 1fr) 34px auto; align-items: center; gap: 8px; }
@@ -1079,7 +1079,7 @@ class HealthMetricCard extends HTMLElement {
         const tint = line !== accent ? `;background:color-mix(in srgb, ${tc} 12%, var(--ha-card-background, var(--card-background-color)))` : "";
         const thtml =
           `<style>${STYLE}</style><ha-card style="--accent:${accent}${tint}">` +
-          `<div class="card tile" role="button" tabindex="0"><div class="ttop"><div><div class="tl">${lbl}</div>${body}</div>${ring}</div>` +
+          `<div class="card tile${rows.length ? " rows" : ""}" role="button" tabindex="0"><div class="ttop"><div><div class="tl">${lbl}</div>${body}</div>${ring}</div>` +
           `${cap ? `<div class="cap">${cap}</div>` : ""}<div class="tarea">${rows.length ? tileLines(rows.map((r, i) => ({ pts: this._data["row" + i] || [], color: rowColor(r, i) }))) : tileArea(main, line)}</div></div></ha-card>`;
         if (thtml !== this._html) {
           this._html = thtml;

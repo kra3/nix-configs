@@ -108,11 +108,12 @@ class DnsCard extends HTMLElement {
       const b = sum(series("blocked_filtering"));
       const top = Math.max(1, ...q);
       const bars = q.map((v, i) => `<div style="height:${((v / top) * 100).toFixed(1)}%" title="${n(v)} queries, ${n(b[i])} blocked"><i style="height:${v ? ((b[i] / v) * 100).toFixed(1) : 0}%"></i></div>`).join("");
-      const names = new Map();
+      const names = new Map([["127.0.0.1", "Sutala itself"], ["192.168.1.1", "Router (forwards for all)"]]);
       Object.values(h.entities || {}).filter((e) => e.platform === c.clients_platform).forEach((e) => {
         const st = h.states[e.entity_id];
         const ip = st?.attributes.ip_address;
-        if (ip) names.set(ip, h.devices?.[e.device_id]?.name_by_user || st.attributes.friendly_name);
+        const fn = h.devices?.[e.device_id]?.name_by_user || st?.attributes.friendly_name || "";
+        if (ip && ip !== "192.168.1.1") names.set(ip, /^([0-9a-f]{2}[:_]){5}[0-9a-f]{2}$/i.test(fn) ? `Unknown device (${ip.split(".").pop()})` : fn);
       });
       const list = (rows, label) => rows.slice(0, 5).map(([k, v]) => `<span title="${esc(k)}">${esc(label(k))}</span><b>${n(v)}</b>`).join("");
       body = `<div class="bd"><div class="ch">${bars}</div><div class="ax"><span>24 h ago</span><span><em style="--k:color-mix(in srgb, var(--info-color, #039be5) 35%, transparent)">queries</em><em style="--k:var(--error-color)">blocked</em></span><span>now</span></div>` +

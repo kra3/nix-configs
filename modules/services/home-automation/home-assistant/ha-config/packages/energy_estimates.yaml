@@ -110,10 +110,10 @@ powercalc:
           standby_power: 0
           fixed:
             power: 2
-        - power_sensor_id: sensor.fridge_power
-          energy_sensor_id: sensor.fridge_energy
         - create_group: Kitchen appliances
           entities:
+            - power_sensor_id: sensor.fridge_power
+              energy_sensor_id: sensor.fridge_energy
             - power_sensor_id: sensor.hob_power
               energy_sensor_id: sensor.hob_energy
             - power_sensor_id: sensor.hood_power

@@ -339,14 +339,17 @@ class Bot:
     async def card(self, mtype, kind, ident, admin, title=None, seerr_status=None, leaving_idx=None):
         arr = self.arr[mtype]
         lines = []
+        kept = False
         try:
             item = await arr.find(kind, ident)
+            if item:
+                kept = (await arr.tag_id()) in (item.get("tags") or [])
         except Unreachable as e:
             return (title or f"{mtype} {ident}") + f"\n{e.app} unreachable", []
-        kept = False
+        except urllib.error.HTTPError as e:
+            return (title or f"{mtype} {ident}") + f"\n{arr.api.name} lookup failed (HTTP {e.code})", []
         if item:
             title = title or item.get("title")
-            kept = (await arr.tag_id()) in (item.get("tags") or [])
         state = card_state(bool(item), bool(item) and arr.has_files(item), kept, seerr_status)
         if state == STATE_KEPT:
             lines.append("Kept")
@@ -415,6 +418,10 @@ class Bot:
                 return "Already requested"
             return f"Seerr refused the request (HTTP {e.code})"
         return ("DRY-RUN: " if self.args.dry_run else "") + done
+
+
+def request_failed(result):
+    return result.startswith(("No '", "Not in library", "Seerr refused"))
 
 
 def ptb_app(bot, token):
@@ -595,7 +602,7 @@ def ptb_app(bot, token):
             head = (q.message.text or "").split("\n", 1)[0]
             try:
                 k2, i2, _ = await bot.resolve_ids(mtype, kind, ident)
-                text, actions = await bot.card(mtype, k2, i2, origin == "ca", head.rsplit(" · ", 1)[0], SEERR_PENDING if action != "unkeep" else None, {})
+                text, actions = await bot.card(mtype, k2, i2, origin == "ca", head.rsplit(" · ", 1)[0], SEERR_PENDING if action != "unkeep" and not request_failed(result) else None, {})
                 mk = markup(origin, mtype, kind, ident, actions)
                 await q.edit_message_text(text, reply_markup=mk)
             except Exception as e:

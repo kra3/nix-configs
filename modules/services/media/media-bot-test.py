@@ -13,6 +13,12 @@ ADMIN = 4242
 
 
 class Auth(unittest.TestCase):
+    def test_request_failed(self):
+        for r in ("No 'keep' tag in Radarr", "Not in library", "Not in library and no TMDB id to request", "Seerr refused the request (HTTP 500)"):
+            self.assertTrue(mb.request_failed(r))
+        for r in ("requested", "requested with keep", "Already requested", "DRY-RUN: requested", "Dune: kept"):
+            self.assertFalse(mb.request_failed(r))
+
     def test_group_and_admin_private_chat_allowed(self):
         self.assertTrue(mb.allowed_chat(GROUP, GROUP, ADMIN))
         self.assertTrue(mb.allowed_chat(ADMIN, GROUP, ADMIN))

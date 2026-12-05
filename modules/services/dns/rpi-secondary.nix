@@ -204,7 +204,8 @@
             ])
           ) flakeLib.adguard-filters;
 
-          user_rules = map (d: "@@||${d}^$important") flakeLib.dns-allowlist.domains;
+          user_rules =
+            flakeLib.dns-blocklist.rules ++ map (d: "@@||${d}^$important") flakeLib.dns-allowlist.domains;
 
           # Placeholders -- substituted from sops at runtime by the preStart script above.
           users = [

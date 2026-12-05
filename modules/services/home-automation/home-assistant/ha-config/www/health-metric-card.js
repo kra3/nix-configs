@@ -1,5 +1,5 @@
 // Compact health metric card: headline value, delta chip, sparkline and optional sub-metrics.
-import { drill, moreInfo } from "./ds/dom.js?v=81";
+import { drill, moreInfo } from "./ds/dom.js?v=@localVersion@";
 
 const MINUS = "−";
 

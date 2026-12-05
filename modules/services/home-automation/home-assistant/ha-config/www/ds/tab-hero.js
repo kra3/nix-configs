@@ -1,4 +1,4 @@
-import { clock } from "./time.js?v=81";
+import { clock } from "./time.js?v=@localVersion@";
 const GONE = ["unknown", "unavailable", "", undefined, null];
 const TONES = { success: "var(--success-color)", warning: "var(--warning-color)", error: "var(--error-color)", info: "var(--info-color)" };
 const num = (s) => (s && !GONE.includes(s.state) && isFinite(s.state) ? Number(s.state) : null);

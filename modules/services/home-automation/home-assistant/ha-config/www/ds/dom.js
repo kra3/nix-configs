@@ -1,4 +1,4 @@
-import { sheet } from "./tokens.js?v=81";
+import { sheet } from "./tokens.js?v=@localVersion@";
 
 export const tween = (el, from, to, fmt, ms = 400) => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

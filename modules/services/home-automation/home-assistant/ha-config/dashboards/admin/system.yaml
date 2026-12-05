@@ -112,7 +112,7 @@ sections:
     grid_options:
       columns: full
 - type: grid
-  column_span: 2
+  column_span: 1
   cards:
   - type: heading
     heading: Resources
@@ -323,9 +323,6 @@ sections:
         days: 30
     grid_options:
       columns: 6
-- type: grid
-  column_span: 1
-  cards:
   - type: heading
     heading: Needs attention
     icon: mdi:wrench-clock
@@ -466,19 +463,19 @@ sections:
   column_span: 1
   cards:
   - type: heading
-    heading: Batteries
-    icon: mdi:battery-heart-variant
-    heading_style: title
-  - type: custom:battery-list-card
-    entity: sensor.battery_report
-    grid_options:
-      columns: full
-  - type: heading
     heading: Personal devices
     icon: mdi:cellphone
     heading_style: title
   - type: custom:personal-list-card
     entity: sensor.personal_devices
+    grid_options:
+      columns: full
+  - type: heading
+    heading: Batteries
+    icon: mdi:battery-heart-variant
+    heading_style: title
+  - type: custom:battery-list-card
+    entity: sensor.battery_report
     grid_options:
       columns: full
 visible:

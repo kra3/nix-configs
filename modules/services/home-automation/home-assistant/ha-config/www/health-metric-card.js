@@ -624,7 +624,7 @@ const STYLE = `
   .tring { position: relative; flex: none; width: 44px; height: 44px; }
   .tring svg { width: 44px; height: 44px; transform: rotate(-90deg); }
   .tring ha-icon { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; --mdc-icon-size: 20px; color: var(--tc); }
-  .tile .cap { margin-top: auto; padding-top: 8px; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+  .tile .cap { margin-top: auto; padding-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
   .tarea { margin: 2px -16px 0; }
   .tarea svg { display: block; width: 100%; height: 56px; }
   .score { font-weight: 600; color: var(--c); }

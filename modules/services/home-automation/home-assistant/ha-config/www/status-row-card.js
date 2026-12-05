@@ -1,7 +1,7 @@
 // Wrapping row of entity states: icon, label, value and an optional hint per entry; `colors` and `hints` map a state (or the value of the attribute named by `color_attribute`) to a theme tone (success, warning, error, info, inactive, primary) with `other` as the fallback; an entry is tappable only when it sets `tap: toggle`. `layout: rows` puts each entry on one line (label left, value right); `spark: {entity, title, hours}` adds an hourly-mean sparkline with its peak above the entries; `align: end` on a head entry pushes it to the right edge.
 
 import { tokens } from "/local/ds/tokens.js?v=80";
-import { esc, mount, moreInfo } from "/local/ds/dom.js?v=80";
+import { drill, esc, mount, moreInfo } from "/local/ds/dom.js?v=80";
 
 const STYLE = `
   :host { display: block; }
@@ -57,7 +57,7 @@ class StatusRowCard extends HTMLElement {
     if (!this.shadowRoot) {
       mount(this, tokens);
       this.shadowRoot.addEventListener("click", (e) => {
-        if (e.target.closest(".sp")) return this._moreInfo(this._series()[0].entity);
+        if (e.target.closest(".sp")) return this._sparkPopup();
         const el = e.target.closest(".it.tap");
         const it = el && this._config.items[Number(el.dataset.i)];
         if (!it || !this._hass) return;
@@ -66,6 +66,18 @@ class StatusRowCard extends HTMLElement {
         this._hass.callService("homeassistant", "toggle", { entity_id: it.entity });
       });
     }
+  }
+
+  _sparkPopup() {
+    const sp = this._config.spark;
+    const first = this._series()[0].entity;
+    if (!sp.popup || !customElements.get("health-metric-card")) return this._moreInfo(first);
+    const cfg = { entity: first, name: sp.title, popup: sp.popup };
+    if (drill(this, { type: "custom:health-metric-card", ...cfg, popup_inline: true })) return;
+    const card = document.createElement("health-metric-card");
+    card.setConfig(cfg);
+    card.hass = this._hass;
+    card._openPopup();
   }
 
   getCardSize() {

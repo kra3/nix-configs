@@ -361,6 +361,20 @@ sections:
           name: Download
         - entity: sensor.internet_upload
           name: Upload
+        popup:
+          title: Internet line speed
+          graphs:
+          - name: Download and upload
+            entities: [sensor.internet_download, sensor.internet_upload]
+            days: 30
+            unit: Mbit/s
+            ranges: [[7, Week], [30, Month], [90, 3M], [365, 1Y]]
+          - name: Ping
+            entities: [sensor.internet_ping]
+            days: 30
+            unit: ms
+            decimals: 1
+            ranges: [[7, Week], [30, Month], [90, 3M], [365, 1Y]]
       items:
       - entity: sensor.wan_down_this_month
         name: Down this month
@@ -378,6 +392,14 @@ sections:
           name: To AP
         - entity: sensor.network_powerline_97_62_8f_tx_rate
           name: To router
+        popup:
+          title: Powerline link rate
+          graphs:
+          - name: To AP and to router
+            entities: [sensor.network_powerline_97_62_9f_tx_rate, sensor.network_powerline_97_62_8f_tx_rate]
+            days: 30
+            unit: Mbit/s
+            ranges: [[7, Week], [30, Month], [90, 3M], [365, 1Y]]
       items:
       - entity: sensor.network_powerline_network_adapters_online
         name: Adapters

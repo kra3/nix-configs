@@ -12,7 +12,7 @@ resources:
     type: module
   - url: /local/download-control-card.js?v=24
     type: module
-  - url: /local/status-row-card.js?v=80
+  - url: /local/status-row-card.js?v=81
     type: module
   - url: /local/laundry-machine-card.js?v=80
     type: module

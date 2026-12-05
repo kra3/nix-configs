@@ -349,7 +349,7 @@ sections:
     - name: DNS
       icon: mdi:dns
       values:
-      - {entity: sensor.adguard_home_dns_queries_2, note: " queries"}
+      - {entity: sensor.adguard_home_dns_queries_2, unit: "", note: " queries"}
       - {entity: sensor.adguard_home_dns_queries_blocked_ratio_2, decimals: 1, unit: " %", note: " blocked"}
       - {entity: sensor.adguard_home_average_processing_speed_2, decimals: 0, unit: " ms", note: " avg"}
     grid_options:

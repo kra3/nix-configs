@@ -4,7 +4,8 @@ blueprint:
     On while occupied and dark, off after both occupancy_sensor and
     motion_sensor have been clear for 2 min (debounced via the triggers'
     own `for:`, not a timer sequence — a flickery sensor can't reset it
-    back to full brightness), off immediately at bedtime. motion_sensor
+    back to full brightness), off at bedtime (a room that
+    reacts during sleep stays on while still occupied). motion_sensor
     exists to stop a strict/classified occupancy_sensor (e.g. Frigate
     person detection) from cutting the light while someone's sitting
     mostly still — pass a broader, more readily-tripped motion signal
@@ -266,6 +267,8 @@ triggers:
     id: motion_clear
   - entity_id: schedule.sleep
     to: "on"
+    # lets Adaptive Lighting's sleep-mode apply finish first, and misses the minute tick
+    for: "00:00:05"
     trigger: state
     id: sleep_started
   - trigger: template
@@ -334,6 +337,9 @@ variables:
   bt_night: !input night_off_after_minutes
   bt_extra: !input bedtime_extra_clear_sensor
   bt_players: !input bedtime_block_players
+  long_sensor: !input long_clear_sensor
+  long_clear: !input long_clear_minutes
+  clear_secs: "{{ long_clear | int * 60 if is_state(long_sensor, 'on') else 120 }}"
   startup_like: "{{ trigger.id == 'startup' or (off_when_away and trigger.id == 'arrive') }}"
   away: >-
     {{ not home and not is_state('alarm_control_panel.vasudha_secure', 'armed_vacation') and (evening_hold or off_when_away) }}
@@ -402,6 +408,16 @@ actions:
             data:
               transition: 5
             action: light.turn_off
+      - conditions:
+          - condition: trigger
+            id: sleep_started
+          - condition: template
+            value_template: >-
+              {%- from 'elapsed.jinja' import elapsed_ge -%}
+              {{ react_during_sleep and is_state(light_entity, 'on')
+                 and (is_state(occupancy_sensor, 'on') or is_state(motion_sensor, 'on')
+                      or not (elapsed_ge(occupancy_sensor, clear_secs | int) | bool)) }}
+        sequence: []
       - conditions:
           - condition: trigger
             id: sleep_started
@@ -732,7 +748,7 @@ actions:
           - condition: template
             value_template: >-
               {%- from 'elapsed.jinja' import elapsed_ge -%}
-              {{ (elapsed_ge(occupancy_sensor, 120) | bool) and (elapsed_ge(motion_sensor, 120) | bool) }}
+              {{ (elapsed_ge(occupancy_sensor, clear_secs | int) | bool) and (elapsed_ge(motion_sensor, clear_secs | int) | bool) }}
           - condition: not
             conditions:
               - condition: state

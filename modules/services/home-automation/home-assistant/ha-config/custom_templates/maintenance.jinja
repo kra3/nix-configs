@@ -138,7 +138,18 @@
   'detail': (u.installed ~ ' → ' ~ u.latest) if u.installed and u.latest else 'An update is waiting'
 }] -%}
 {%- endfor -%}
-{%- from 'network.jinja' import unnamed -%}
+{%- from 'network.jinja' import unnamed, dns_spike -%}
+{%- set sp = dns_spike() | from_json -%}
+{%- if sp -%}
+{%- set ns.a = ns.a + [{
+  'rank': 1,
+  'severity': 'warning',
+  'icon': 'mdi:dns-outline',
+  'short': 'DNS spike',
+  'title': 'DNS queries spiked to ' ~ sp.last ~ ' in the last hour',
+  'detail': 'Usual is about ' ~ sp.median ~ ' an hour' ~ ('; busiest client today: ' ~ sp.client if sp.client else '') ~ '.'
+}] -%}
+{%- endif -%}
 {%- set nd = unnamed() | from_json -%}
 {%- if nd -%}
 {%- set ns.a = ns.a + [{

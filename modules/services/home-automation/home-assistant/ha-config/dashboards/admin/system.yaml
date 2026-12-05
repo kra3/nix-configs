@@ -286,7 +286,13 @@ sections:
     popup:
       title: ZFS pools
       graphs:
-      - name: Used
+      - name: Used space
+        entities: [{entity: sensor.zfs_tank_used_gib, name: tank}, {entity: sensor.zfs_rpool_used_gib, name: rpool}]
+        days: 30
+        unit: GiB
+        decimals: 0
+        ranges: [7, 30, 90, 365]
+      - name: Used share of pool
         entities: [{entity: sensor.zfs_tank_used, name: tank}, {entity: sensor.zfs_rpool_used, name: rpool}]
         days: 30
         unit: "%"
@@ -323,27 +329,6 @@ sections:
       days: 7
       decimals: 0
       unit: "%"
-    popup:
-      graphs:
-      - name: Tank used
-        entities:
-        - entity: sensor.zfs_tank_used_gib
-          name: tank
-        days: 30
-      - name: Pool usage (percent)
-        entities:
-        - entity: sensor.zfs_tank_used
-          name: tank
-        - entity: sensor.zfs_rpool_used
-          name: rpool
-        days: 30
-      - name: Fragmentation
-        entities:
-        - entity: sensor.zfs_tank_fragmentation
-          name: tank
-        - entity: sensor.zfs_rpool_fragmentation
-          name: rpool
-        days: 30
     grid_options:
       columns: 6
   - type: heading
@@ -425,14 +410,13 @@ sections:
         colors:
           "2": success
           other: warning
-    - type: custom:glance-strip-card
-      rows:
-      - name: DNS
-        icon: mdi:dns
-        values:
-        - {entity: sensor.adguard_home_dns_queries_2, unit: "", note: " queries"}
-        - {entity: sensor.adguard_home_dns_queries_blocked_ratio_2, decimals: 1, unit: " %", note: " blocked"}
-        - {entity: sensor.adguard_home_average_processing_speed_2, decimals: 0, unit: " ms", note: " avg"}
+    - type: custom:dns-card
+      pause: script.dns_pause
+      resume: script.dns_resume
+      clients_platform: zyxel_ex3301
+      resolvers:
+      - {name: Sutala, stats: sensor.dns_stats_sutala, status: sensor.dns_status_sutala}
+      - {name: Surasa, stats: sensor.dns_stats_surasa, status: sensor.dns_status_surasa}
     grid_options:
       columns: full
 - type: grid

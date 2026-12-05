@@ -269,10 +269,13 @@ function tileLines(list) {
   let lo = Math.min(...all.map((p) => p.v));
   let hi = Math.max(...all.map((p) => p.v));
   if (hi === lo) { hi += 1; lo -= 1; }
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` + list.filter((l) => l.pts.length > 1).map((l) => {
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` + list.filter((l) => l.pts.length > 1).map((l, i) => {
     const pts = l.pts.map((p) => [((p.t - t0) / span) * (W - 6), 8 + (1 - (p.v - lo) / (hi - lo)) * (H - 16)]);
     const e = pts[pts.length - 1];
-    return `<path d="${smoothPath(pts)}" fill="none" stroke="${l.color}" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
+    const d = smoothPath(pts);
+    return `<defs><linearGradient id="tl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l.color}" stop-opacity="0.3"/><stop offset="1" stop-color="${l.color}" stop-opacity="0"/></linearGradient></defs>` +
+      `<path d="${d}L${e[0].toFixed(1)},${H}L${pts[0][0].toFixed(1)},${H}Z" fill="url(#tl${i})"/>` +
+      `<path d="${d}" fill="none" stroke="${l.color}" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
       `<path d="M${e[0].toFixed(1)},${e[1].toFixed(1)}h0" stroke="${l.color}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
   }).join("") + `</svg>`;
 }
@@ -405,6 +408,8 @@ function collapseRuns(series) {
   for (const p of series) {
     if (!out.length || Math.abs(p.v - out[out.length - 1].v) > 1e-9) out.push(p);
   }
+  const last = series[series.length - 1];
+  if (last && out[out.length - 1] !== last) out.push(last);
   return out;
 }
 

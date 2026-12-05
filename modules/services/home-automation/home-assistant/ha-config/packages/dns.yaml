@@ -1,0 +1,78 @@
+rest:
+  - resource: https://dns.karunagath.in/control/stats
+    authentication: basic
+    username: !secret adguard_user
+    password: !secret adguard_password
+    scan_interval: 300
+    sensor:
+      - name: DNS stats Sutala
+        unique_id: dns_stats_sutala
+        value_template: "{{ value_json.num_dns_queries }}"
+        json_attributes: [dns_queries, blocked_filtering, top_blocked_domains, top_clients, num_blocked_filtering, avg_processing_time]
+  - resource: https://dns.karunagath.in/control/status
+    authentication: basic
+    username: !secret adguard_user
+    password: !secret adguard_password
+    scan_interval: 30
+    sensor:
+      - name: DNS status Sutala
+        unique_id: dns_status_sutala
+        value_template: "{{ 'on' if value_json.protection_enabled else 'paused' }}"
+        json_attributes: [protection_disabled_until, protection_disabled_duration, version]
+  - resource: https://dns2.karunagath.in/control/stats
+    authentication: basic
+    username: !secret adguard_user
+    password: !secret adguard_password
+    scan_interval: 300
+    sensor:
+      - name: DNS stats Surasa
+        unique_id: dns_stats_surasa
+        value_template: "{{ value_json.num_dns_queries }}"
+        json_attributes: [dns_queries, blocked_filtering, top_blocked_domains, top_clients, num_blocked_filtering, avg_processing_time]
+  - resource: https://dns2.karunagath.in/control/status
+    authentication: basic
+    username: !secret adguard_user
+    password: !secret adguard_password
+    scan_interval: 30
+    sensor:
+      - name: DNS status Surasa
+        unique_id: dns_status_surasa
+        value_template: "{{ 'on' if value_json.protection_enabled else 'paused' }}"
+        json_attributes: [protection_disabled_until, protection_disabled_duration, version]
+
+rest_command:
+  adguard_protection:
+    url: "https://{{ host }}/control/protection"
+    method: POST
+    username: !secret adguard_user
+    password: !secret adguard_password
+    content_type: application/json
+    payload: '{"enabled": {{ enabled | tojson }}{% if duration is defined %}, "duration": {{ duration | int }}{% endif %}}'
+
+script:
+  dns_pause:
+    alias: "DNS: pause blocking for 10 minutes"
+    icon: mdi:shield-off-outline
+    sequence:
+      - action: rest_command.adguard_protection
+        continue_on_error: true
+        data: {host: dns.karunagath.in, enabled: false, duration: 600000}
+      - action: rest_command.adguard_protection
+        continue_on_error: true
+        data: {host: dns2.karunagath.in, enabled: false, duration: 600000}
+      - action: homeassistant.update_entity
+        target:
+          entity_id: [sensor.dns_status_sutala, sensor.dns_status_surasa]
+  dns_resume:
+    alias: "DNS: resume blocking"
+    icon: mdi:shield-check-outline
+    sequence:
+      - action: rest_command.adguard_protection
+        continue_on_error: true
+        data: {host: dns.karunagath.in, enabled: true}
+      - action: rest_command.adguard_protection
+        continue_on_error: true
+        data: {host: dns2.karunagath.in, enabled: true}
+      - action: homeassistant.update_entity
+        target:
+          entity_id: [sensor.dns_status_sutala, sensor.dns_status_surasa]

@@ -7,7 +7,7 @@ const own = sheet(`
 :host { display: block; }
 .panel { container-type: inline-size; background: var(--ha-card-background, var(--card-background-color)); border-radius: var(--ds-radius-tile);
   border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color)); overflow: hidden; }
-.tree { display: grid; grid-template-columns: var(--cols); grid-auto-rows: ${ROW}px; row-gap: ${GAP}px; padding: calc(var(--ds-space-4) + 8px) var(--ds-space-3) var(--ds-space-2); }
+.tree { display: grid; grid-template-columns: var(--cols); grid-auto-rows: ${ROW}px; row-gap: ${GAP}px; padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-2); }
 button.n { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; touch-action: manipulation; min-width: 0; }
 button.n:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: var(--ds-space-2); }
 .dot { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 2px; border-radius: 50%; --mdc-icon-size: 20px;
@@ -21,7 +21,10 @@ button.n:focus-visible { outline: 2px solid var(--primary-color); outline-offset
 .bad .ln, .bad .el { border-style: dashed; }
 .lt { position: absolute; left: 4px; right: 4px; top: 26px; font: 400 11px/1.3 var(--ds-font); color: var(--secondary-text-color); text-align: center; font-variant-numeric: tabular-nums; }
 .elb .lt { left: 68px; }
-.l:not(.elb) .lt { top: auto; bottom: calc(100% + 2px); left: -32px; right: -32px; white-space: nowrap; }
+button.n.t { flex-direction: column-reverse; justify-content: flex-start; }
+.l.t .ln { top: ${ROW - 23}px; }
+.l.t .lt { top: ${ROW - 16}px; }
+.elb.pt .el { top: ${-GAP - 2}px; height: ${GAP + 23}px; }
 .kids > * { display: block; border-top: 1px solid var(--divider-color); --ha-card-background: transparent; --card-background-color: transparent;
   --ha-card-border-width: 0; --ha-card-box-shadow: none; --ha-card-border-radius: 0; }
 .dv { border-top: 1px solid var(--divider-color); }
@@ -127,10 +130,10 @@ class NetworkPathCard extends HTMLElement {
         const elbow = this._pos[v.p].row !== row;
         const c = v.bad ? BAD : up[v.p] ? OK : IDLE;
         html += elbow
-          ? `<div class="l elb${v.bad ? " bad" : ""}" style="grid-row:${r};grid-column:${2 * depth - 1} / span 2;--c:${c}"><div class="el"></div>${v.lt ? `<div class="lt">${esc(v.lt)}</div>` : ""}</div>`
-          : `<div class="l${v.bad ? " bad" : ""}" style="grid-row:${r};grid-column:${2 * depth};--c:${c}"><div class="ln"></div>${v.lt ? `<div class="lt">${esc(v.lt)}</div>` : ""}</div>`;
+          ? `<div class="l elb${v.bad ? " bad" : ""}${this._pos[v.p].row === 0 ? " pt" : ""}" style="grid-row:${r};grid-column:${2 * depth - 1} / span 2;--c:${c}"><div class="el"></div>${v.lt ? `<div class="lt">${esc(v.lt)}</div>` : ""}</div>`
+          : `<div class="l${v.bad ? " bad" : ""}${row === 0 ? " t" : ""}" style="grid-row:${r};grid-column:${2 * depth};--c:${c}"><div class="ln"></div>${v.lt ? `<div class="lt">${esc(v.lt)}</div>` : ""}</div>`;
       }
-      html += `<button class="n" data-i="${i}" style="grid-row:${r};grid-column:${2 * depth + 1}" aria-label="${esc(n.name)} ${v.up ? "online" : "offline"}">` +
+      html += `<button class="n${row === 0 ? " t" : ""}" data-i="${i}" style="grid-row:${r};grid-column:${2 * depth + 1}" aria-label="${esc(n.name)} ${v.up ? "online" : "offline"}">` +
         `<span class="dot" style="--c:${v.up ? OK : BAD}"><ha-icon icon="${esc(n.icon)}"></ha-icon></span><span class="nm">${esc(n.name)}</span>${v.ip ? `<span class="ip">${esc(v.ip)}</span>` : ""}</button>`;
     });
     const tree = this._root.querySelector(".tree");

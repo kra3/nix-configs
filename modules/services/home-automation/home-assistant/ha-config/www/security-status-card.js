@@ -1,8 +1,8 @@
 // Security status: one sentence for the state of the house, what is open and for how long, and arm controls.
-import { sheet, tokens } from "./ds/tokens.js?v=80";
-import { primitives } from "./ds/primitives.js?v=80";
-import { esc, mount, moreInfo } from "./ds/dom.js?v=80";
-import { lastSeen, seenText } from "./ds/security.js?v=80";
+import { sheet, tokens } from "./ds/tokens.js?v=81";
+import { primitives } from "./ds/primitives.js?v=81";
+import { esc, mount, moreInfo } from "./ds/dom.js?v=81";
+import { lastSeen, seenText } from "./ds/security.js?v=81";
 
 const OPEN_CLASSES = ["door", "window", "garage_door", "opening"];
 const GONE = ["unknown", "unavailable"];
@@ -100,7 +100,8 @@ function secModel(states, areaOf, now, cfg) {
   const blind = armed && camStat.off.length;
   if ((warns.length || blind) && tone !== "bad") tone = "warn";
   const seen = (armed || astate === "triggered") && lastSeen(states, cfg.snapshots, now, Date.parse(states["sensor.ha_started"]?.state));
-  return { lock, seen, tone, title, sub, icon: aicon, alarm: alarm ? alarm.entity_id : "", astate, armed, open, unlocked, dead, people, warns, camStat, blind: blind ? camStat.off : [], now };
+  const pets = cfg.pets && states[cfg.pets] ? { id: cfg.pets, on: states[cfg.pets].state === "on" } : null;
+  return { lock, seen, tone, pets, title, sub, icon: aicon, alarm: alarm ? alarm.entity_id : "", astate, armed, open, unlocked, dead, people, warns, camStat, blind: blind ? camStat.off : [], now };
 }
 
 const LOCK = {
@@ -133,7 +134,7 @@ function secHtml(m, showDead, confirm) {
   ].join("");
   const deadRow = showDead && m.dead.length ? `<div class="dead">${m.dead.map((d) => `<button class="link" data-act="more" data-id="${esc(d.id)}">${esc(d.name)}</button>`).join("")}</div>` : "";
   const arm = m.alarm || m.lock
-    ? `<div class="arm">${lockHtml(m.lock, confirm)}${m.alarm ? `<button class="btn on" data-act="alarm"><ha-icon icon="${m.icon}"></ha-icon>${m.astate === "disarmed" ? "Arm" : "Disarm"}</button>` : ""}</div>`
+    ? `<div class="arm">${lockHtml(m.lock, confirm)}${m.pets ? `<button class="btn${m.pets.on ? " on" : ""}" data-act="pets" aria-pressed="${m.pets.on}"><ha-icon icon="mdi:paw${m.pets.on ? "" : "-outline"}"></ha-icon>Pets</button>` : ""}${m.alarm ? `<button class="btn on" data-act="alarm"><ha-icon icon="${m.icon}"></ha-icon>${m.astate === "disarmed" ? "Arm" : "Disarm"}</button>` : ""}</div>`
     : "";
   const shot = m.seen ? `<button class="shot" data-act="shot" aria-label="Last seen snapshot"></button>` : "";
   const seenSub = m.seen ? `<div class="sub">Last seen ${esc(seenText(m.seen.at, m.now))} · ${esc(m.seen.name)}</div>` : "";
@@ -246,6 +247,7 @@ class SecurityStatusCard extends HTMLElement {
     }
     if (act === "shot") return this._moreInfo(m.seen.id);
     if (act === "lock") return this._lockTap(m.lock);
+    if (act === "pets") return this._hass.callService("input_boolean", "toggle", { entity_id: m.pets.id });
     if (act === "alarm") return this._openAlarmo(m.alarm, m.astate === "disarmed" ? m.open : []);
   }
 
@@ -287,7 +289,7 @@ class SecurityStatusCard extends HTMLElement {
     if (open.length) {
       card = document.createElement("div");
       card.className = "ssc-force";
-      card.innerHTML = `<h3>Arm with sensors open?</h3><p>${open.map((o) => esc(o.name)).join(", ")} will be bypassed.</p><input type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="err"></div><div class="row"><button data-mode="night">Night</button><button data-mode="away">Away</button><button data-mode="custom">Pets</button><button data-mode="vacation">Vacation</button></div>`;
+      card.innerHTML = `<h3>Arm with sensors open?</h3><p>${open.map((o) => esc(o.name)).join(", ")} will be bypassed.</p><input type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="err"></div><div class="row"><button data-mode="night">Night</button>${this._model?.pets?.on ? `<button data-mode="custom">Away 🐾</button>` : `<button data-mode="away">Away</button>`}<button data-mode="vacation">Vacation</button></div>`;
       card.addEventListener("click", async (e) => {
         const b = e.target.closest("button[data-mode]");
         if (!b) return;
@@ -300,7 +302,7 @@ class SecurityStatusCard extends HTMLElement {
       });
     } else {
       const helpers = await window.loadCardHelpers();
-      card = await helpers.createCardElement({ type: "custom:alarmo-card", entity, states: { armed_custom_bypass: { button_label: "Pets", button_icon: "mdi:paw", state_label: "Armed with pets" } } });
+      card = await helpers.createCardElement({ type: "custom:alarmo-card", entity, states: this._model?.pets?.on ? { armed_away: { hide: true }, armed_custom_bypass: { button_label: "Away 🐾", button_icon: "mdi:paw", state_label: "Armed with pets" } } : { armed_custom_bypass: { hide: true, state_label: "Armed with pets" } } });
       card.hass = this._hass;
     }
     const ov = document.createElement("div");

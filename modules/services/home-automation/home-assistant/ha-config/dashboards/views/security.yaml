@@ -11,6 +11,7 @@ sections:
   cards:
   - type: custom:security-status-card
     lock: lock.front_door
+    pets: input_boolean.pets_visiting
     snapshots:
     - image: image.ranger_duo_fxd_person
       name: Living room
@@ -38,12 +39,6 @@ sections:
       image.ranger_duo_fxd_person: Living Room
     grid_options:
       columns: full
-  - type: tile
-    entity: input_boolean.pets_visiting
-    name: Pets visiting
-    icon: mdi:paw
-    tap_action:
-      action: toggle
 - type: grid
   column_span: 2
   cards:
@@ -105,6 +100,8 @@ sections:
         screenshot:
           enabled: true
         pip:
+          enabled: true
+        expand:
           enabled: true
         download:
           enabled: false

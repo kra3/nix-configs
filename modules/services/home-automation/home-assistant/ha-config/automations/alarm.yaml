@@ -229,8 +229,8 @@
 - id: alarm_arm_away_when_everyone_left
   alias: "Alarm: arm away once everyone has left"
   description: >-
-    When everyone_left_home confirms nobody is home, arms Alarmo away (arming
-    turns the lights off) and notifies either way. When armed vacation, or
+    When everyone_left_home confirms nobody is home, arms Alarmo away, or pets
+    while Pets visiting is on (arming turns the lights off), and notifies either way. When armed vacation, or
     armed or arming pets (custom bypass), it only notifies and keeps that mode. If arming fails it turns every light off, sends a critical alert and
     starts the escalation timer.
   triggers:
@@ -255,7 +255,7 @@
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure
-      mode: away
+      mode: "{{ 'custom' if is_state('input_boolean.pets_visiting', 'on') else 'away' }}"
       skip_delay: true
       code: !secret alarm_code
     continue_on_error: true
@@ -266,7 +266,9 @@
     - conditions:
       - condition: state
         entity_id: alarm_control_panel.vasudha_secure
-        state: armed_away
+        state:
+        - armed_away
+        - armed_custom_bypass
       sequence:
       - action: script.notify
         data:

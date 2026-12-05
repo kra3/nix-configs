@@ -4,6 +4,11 @@ input_datetime:
     has_date: true
     has_time: true
 
+input_boolean:
+  pets_visiting:
+    name: Pets visiting
+    icon: mdi:paw
+
 input_select:
   alarm_restore_mode:
     name: Alarm mode to restore after a restart

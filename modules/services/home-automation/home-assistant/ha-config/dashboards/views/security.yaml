@@ -101,6 +101,8 @@ sections:
           enabled: true
         pip:
           enabled: true
+        expand:
+          enabled: true
         download:
           enabled: false
         folders:

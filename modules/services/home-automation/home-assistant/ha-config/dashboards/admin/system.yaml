@@ -283,7 +283,21 @@ sections:
     chart:
       type: line
       days: 30
-      title: tank
+    popup:
+      title: ZFS pools
+      graphs:
+      - name: Used
+        entities: [{entity: sensor.zfs_tank_used, name: tank}, {entity: sensor.zfs_rpool_used, name: rpool}]
+        days: 30
+        unit: "%"
+        decimals: 1
+        ranges: [7, 30, 90, 365]
+      - name: Fragmentation
+        entities: [{entity: sensor.zfs_tank_fragmentation, name: tank}, {entity: sensor.zfs_rpool_fragmentation, name: rpool}]
+        days: 30
+        unit: "%"
+        decimals: 0
+        ranges: [7, 30, 90, 365]
     delta:
       mode: absolute
       decimals: 1

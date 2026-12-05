@@ -118,7 +118,8 @@ class StatusRowCard extends HTMLElement {
   _sparkHtml() {
     const sp = this._config.spark;
     const all = this._spark ? this._spark.pts : [];
-    if (!sp || !all.some((p) => p.length > 1)) return "";
+    if (!sp || !this._spark) return "";
+    if (!all.some((p) => p.length > 1)) return sp.title ? `<div class="sp"><div class="spt"><span>${esc(sp.title)}</span><span class="lgs">Not enough data yet</span></div></div>` : "";
     const series = this._series();
     const scale = Math.max(...all.flat()) || 1;
     const k = sp.scale ?? 1;

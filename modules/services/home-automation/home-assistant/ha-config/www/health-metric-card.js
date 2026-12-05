@@ -258,6 +258,25 @@ function tileArea(series, color) {
   );
 }
 
+// Several series on one shared scale, lines only; for tiles that compare pools or devices.
+function tileLines(list) {
+  const W = 420;
+  const H = 64;
+  const all = list.flatMap((l) => l.pts);
+  if (all.length < 2) return "";
+  const t0 = Math.min(...all.map((p) => p.t));
+  const span = Math.max(...all.map((p) => p.t)) - t0 || 1;
+  let lo = Math.min(...all.map((p) => p.v));
+  let hi = Math.max(...all.map((p) => p.v));
+  if (hi === lo) { hi += 1; lo -= 1; }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` + list.filter((l) => l.pts.length > 1).map((l) => {
+    const pts = l.pts.map((p) => [((p.t - t0) / span) * (W - 6), 8 + (1 - (p.v - lo) / (hi - lo)) * (H - 16)]);
+    const e = pts[pts.length - 1];
+    return `<path d="${smoothPath(pts)}" fill="none" stroke="${l.color}" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
+      `<path d="M${e[0].toFixed(1)},${e[1].toFixed(1)}h0" stroke="${l.color}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  }).join("") + `</svg>`;
+}
+
 function ringSvg(score, size) {
   const r = size / 2 - 5;
   const c = 2 * Math.PI * r;
@@ -817,6 +836,7 @@ class HealthMetricCard extends HTMLElement {
     const c = this._config;
     const jobs = [
       this._series(c.entity, c.chart).then((s) => (this._data.main = c.chart.type === "bar" ? s : collapseRuns(s))),
+      ...(c.rows || []).map((r, i) => this._series(r.entity, c.chart).then((s) => (this._data["row" + i] = collapseRuns(s)))),
       ...c.items.map((it, i) =>
         this._itemSeries(it).then((s) => (this._data["item" + i] = collapseRuns(s)))
       ),
@@ -1027,7 +1047,8 @@ class HealthMetricCard extends HTMLElement {
             `${c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : ""}<span class="rv">${Math.round(gv)}</span></div>`
           : "";
         let cap = "";
-        if (main.length > 1) {
+        if (rows.length) cap = `${c.chart.days || 7} days \u00b7 used`;
+        else if (main.length > 1) {
           const f = (v) => { const m = this._formatMain(v); return `${m.text} ${m.unit}`.replace(/\s+/g, " ").trim(); };
           if (c.chart.period === "hour") {
             const pk = main.reduce((a, b) => (b.v > a.v ? b : a));
@@ -1040,12 +1061,13 @@ class HealthMetricCard extends HTMLElement {
           }
         }
         const pct = (v) => (isFinite(v) ? `${Math.round(v)} %` : "\u2013");
+        const rowColor = (r, i) => r.color || PALETTE[i % PALETTE.length];
         const body = rows.length
-          ? `<div class="prows">${rows.map((r) => {
+          ? `<div class="prows">${rows.map((r, i) => {
               const u = num(r.entity);
               const f = num(r.frag);
               const ft = f >= (r.frag_crit ?? 70) ? "bad" : f >= (r.frag_warn ?? 50) ? "mid" : "";
-              return `<div class="prow"><span>${r.name}</span><span class="pb"><i style="width:${isFinite(u) ? Math.min(u, 100) : 0}%"></i></span><b>${pct(u)}</b>` +
+              return `<div class="prow"><span>${r.name}</span><span class="pb"><i style="width:${isFinite(u) ? Math.min(u, 100) : 0}%;background:${rowColor(r, i)}"></i></span><b>${pct(u)}</b>` +
                 `<span class="pf"${ft ? ` style="color:${TONE_COLOR[ft]}"` : ""}>frag ${pct(f)}</span></div>`;
             }).join("")}</div>`
           : `<div class="hero">${heroHtml}</div>${sub.length ? `<div class="rs">${sub.join(" \u00b7 ")}</div>` : ""}`;
@@ -1053,7 +1075,7 @@ class HealthMetricCard extends HTMLElement {
         const thtml =
           `<style>${STYLE}</style><ha-card style="--accent:${accent}${tint}">` +
           `<div class="card tile" role="button" tabindex="0"><div class="ttop"><div><div class="tl">${lbl}</div>${body}</div>${ring}</div>` +
-          `${cap ? `<div class="cap">${cap}</div>` : ""}<div class="tarea">${tileArea(main, line)}</div></div></ha-card>`;
+          `${cap ? `<div class="cap">${cap}</div>` : ""}<div class="tarea">${rows.length ? tileLines(rows.map((r, i) => ({ pts: this._data["row" + i] || [], color: rowColor(r, i) }))) : tileArea(main, line)}</div></div></ha-card>`;
         if (thtml !== this._html) {
           this._html = thtml;
           this.shadowRoot.innerHTML = thtml;

@@ -1,8 +1,8 @@
-import { sheet, tokens } from "./tokens.js?v=79";
-import { primitives } from "./primitives.js?v=79";
-import { drill, mount } from "./dom.js?v=79";
-import { pickSet } from "./layout.js?v=79";
-import { situation, inputFromHass, DEFAULT_CONFIG } from "./situation.js?v=79";
+import { sheet, tokens } from "./tokens.js?v=80";
+import { primitives } from "./primitives.js?v=80";
+import { drill, mount } from "./dom.js?v=80";
+import { pickSet } from "./layout.js?v=80";
+import { situation, inputFromHass, DEFAULT_CONFIG } from "./situation.js?v=80";
 
 const own = sheet(`
 :host { display: block; }

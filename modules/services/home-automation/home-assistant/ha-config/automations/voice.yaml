@@ -39,7 +39,7 @@
   - trigger: conversation
     command:
     - "is the (laundry|washing|washer|washing machine|dryer) (done|finished)"
-    - "[what is the] laundry status"
+    - "[what('s| is) the] laundry status"
   actions:
   - set_conversation_response: >-
       {%- set washer = states('sensor.washer_status') -%}
@@ -55,9 +55,9 @@
   triggers:
   - trigger: conversation
     command:
-    - "[what('s| is)] [the] temperature (in|of) [the] {room}"
-    - "how (warm|cold|hot) is [it in] [the] {room}"
-    - "[what('s| is)] [the] {room} temperature"
+    - "[what('s| is)] [the] temperature (in|of) [the] (bedroom|bed room|living room|kitchen|hallway|hall|bathroom|toilet|laundry room|laundry|house)"
+    - "how (warm|cold|hot) is [it in] [the] (bedroom|bed room|living room|kitchen|hallway|hall|bathroom|toilet|laundry room|laundry|house)"
+    - "[what('s| is)] [the] (bedroom|bed room|living room|kitchen|hallway|hall|bathroom|toilet|laundry room|laundry|house) temperature"
   actions:
   - set_conversation_response: >-
       {%- set rooms = {
@@ -72,11 +72,10 @@
         'laundryroom': 'sensor.laundry_occupancy_temperature',
         'house': 'sensor.average_temperature'
       } -%}
-      {%- set said = trigger.slots.room | lower | trim(' ?.!') -%}
+      {%- set names = 'bed ?room|living room|kitchen|hallway|hall|bathroom|toilet|laundry room|laundry|house' -%}
+      {%- set said = trigger.sentence | lower | regex_findall_index('\\b(' ~ names ~ ')\\b') -%}
       {%- set key = said | replace(' ', '') -%}
-      {%- if key not in rooms -%}
-        I know these rooms: bedroom, living room, kitchen, hallway, bathroom, toilet, laundry room and house.
-      {%- elif not is_number(states(rooms[key])) -%}
+      {%- if not is_number(states(rooms[key])) -%}
         The {{ said }} temperature is unavailable.
       {%- else -%}
         The {{ said }} is {{ states(rooms[key]) | float | round(1) }} degrees.

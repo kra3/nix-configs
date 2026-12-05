@@ -1,0 +1,177 @@
+- id: voice_whats_open
+  alias: Voice · what is open
+  description: Answers which doors and windows are open, naming any contact it cannot read.
+  triggers:
+  - trigger: conversation
+    command:
+    - "what('s| is) open"
+    - "(is anything|are any (doors|windows)) open"
+  actions:
+  - set_conversation_response: >-
+      {%- set contacts = {
+        'binary_sensor.front_door_open': 'Front Door',
+        'binary_sensor.hallway_door_contact_contact': 'Hallway Door',
+        'binary_sensor.patio_door_contact_contact': 'Patio Door',
+        'binary_sensor.living_room_window_left_contact_contact': 'Living Room Window (L)',
+        'binary_sensor.living_room_window_right_contact_contact': 'Living Room Window (R)',
+        'binary_sensor.bedroom_window_left_contact_contact': 'Bedroom Window (L)',
+        'binary_sensor.bedroom_window_right_contact_contact': 'Bedroom Window (R)',
+        'binary_sensor.kitchen_dining_window_left_contact_contact': 'Kitchen Dining Window'
+      } -%}
+      {%- set ns = namespace(bad=[]) -%}
+      {%- for entity, label in contacts.items() if states(entity) in ['unknown', 'unavailable'] -%}
+        {%- set ns.bad = ns.bad + [label] -%}
+      {%- endfor -%}
+      {%- set summary = 'binary_sensor.house_exits_open_status' -%}
+      {%- if states(summary) in ['unknown', 'unavailable'] -%}
+        I can't tell what is open right now.
+      {%- else -%}
+        {%- set open = state_attr(summary, 'open_names') -%}
+        {%- if open %}Open: {{ open }}.{% elif not ns.bad %}Everything is closed.{% endif -%}
+        {%- if ns.bad %} I can't read: {{ ns.bad | join(', ') }}.{% endif -%}
+      {%- endif -%}
+  mode: parallel
+
+- id: voice_laundry
+  alias: Voice · laundry status
+  description: Answers the state of the washer and the dryer.
+  triggers:
+  - trigger: conversation
+    command:
+    - "is the (laundry|washing|washer|washing machine|dryer) (done|finished)"
+    - "[what('s| is) the] laundry status"
+  actions:
+  - set_conversation_response: >-
+      {%- set washer = states('sensor.washer_status') -%}
+      {%- set dryer = states('sensor.dryer_status') -%}
+      Washer: {{ 'unknown' if washer in ['unknown', 'unavailable', 'Unknown'] else washer }}
+      {%- if washer == 'Running' %}, {{ states('sensor.washer_phase') }}{% endif %}. Dryer: {{ 'unknown' if dryer in ['unknown', 'unavailable', 'Unknown'] else dryer }}
+      {%- if dryer == 'Running' %}, {{ states('sensor.dryer_phase') }}{% endif %}.
+  mode: parallel
+
+- id: voice_bins
+  alias: Voice · next waste collection
+  description: Answers the next waste collection day and what is picked up.
+  triggers:
+  - trigger: conversation
+    command:
+    - "when (is|are) [the] (bin|bins|waste|garbage|trash) [day|collection|pickup|due]"
+    - "are [the] (bins|waste|garbage|trash) due"
+    - "(what('s| is)|when is) [the] next (bin|waste|garbage|trash) (collection|pickup)"
+  actions:
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.va_syd_sophamntning
+    data:
+      start_date_time: "{{ today_at() }}"
+      end_date_time: "{{ today_at() + timedelta(days=30) }}"
+    response_variable: waste
+    continue_on_error: true
+  - set_conversation_response: >-
+      {%- if waste is not defined -%}
+        I can't read the waste calendar.
+      {%- else -%}
+        {%- set events = waste['calendar.va_syd_sophamntning'].events | sort(attribute='start') -%}
+        {%- if not events -%}
+          No waste collection in the next 30 days.
+        {%- else -%}
+          {%- set day = events[0].start[:10] -%}
+          {%- set names = events | selectattr('start', 'search', day) | map(attribute='summary') | unique | list -%}
+          Next collection is {{ as_datetime(day).strftime('%A %-d %B') }}: {{ names | join(', ') }}.
+        {%- endif -%}
+      {%- endif -%}
+  mode: parallel
+
+- id: voice_power
+  alias: Voice · power usage
+  description: Answers the estimated power draw of the home.
+  triggers:
+  - trigger: conversation
+    command:
+    - "how much (power|electricity) are we using [now|right now]"
+    - "[what('s| is)] [the] [current] power (usage|consumption)"
+  actions:
+  - set_conversation_response: >-
+      {%- set watts = states('sensor.home_power_estimate') -%}
+      {%- if is_number(watts) -%}
+        Tracked and estimated devices are using about {{ watts | float | round | int }} watts, not the whole home.
+      {%- else -%}
+        The power reading is unavailable.
+      {%- endif -%}
+  mode: parallel
+
+- id: voice_price
+  alias: Voice · electricity price
+  description: Answers the current spot price and the all-in rate.
+  triggers:
+  - trigger: conversation
+    command:
+    - "[what('s| is)] [the] [current] (electricity|power) price [now|right now]"
+  actions:
+  - set_conversation_response: >-
+      {%- set spot = states('sensor.nord_pool_se4_current_price') -%}
+      {%- set rate = states('sensor.electricity_price_per_kwh') -%}
+      {%- if is_number(spot) -%}
+        Spot price now is {{ spot | float | round(2) }} kronor per kilowatt hour.
+      {%- else -%}
+        The spot price is unavailable.
+      {%- endif -%}
+      {%- if is_number(rate) %} Your all-in rate on the month average is {{ rate }} kronor.{% endif -%}
+  mode: parallel
+
+- id: voice_home
+  alias: Voice · who is home
+  description: Answers who is at home, naming anyone it cannot locate.
+  triggers:
+  - trigger: conversation
+    command:
+    - "who('s| is) [at] home"
+    - "is (anyone|anybody|someone) [at] home"
+  actions:
+  - set_conversation_response: >-
+      {%- set people = {'person.arun_karunagath': 'Arun', 'person.anjalipc': 'Anjali'} -%}
+      {%- set ns = namespace(home=[], lost=[]) -%}
+      {%- for entity, name in people.items() -%}
+        {%- if states(entity) == 'home' -%}
+          {%- set ns.home = ns.home + [name] -%}
+        {%- elif states(entity) in ['unknown', 'unavailable'] -%}
+          {%- set ns.lost = ns.lost + [name] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if ns.home %}{{ ns.home | join(' and ') }} {{ 'is' if ns.home | count == 1 else 'are' }} home.
+      {%- elif not ns.lost %}Nobody is home.
+      {%- endif -%}
+      {%- if ns.lost %} I can't tell where {{ ns.lost | join(' and ') }} {{ 'is' if ns.lost | count == 1 else 'are' }}.{% endif -%}
+  mode: parallel
+
+- id: voice_modes
+  alias: Voice · nap and party mode
+  description: Turns bedroom nap or party mode on or off; modes.yaml owns what follows.
+  triggers:
+  - trigger: conversation
+    id: nap_on
+    command:
+    - "(start|begin|turn on) [the] [bedroom] nap [mode]"
+    - "[bedroom] nap [mode] on"
+  - trigger: conversation
+    id: nap_off
+    command:
+    - "(stop|end|turn off) [the] [bedroom] nap [mode]"
+    - "[bedroom] nap [mode] off"
+  - trigger: conversation
+    id: party_on
+    command:
+    - "(start|begin|turn on) [the] party mode"
+    - "party mode on"
+  - trigger: conversation
+    id: party_off
+    command:
+    - "(stop|end|turn off) [the] party mode"
+    - "party mode off"
+  actions:
+  - action: "input_boolean.turn_{{ trigger.id.split('_')[1] }}"
+    target:
+      entity_id: "input_boolean.{{ 'bedroom_nap' if trigger.id.startswith('nap') else 'party_mode' }}"
+  - set_conversation_response: >-
+      {{ 'Bedroom nap' if trigger.id.startswith('nap') else 'Party mode' }} is {{ trigger.id.split('_')[1] }}.
+  mode: queued

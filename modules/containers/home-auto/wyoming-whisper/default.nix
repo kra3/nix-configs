@@ -19,9 +19,9 @@
           volumes = [
             "/var/cache/wyoming-whisper:/data"
           ];
-          # Sized from ~21h process-exporter peak + safety margin.
-          memory = "512m";
-          podmanArgs = [ "--cpus=1" ];
+          # base-int8 peaks ~470MB; 4 CPUs keeps replies near 1-2s.
+          memory = "1g";
+          podmanArgs = [ "--cpus=4" ];
         };
       }
       // flakeLib.quadlet.mkNetworkDeps {

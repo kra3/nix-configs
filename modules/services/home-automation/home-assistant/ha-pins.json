@@ -23,7 +23,7 @@
     },
     "auth_oidc": {
       "repo": "christiaangoossens/hass-oidc-auth",
-      "version": "v1.3.0",
+      "version": "v1.4.0",
       "kind": "zip",
       "asset": "hass-oidc-auth.zip",
       "hash": "sha256-/5hwKc9YiLuSK6M3TnWKpEgk0olEpbTloVFZZefd3Ms="

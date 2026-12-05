@@ -706,7 +706,7 @@ class HealthMetricCard extends HTMLElement {
     const last = spec.end ? new Date(spec.end) : now;
     const monthly = spec.period === "month";
     const hourly = spec.period === "hour";
-    const start = hourly ? new Date(Date.now() - (spec.hours || 24) * 3600000) : monthly ? new Date(last.getFullYear(), last.getMonth() - (spec.months - 1), 1) : new Date(last.getFullYear(), last.getMonth(), last.getDate() - (days - 1));
+    const start = hourly ? new Date(now.getTime() - (spec.hours || 24) * 3600000) : monthly ? new Date(last.getFullYear(), last.getMonth() - (spec.months - 1), 1) : new Date(last.getFullYear(), last.getMonth(), last.getDate() - (days - 1));
     const st = hass.states[entityId];
     let source = spec.source || "auto";
     if (source === "auto" || monthly) source = monthly || (st && st.attributes.state_class) ? "statistics" : "history";

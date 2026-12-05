@@ -17,6 +17,7 @@
     ./disko.nix
     flakeModules.nixos.profiles-base-server
     flakeModules.nixos.profiles-observability-server
+    flakeModules.nixos.profiles-observability-selfheal
     flakeModules.nixos.profiles-dns-primary
     flakeModules.nixos.profiles-edge
     flakeModules.nixos.profiles-home-automation-server

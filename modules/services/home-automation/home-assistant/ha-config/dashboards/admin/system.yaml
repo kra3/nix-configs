@@ -105,6 +105,10 @@ sections:
     - {entity: sensor.zfs_tank_used, name: ZFS tank, above: 85, text: "ZFS tank {v} % full", icon: mdi:database}
     - {entity: sensor.system_monitor_memory_usage, name: Memory, above: 90, text: "memory {v} % used", icon: mdi:memory}
     - {entity: sensor.system_monitor_processor_temperature, name: CPU temperature, above: 80, text: "CPU at {v} °C", icon: mdi:thermometer-alert}
+    - {entity: sensor.devices_offline, name: Devices, ok: ["All online"], text: devices offline, tone: error, icon: mdi:lan-disconnect}
+    - {entity: sensor.lowest_battery, name: Batteries, ok: ["All OK", "No data"], text: "low battery: {state}", icon: mdi:battery-alert-variant-outline}
+    - {entity: sensor.broken_references, name: Config, ok: ["All resolved"], text: "{state} broken", icon: mdi:link-variant-off}
+    - {entity: sensor.updates_available, name: Updates, ok: ["All current"], text: "update waiting: {state}", tone: info, icon: mdi:update}
     grid_options:
       columns: full
 - type: grid
@@ -114,6 +118,9 @@ sections:
     heading: Resources
     icon: mdi:chart-line
     heading_style: title
+    badges:
+    - type: entity
+      entity: sensor.system_monitor_last_boot
   - type: custom:health-metric-card
     entity: sensor.system_monitor_processor_use
     name: CPU
@@ -317,26 +324,22 @@ sections:
     grid_options:
       columns: 6
 - type: grid
+  column_span: 1
   cards:
   - type: heading
-    heading: Compute
-    icon: mdi:cpu-64-bit
+    heading: Needs attention
+    icon: mdi:wrench-clock
     heading_style: title
-    badges:
-    - type: entity
-      entity: sensor.system_monitor_last_boot
-  - type: custom:mushroom-template-card
-    primary: Maintenance
-    secondary: "Batteries, devices not reporting"
-    icon: mdi:wrench
-    tap_action:
-      action: navigate
-      navigation_path: /dashboard-admin/maintenance
+  - type: custom:attention-list-card
+    entity: sensor.needs_attention
+    details:
+      entity: sensor.broken_references
+      title: Config references
     grid_options:
       columns: full
   - type: heading
-    heading: Internet
-    icon: mdi:web
+    heading: Network
+    icon: mdi:lan
     heading_style: title
   - type: custom:status-row-card
     grid_options:
@@ -375,10 +378,6 @@ sections:
       icon: mdi:lan-disconnect
     - entity: sensor.wan_down_this_year
       name: Year
-  - type: heading
-    heading: Powerline
-    icon: mdi:power-plug
-    heading_style: title
   - type: custom:status-row-card
     grid_options:
       columns: 12
@@ -440,10 +439,6 @@ sections:
       colors:
         "on": success
         "off": error
-  - type: heading
-    heading: Network devices
-    icon: mdi:lan
-    heading_style: title
   - type: custom:status-row-card
     grid_options:
       columns: 12
@@ -467,5 +462,24 @@ sections:
       colors:
         "on": success
         "off": error
+- type: grid
+  column_span: 1
+  cards:
+  - type: heading
+    heading: Batteries
+    icon: mdi:battery-heart-variant
+    heading_style: title
+  - type: custom:battery-list-card
+    entity: sensor.battery_report
+    grid_options:
+      columns: full
+  - type: heading
+    heading: Personal devices
+    icon: mdi:cellphone
+    heading_style: title
+  - type: custom:personal-list-card
+    entity: sensor.personal_devices
+    grid_options:
+      columns: full
 visible:
 - user: a1d4401b8b714ebb83f07c5316ab399c

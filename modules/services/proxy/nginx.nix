@@ -31,7 +31,7 @@
           # inherited add_header in any server/location that sets its own add_header;
           # today only the internal Frigate /api/metrics location does (Cache-Control),
           # which Prometheus scrapes, so it is intentionally left without them.
-          # If you add add_header elsewhere, repeat these lines there.
+          # If you add add_header or proxy_hide_header elsewhere, repeat these lines there.
           # No repo vhost is embedded in an iframe (no panel_iframe/frame usage), so SAMEORIGIN is safe.
           # HSTS is always ours (browsers read only the first); the rest defer to the app's own value.
           proxy_hide_header Strict-Transport-Security;

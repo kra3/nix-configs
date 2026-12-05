@@ -14,6 +14,7 @@
   actions:
   # keeps held lights (cooking boost, dim levels) as they are across the toggle
   - action: adaptive_lighting.change_switch_settings
+    continue_on_error: true
     target:
       entity_id: switch.home_adaptive_lighting_home
     data:

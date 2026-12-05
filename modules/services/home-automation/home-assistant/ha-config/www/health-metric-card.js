@@ -448,7 +448,7 @@ function arrowSvg(dir) {
 }
 
 // Sparkline in a 140x52 box. type: "line" (dots on a polyline) or "bar" (one slot per day).
-function sparkSvg(series, type, days, color, W = 140) {
+function sparkSvg(series, type, days, color, W = 140, stretch = false) {
   const H = 52;
   const pad = 6;
   const vals = series.map((p) => p.v);
@@ -482,7 +482,7 @@ function sparkSvg(series, type, days, color, W = 140) {
         `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(H - 3 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" ` +
         `rx="${(bw / 2).toFixed(1)}" fill="${color}" opacity="${last ? 1 : 0.85}"/>`;
     });
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${out}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="${stretch ? "none" : "xMidYMid meet"}">${out}</svg>`;
   }
 
   const t0 = series[0].t;
@@ -491,7 +491,10 @@ function sparkSvg(series, type, days, color, W = 140) {
   const ys = (v) => (max === min ? H / 2 : pad + (1 - (v - min) / (max - min)) * (H - 2 * pad));
   const pts = series.map((p) => [xs(p.t), ys(p.v)]);
   const line = pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-  const dots = pts
+  const end = pts[pts.length - 1];
+  const dots = stretch
+    ? `<path d="M${end[0].toFixed(1)},${end[1].toFixed(1)}h0" stroke="${color}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`
+    : pts
     .map(
       (p, i) =>
         `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === pts.length - 1 ? 3.4 : 2.4}" ` +
@@ -500,9 +503,9 @@ function sparkSvg(series, type, days, color, W = 140) {
     .join("");
   const poly =
     pts.length > 1
-      ? `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`
+      ? `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${stretch ? ' vector-effect="non-scaling-stroke"' : ""}/>`
       : "";
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${poly}${dots}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="${stretch ? "none" : "xMidYMid meet"}">${poly}${dots}</svg>`;
 }
 
 const STYLE = `
@@ -592,6 +595,7 @@ const STYLE = `
   .tile .value { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
   .tile .unit { font-size: 13px; }
   .tile .alt { margin-left: 8px; font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .tile .hero, .tile .hero * { line-height: 28px; }
   .tile .tspark { margin: 4px 0; }
   .tile .tspark svg { width: 100%; height: 40px; display: block; }
   .tile .rs { font-size: 12px; color: var(--secondary-text-color); }
@@ -877,7 +881,7 @@ class HealthMetricCard extends HTMLElement {
       ? `<div class="empty">No data yet</div>`
       : type === "line" && main.length < 2
         ? ""
-        : sparkSvg(main, type, c.chart.days || 7, accent, c.tile ? 420 : 140);
+        : sparkSvg(main, type, c.chart.days || 7, accent, c.tile ? 420 : 140, !!c.tile);
 
     const itemHtml = c.items
       .map((it, i) => {

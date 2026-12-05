@@ -145,6 +145,9 @@
         }
         // {
           config = {
+            services.navidrome.settings."ExtAuth.TrustedSources" =
+              "${config.vars.network.containers.mediaPlay.hostAddress}/32";
+
             imports = [
               flakeModules.nixos.services-system-nix-defaults-nixos
               flakeModules.nixos.containers-common

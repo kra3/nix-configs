@@ -40,9 +40,7 @@ in
         vhostExtraConfig ? "",
         locationExtraConfig ? null,
         forwardAuth ? false,
-        # Path prefixes proxied without forward auth, for clients that authenticate with the
-        # app itself and can't follow a login redirect (e.g. Subsonic API apps). ^~ so no
-        # regex location can pull these back under auth.
+        # ^~ so no regex location can pull these back under forward auth.
         forwardAuthExcludePrefixes ? [ ],
       }:
       {

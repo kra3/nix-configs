@@ -67,27 +67,22 @@
               resources:
                 - '^/[0-9]+/download([/?].*)?$'
               policy: 'bypass'
-            # Home Assistant's Frigate / Music Assistant / Navidrome integrations call these through
-            # host nginx (addHosts -> 10.3.2.1) with no browser session.
+            # Home Assistant calls these through host nginx with no browser session.
             - domain:
                 - 'nvr.${domain}'
-                - 'ma.${domain}'
                 - 'navidrome.${domain}'
               networks:
                 - '10.3.2.10/32'
               policy: 'bypass'
-            # Frigate, zigbee2mqtt and Music Assistant UIs are admin-only (everyone else uses MA via HA).
-            # Navidrome's UI falls through to default_policy: any logged-in user.
+            # Frigate and zigbee2mqtt UIs are admin-only.
             - domain:
                 - 'nvr.${domain}'
                 - 'z2m.${domain}'
-                - 'ma.${domain}'
               subject: 'group:admin'
               policy: 'two_factor'
             - domain:
                 - 'nvr.${domain}'
                 - 'z2m.${domain}'
-                - 'ma.${domain}'
               policy: 'deny'
             # Vaultwarden's admin panel. Only /admin is forward-authed in nginx;
             # the API/web vault must stay reachable for Bitwarden clients.

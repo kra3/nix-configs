@@ -122,6 +122,7 @@ frigate_sync_detect_to_alarm_state:
         state:
         - armed_away
         - armed_vacation
+        - armed_custom_bypass
       sequence:
       - action: switch.turn_on
         target:
@@ -181,13 +182,13 @@ alarm_force_arm_night:
 alarm_force_arm_away:
   alias: "Alarm: force arm away (bypass open sensors)"
   description: >-
-    Arms away mode via alarmo.arm's force option, which auto-bypasses
+    Arms away mode, or pets while Pets visiting is on, via alarmo.arm's force option, which auto-bypasses
     any currently-open sensor instead of refusing to arm.
   sequence:
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure
-      mode: away
+      mode: "{{ 'custom' if is_state('input_boolean.pets_visiting', 'on') else 'away' }}"
       force: true
       code: !secret alarm_code
 

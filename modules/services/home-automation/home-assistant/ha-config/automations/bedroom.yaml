@@ -110,6 +110,7 @@
       state:
       - armed_away
       - armed_vacation
+      - armed_custom_bypass
   actions:
   - action: timer.start
     target:

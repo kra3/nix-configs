@@ -38,6 +38,12 @@ sections:
       image.ranger_duo_fxd_person: Living Room
     grid_options:
       columns: full
+  - type: tile
+    entity: input_boolean.pets_visiting
+    name: Pets visiting
+    icon: mdi:paw
+    tap_action:
+      action: toggle
 - type: grid
   column_span: 2
   cards:

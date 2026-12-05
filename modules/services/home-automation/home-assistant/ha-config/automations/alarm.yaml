@@ -10,6 +10,7 @@
     to:
     - armed_away
     - armed_vacation
+    - armed_custom_bypass
     - armed_night
     - disarmed
   conditions:
@@ -73,7 +74,7 @@
       entity_id: input_select.alarm_restore_mode
       state: none
   - variables:
-      mode: "{{ {'armed_away': 'away', 'armed_vacation': 'vacation'}.get(states('input_select.alarm_restore_mode'), 'night') }}"
+      mode: "{{ {'armed_away': 'away', 'armed_vacation': 'vacation', 'armed_custom_bypass': 'custom'}.get(states('input_select.alarm_restore_mode'), 'night') }}"
   - condition: template
     value_template: >-
       {{ mode != 'night'
@@ -228,10 +229,9 @@
 - id: alarm_arm_away_when_everyone_left
   alias: "Alarm: arm away once everyone has left"
   description: >-
-    When everyone_left_home confirms nobody is home, arms Alarmo away (arming
-    turns the lights off) and notifies either way. When armed vacation it only
-    notifies: arming already turned the lights off and the simulation owns
-    them. If arming fails it turns every light off, sends a critical alert and
+    When everyone_left_home confirms nobody is home, arms Alarmo away, or pets
+    while Pets visiting is on (arming turns the lights off), and notifies either way. When armed vacation, or
+    armed or arming pets (custom bypass), it only notifies and keeps that mode. If arming fails it turns every light off, sends a critical alert and
     starts the escalation timer.
   triggers:
   - trigger: event
@@ -240,19 +240,22 @@
     open_names: "{{ state_attr('binary_sensor.house_exits_open_status', 'open_names') }}"
   actions:
   - if:
-    - condition: state
-      entity_id: alarm_control_panel.vasudha_secure
-      state: armed_vacation
+    - condition: template
+      value_template: >-
+        {{ states('alarm_control_panel.vasudha_secure') in ['armed_vacation', 'armed_custom_bypass']
+           or state_attr('alarm_control_panel.vasudha_secure', 'arm_mode') == 'armed_custom_bypass' }}
     then:
     - action: script.notify
       data:
         title: Home
-        message: Everyone left — the alarm stays armed vacation
-    - stop: Armed vacation
+        message: >-
+          Everyone left — the alarm stays armed
+          {{ 'vacation' if is_state('alarm_control_panel.vasudha_secure', 'armed_vacation') else 'with pets' }}
+    - stop: Already armed vacation or pets
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure
-      mode: away
+      mode: "{{ 'custom' if is_state('input_boolean.pets_visiting', 'on') else 'away' }}"
       skip_delay: true
       code: !secret alarm_code
     continue_on_error: true
@@ -263,7 +266,9 @@
     - conditions:
       - condition: state
         entity_id: alarm_control_panel.vasudha_secure
-        state: armed_away
+        state:
+        - armed_away
+        - armed_custom_bypass
       sequence:
       - action: script.notify
         data:
@@ -305,9 +310,9 @@
       title: Home
       critical: true
       message: >-
-        Everyone left — {{ 'alarm stays armed vacation' if is_state('alarm_control_panel.vasudha_secure', 'armed_vacation') else "won't auto-arm" }}, still open:
+        Everyone left — {{ 'alarm stays armed' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else "won't auto-arm" }}, still open:
         {{ open_names }}.
-        {{ '' if is_state('alarm_control_panel.vasudha_secure', 'armed_vacation') else force_hint }}
+        {{ '' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else force_hint }}
   - action: timer.start
     target:
       entity_id: timer.alarm_arm_escalation

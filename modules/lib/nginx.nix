@@ -72,9 +72,6 @@ in
               value = {
                 proxyPass = upstream;
                 proxyWebsockets = websockets;
-                extraConfig = ''
-                  proxy_set_header Remote-User "";
-                '';
               };
             }) forwardAuthExcludePrefixes
           )

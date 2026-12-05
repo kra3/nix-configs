@@ -12,6 +12,13 @@
   conditions:
   - "{{ states('schedule.sleep') in ['on', 'off'] and (is_state('schedule.sleep', 'off') or is_state('input_boolean.party_mode', 'off')) }}"
   actions:
+  # keeps held lights (cooking boost, dim levels) as they are across the toggle
+  - action: adaptive_lighting.change_switch_settings
+    target:
+      entity_id: switch.home_adaptive_lighting_home
+    data:
+      use_defaults: current
+      reset_manual_control_on_sleep_mode_change: false
   - action: "switch.turn_{{ states('schedule.sleep') }}"
     target:
       entity_id: switch.adaptive_lighting_home_adaptive_lighting_sleep_mode_home

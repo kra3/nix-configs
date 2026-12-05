@@ -16,7 +16,7 @@
   alias: Kitchen — Lighting
   description: >-
     Presence + darkness; brightness left to Adaptive Lighting. Off after 5 min
-    without motion. Still occupied at bedtime: held at 30 %.
+    without motion. Left as it is at bedtime while occupied.
   use_blueprint:
     path: local/room-presence-lighting.yaml
     input:
@@ -25,9 +25,6 @@
       motion_sensor: binary_sensor.hue_pir_kitchen_occupancy
       dark_boolean: input_boolean.kitchen_is_dark
       long_clear_sensor: input_boolean.kitchen_is_dark
-      adaptive_lighting_switch: switch.home_adaptive_lighting_home
-      sleep_held_brightness: 30
-      sleep_held_companion: light.kitchen_dining_lights
 
 - id: kitchen_cooking_boost
   alias: Kitchen — Full brightness while cooking

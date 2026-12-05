@@ -183,24 +183,6 @@ blueprint:
           min: 1
           max: 100
           unit_of_measurement: "%"
-    sleep_held_brightness:
-      name: Held brightness at bedtime (%, optional)
-      description: >-
-        For a room still occupied when schedule.sleep starts: hold this
-        brightness until the light next goes off. Unset leaves it as it is.
-      default: null
-      selector:
-        number:
-          min: 1
-          max: 100
-          unit_of_measurement: "%"
-    sleep_held_companion:
-      name: Held companion light (optional)
-      description: Gets the held brightness too, if it is on.
-      default: ""
-      selector:
-        entity:
-          domain: light
     bedtime_off_after_minutes:
       name: Bedtime off after (min)
       description: >-
@@ -358,8 +340,6 @@ variables:
   long_sensor: !input long_clear_sensor
   long_clear: !input long_clear_minutes
   clear_secs: "{{ long_clear | int * 60 if is_state(long_sensor, 'on') else 120 }}"
-  held_brightness: !input sleep_held_brightness
-  held_companion: !input sleep_held_companion
   startup_like: "{{ trigger.id == 'startup' or (off_when_away and trigger.id == 'arrive') }}"
   away: >-
     {{ not home and not is_state('alarm_control_panel.vasudha_secure', 'armed_vacation') and (evening_hold or off_when_away) }}
@@ -437,32 +417,7 @@ actions:
               {{ react_during_sleep and is_state(light_entity, 'on')
                  and (is_state(occupancy_sensor, 'on') or is_state(motion_sensor, 'on')
                       or not (elapsed_ge(occupancy_sensor, clear_secs | int) | bool)) }}
-          - condition: state
-            entity_id: input_boolean.party_mode
-            state: "off"
-        sequence:
-          - if:
-              - condition: template
-                value_template: "{{ held_brightness is not none }}"
-            then:
-              - variables:
-                  held: >-
-                    {{ [light_entity] + ([held_companion] if held_companion and is_state(held_companion, 'on') else []) }}
-              - if:
-                  - condition: template
-                    value_template: "{{ al_switch != '' }}"
-                then:
-                  - action: adaptive_lighting.set_manual_control
-                    data:
-                      entity_id: "{{ al_switch }}"
-                      lights: "{{ held }}"
-                      manual_control: true
-              - action: light.turn_on
-                target:
-                  entity_id: "{{ held }}"
-                data:
-                  brightness_pct: "{{ held_brightness | int }}"
-                  transition: 3
+        sequence: []
       - conditions:
           - condition: trigger
             id: sleep_started

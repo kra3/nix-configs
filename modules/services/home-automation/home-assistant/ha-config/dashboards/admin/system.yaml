@@ -353,13 +353,13 @@ sections:
     - type: custom:status-row-card
       layout: chips
       spark:
-        title: Line speed, last 7 days
-        hours: 168
+        title: Line speed, last 30 days
+        hours: 720
         unit: Mbit/s
         series:
-        - entity: sensor.office_room_speedtest_download
+        - entity: sensor.internet_download
           name: Download
-        - entity: sensor.office_room_speedtest_upload
+        - entity: sensor.internet_upload
           name: Upload
       items:
       - entity: sensor.wan_down_this_month

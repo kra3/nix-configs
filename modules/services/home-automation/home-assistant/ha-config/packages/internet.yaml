@@ -30,8 +30,8 @@ template:
       - name: "WAN Speed"
         unique_id: wan_speed
         state: >-
-          ↓ {{ states('sensor.office_room_speedtest_download') | float(0) | round(0) | int }} · ↑ {{ states('sensor.office_room_speedtest_upload') | float(0) | round(0) | int }} Mbit/s
-        availability: "{{ is_number(states('sensor.office_room_speedtest_download')) }}"
+          ↓ {{ states('sensor.internet_download') | float(0) | round(0) | int }} · ↑ {{ states('sensor.internet_upload') | float(0) | round(0) | int }} Mbit/s
+        availability: "{{ is_number(states('sensor.internet_download')) }}"
 
       - name: "WAN Down This Month"
         unique_id: wan_down_this_month
@@ -59,14 +59,26 @@ utility_meter:
     source: sensor.wan_outages_total
     cycle: yearly
 
-automation:
-  - id: internet_speedtest_every_6h
-    alias: "Internet: speed test every 6 hours"
-    triggers:
-      - trigger: time_pattern
-        hours: "/6"
-        minutes: 17
-    actions:
-      - action: homeassistant.update_entity
-        target:
-          entity_id: sensor.office_room_speedtest_download
+mqtt:
+  sensor:
+    - name: Internet download
+      unique_id: internet_speedtest_download
+      state_topic: sutala/speedtest
+      value_template: "{{ value_json.download }}"
+      unit_of_measurement: Mbit/s
+      device_class: data_rate
+      state_class: measurement
+      json_attributes_topic: sutala/speedtest
+    - name: Internet upload
+      unique_id: internet_speedtest_upload
+      state_topic: sutala/speedtest
+      value_template: "{{ value_json.upload }}"
+      unit_of_measurement: Mbit/s
+      device_class: data_rate
+      state_class: measurement
+    - name: Internet ping
+      unique_id: internet_speedtest_ping
+      state_topic: sutala/speedtest
+      value_template: "{{ value_json.ping }}"
+      unit_of_measurement: ms
+      state_class: measurement

@@ -26,7 +26,7 @@
       "version": "v1.4.0",
       "kind": "zip",
       "asset": "hass-oidc-auth.zip",
-      "hash": "sha256-/5hwKc9YiLuSK6M3TnWKpEgk0olEpbTloVFZZefd3Ms="
+      "hash": "sha256-sNJ7gSjMyb3Knwli/V+kTFx5DDT6bAGFG3OorEtDoPs="
     },
     "battery_notes": {
       "repo": "andrew-codechimp/HA-Battery-Notes",

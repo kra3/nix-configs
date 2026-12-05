@@ -1,5 +1,5 @@
-import { sheet, tokens } from "./tokens.js?v=81";
-import { esc, formatValue, moreInfo, mount } from "./dom.js?v=81";
+import { sheet, tokens } from "./tokens.js?v=@localVersion@";
+import { esc, formatValue, moreInfo, mount } from "./dom.js?v=@localVersion@";
 
 const ROW = 84;
 const GAP = 12;

@@ -14,7 +14,15 @@
       pins = flakeLib.ha-pins pkgs;
       haData = "/srv/appdata/home-auto/home-assistant/data";
       haConfig = ../../../services/home-automation/home-assistant/ha-config;
-      lovelace = pkgs.replaceVars (haConfig + "/lovelace.yaml") pins.frontendVersions;
+      localVersion = builtins.substring 0 12 (builtins.hashString "sha256" "${haConfig + "/www"}");
+      www = pkgs.runCommand "ha-www" { } ''
+        cp -r ${haConfig + "/www"} $out
+        chmod -R u+w $out
+        find $out -name '*.js' -exec sed -i 's/@localVersion@/${localVersion}/g' {} +
+      '';
+      lovelace = pkgs.replaceVars (haConfig + "/lovelace.yaml") (
+        pins.frontendVersions // { inherit localVersion; }
+      );
       configuration = pkgs.replaceVars (haConfig + "/configuration.yaml") {
         inherit (pins.frontendVersions) card-mod;
       };
@@ -62,24 +70,24 @@
                   "${../../../services/home-automation/home-assistant/ha-config/custom_templates}:/config/custom_templates:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/themes}:/config/themes:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/scripts.yaml}:/config/scripts.yaml:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/health-metric-card.js}:/config/www/health-metric-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/download-control-card.js}:/config/www/download-control-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/home-hero-card.js}:/config/www/home-hero-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/popup-tile-card.js}:/config/www/popup-tile-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/outdoor-card.js}:/config/www/outdoor-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/trip-card.js}:/config/www/trip-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/status-row-card.js}:/config/www/status-row-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/laundry-machine-card.js}:/config/www/laundry-machine-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/scene-picker-card.js}:/config/www/scene-picker-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/light-logic-card.js}:/config/www/light-logic-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/mode-switch-card.js}:/config/www/mode-switch-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/comfort-card.js}:/config/www/comfort-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/maintenance-cards.js}:/config/www/maintenance-cards.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/climate-room-card.js}:/config/www/climate-room-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/security-status-card.js}:/config/www/security-status-card.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/tv-icons}:/config/www/tv-icons:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/receiver-tint.js}:/config/www/receiver-tint.js:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/www/ds}:/config/www/ds:ro"
+                  "${www}/health-metric-card.js:/config/www/health-metric-card.js:ro"
+                  "${www}/download-control-card.js:/config/www/download-control-card.js:ro"
+                  "${www}/home-hero-card.js:/config/www/home-hero-card.js:ro"
+                  "${www}/popup-tile-card.js:/config/www/popup-tile-card.js:ro"
+                  "${www}/outdoor-card.js:/config/www/outdoor-card.js:ro"
+                  "${www}/trip-card.js:/config/www/trip-card.js:ro"
+                  "${www}/status-row-card.js:/config/www/status-row-card.js:ro"
+                  "${www}/laundry-machine-card.js:/config/www/laundry-machine-card.js:ro"
+                  "${www}/scene-picker-card.js:/config/www/scene-picker-card.js:ro"
+                  "${www}/light-logic-card.js:/config/www/light-logic-card.js:ro"
+                  "${www}/mode-switch-card.js:/config/www/mode-switch-card.js:ro"
+                  "${www}/comfort-card.js:/config/www/comfort-card.js:ro"
+                  "${www}/maintenance-cards.js:/config/www/maintenance-cards.js:ro"
+                  "${www}/climate-room-card.js:/config/www/climate-room-card.js:ro"
+                  "${www}/security-status-card.js:/config/www/security-status-card.js:ro"
+                  "${www}/tv-icons:/config/www/tv-icons:ro"
+                  "${www}/receiver-tint.js:/config/www/receiver-tint.js:ro"
+                  "${www}/ds:/config/www/ds:ro"
                   "${config.sops.secrets."home-assistant/floorplan.png".path}:/config/www/floorplan.png:ro"
                   "${config.sops.templates."home-assistant/secrets.yaml".path}:/config/secrets.yaml:ro"
                   "/run/dbus:/run/dbus:ro"

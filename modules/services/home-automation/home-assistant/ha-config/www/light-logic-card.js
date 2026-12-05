@@ -1,9 +1,9 @@
 // Explains why each room's light is on or off: outside daylight model, per-room verdict and tunable thresholds.
 
-import { sheet, tokens } from "/local/ds/tokens.js?v=81";
-import { primitives } from "/local/ds/primitives.js?v=81";
-import { esc, mount } from "/local/ds/dom.js?v=81";
-import { clock } from "/local/ds/time.js?v=81";
+import { sheet, tokens } from "/local/ds/tokens.js?v=@localVersion@";
+import { primitives } from "/local/ds/primitives.js?v=@localVersion@";
+import { esc, mount } from "/local/ds/dom.js?v=@localVersion@";
+import { clock } from "/local/ds/time.js?v=@localVersion@";
 
 const own = sheet(`
   :host { display: block; }

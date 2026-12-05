@@ -20,9 +20,9 @@ const loadPresets = () => {
 };
 
 
-import { sheet, tokens } from "/local/ds/tokens.js?v=81";
-import { primitives } from "/local/ds/primitives.js?v=81";
-import { esc, mount } from "/local/ds/dom.js?v=81";
+import { sheet, tokens } from "/local/ds/tokens.js?v=@localVersion@";
+import { primitives } from "/local/ds/primitives.js?v=@localVersion@";
+import { esc, mount } from "/local/ds/dom.js?v=@localVersion@";
 
 const own = sheet(`
   :host { display: block; }

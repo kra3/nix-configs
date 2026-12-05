@@ -1,5 +1,5 @@
-import { sheet, tokens } from "./tokens.js?v=81";
-import { esc, moreInfo, mount } from "./dom.js?v=81";
+import { sheet, tokens } from "./tokens.js?v=@localVersion@";
+import { esc, moreInfo, mount } from "./dom.js?v=@localVersion@";
 
 const own = sheet(`
 :host { display: block; }

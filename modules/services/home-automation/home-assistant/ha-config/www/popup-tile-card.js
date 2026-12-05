@@ -1,5 +1,5 @@
 // Tile that opens any stock card in an overlay popup.
-import { drill } from "./ds/dom.js?v=81";
+import { drill } from "./ds/dom.js?v=@localVersion@";
 
 const STYLE = `
   :host { display: block; }

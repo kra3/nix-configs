@@ -312,7 +312,7 @@
               [ "''${#matches[@]}" -eq 1 ] || { echo "expected one worktree for cluster $1, found ''${#matches[@]}" >&2; exit 1; }
               cd "''${matches[0]}"
               nix fmt
-              changed=$(git status --porcelain=v1 -uall | grep -c .)
+              changed=$(git status --porcelain=v1 -uall | grep -c . || true)
               [ "$changed" -eq 1 ] || { echo "expected exactly one changed file, found $changed; escalate (trigger 1)" >&2; git status --short >&2; exit 1; }
               nix flake check
               git add -A
@@ -665,7 +665,7 @@
             while IFS= read -r br; do
               [ -n "$br" ] || continue
               idx=$(sed -nE 's#^selfheal/[0-9]+-c([0-9]+)-.*#\1#p' <<<"$br")
-              [ -n "$idx" ] || idx=0
+              [ -n "$idx" ] || { echo "skipping branch $br: no cluster index" >&2; continue; }
               if ! reason=$(selfheal-gate "$repo" "$br"); then
                 echo "not publishing $br: $reason"
                 selfheal-status outcome "$idx" escalated "$reason" || true
@@ -682,9 +682,11 @@
                 continue
               fi
               git -C "$repo" -c credential.helper= -c "credential.helper=${gitCredential}" \
-                push --no-verify origin "refs/heads/$br:refs/heads/$br"
+                push --no-verify origin "refs/heads/$br:refs/heads/$br" \
+                || { selfheal-status outcome "$idx" escalated "push/PR failed" || true; continue; }
               url=$(gh pr create --repo ${cfg.repo} --draft --base main --head "$br" \
-                --title "$(cat "$rundir/pr-title.txt")" --body-file "$rundir/pr-body.md")
+                --title "$(cat "$rundir/pr-title.txt")" --body-file "$rundir/pr-body.md") \
+                || { selfheal-status outcome "$idx" escalated "push/PR failed" || true; continue; }
               selfheal-status outcome "$idx" pr-opened "$(cat "$rundir/pr-title.txt")" "$url" || true
               prs="$prs$url"$'\n'
             done < <(git -C "$repo" for-each-ref --format='%(refname:short)' 'refs/heads/selfheal/*')

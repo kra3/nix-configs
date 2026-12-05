@@ -1,4 +1,4 @@
-import { clock } from "./time.js?v=78";
+import { clock } from "./time.js?v=79";
 const GONE = ["unknown", "unavailable", "", undefined, null];
 const TONES = { success: "var(--success-color)", warning: "var(--warning-color)", error: "var(--error-color)", info: "var(--info-color)" };
 const num = (s) => (s && !GONE.includes(s.state) && isFinite(s.state) ? Number(s.state) : null);
@@ -133,10 +133,10 @@ export const checksHero = (states, cfg) => {
     if (!gone && !checkFails(c, s)) continue;
     const v = num(s);
     const text = gone ? `${c.name} not reporting` : (c.text || `${c.name} {state}`).replace("{state}", s.state).replace("{v}", v == null ? s.state : Math.round(v).toLocaleString("en-US"));
-    bad.push({ text, tone: gone ? "error" : c.tone || "warning", icon: c.icon || "mdi:alert-circle-outline", entity: c.entity });
+    bad.push({ raw: text, text: `${text[0].toUpperCase()}${text.slice(1)}`, tone: gone ? "error" : c.tone || "warning", icon: c.icon || "mdi:alert-circle-outline", entity: c.entity });
   }
   bad.sort((a, b) => RANK[b.tone] - RANK[a.tone]);
-  const words = bad.map((b) => b.text);
+  const words = bad.map((b) => b.raw);
   const lead = words.length > 2 ? `${words.slice(0, 2).join(", ")} and ${words.length - 2} more` : words.join(" and ");
   return {
     sentence: bad.length ? `${lead[0].toUpperCase()}${lead.slice(1)}.` : cfg.ok || "All clear.",

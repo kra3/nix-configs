@@ -1,7 +1,7 @@
-import { sheet, tokens } from "./tokens.js?v=78";
-import { primitives } from "./primitives.js?v=78";
-import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=78";
-import { checksHero, climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=78";
+import { sheet, tokens } from "./tokens.js?v=79";
+import { primitives } from "./primitives.js?v=79";
+import { drillOr, esc, formatValue, moreInfo, mount } from "./dom.js?v=79";
+import { checksHero, climateHero, energyHero, healthHero, laundryHero, toneColor } from "./tab-hero.js?v=79";
 
 const KINDS = { checks: checksHero, climate: climateHero, energy: energyHero, health: healthHero, laundry: laundryHero };
 
@@ -72,9 +72,9 @@ class TabHeroCard extends HTMLElement {
       const t = ast ? parseFloat(ast.state) : NaN, p = ast && a.split ? parseFloat(ast.attributes?.[a.split.attribute]) : NaN;
       const d = a.decimals ?? 2;
       const sub = isFinite(t) && isFinite(p) ? `${a.split.name} ${p.toFixed(d)} + ${a.split.rest.toLowerCase()} ${(t - p).toFixed(d)}` : "";
-      asideHtml = `<div class="aside" role="button" tabindex="0" aria-label="${esc(a.name)} details"><div class="tile__label">${esc(a.name)}${a.note ? ` · ${esc(a.note)}` : ""}</div>`
+      asideHtml = `<div class="aside" role="button" tabindex="0" aria-label="${esc(a.name)} details"><div class="tile__label">${esc(a.name)}${a.note ? ` · ${esc(a.note)}` : ""}${sub ? "" : " ›"}</div>`
         + `<div class="tile__value">${isFinite(t) ? t.toFixed(d) : "–"}<small>${esc(a.unit || "")}</small></div>`
-        + `<div class="tile__sub">${esc(sub)} ›</div>`
+        + (sub ? `<div class="tile__sub">${esc(sub)} ›</div>` : "")
         + "</div>";
     }
     const html = `<div class="tile${col ? " lit" : ""}${a ? " side" : ""}"${col ? ` style="--c:${col}"` : ""}><div class="glow${col ? " glow--on" : ""}"></div>`

@@ -168,7 +168,7 @@ test("checksHero: failing checks lead the sentence, worst tone first", () => {
   ] });
   assert.equal(m.sentence, "Internet offline, disk 91 % full and 1 more.");
   assert.equal(m.tone, "error");
-  assert.deepEqual(m.chips.map((c) => c.text), ["internet offline", "disk 91 % full", "2 requests waiting"]);
+  assert.deepEqual(m.chips.map((c) => c.text), ["Internet offline", "Disk 91 % full", "2 requests waiting"]);
 });
 
 test("checksHero: a missing sensor counts as not reporting", () => {

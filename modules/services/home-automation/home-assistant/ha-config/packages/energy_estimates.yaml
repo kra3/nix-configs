@@ -112,16 +112,18 @@ powercalc:
             power: 2
         - power_sensor_id: sensor.fridge_power
           energy_sensor_id: sensor.fridge_energy
-        - power_sensor_id: sensor.hob_power
-          energy_sensor_id: sensor.hob_energy
-        - power_sensor_id: sensor.hood_power
-          energy_sensor_id: sensor.hood_energy
-        - power_sensor_id: sensor.dishwasher_power
-          energy_sensor_id: sensor.dishwasher_energy
-        - power_sensor_id: sensor.oven_power
-          energy_sensor_id: sensor.oven_energy
-        - power_sensor_id: sensor.microwave_power
-          energy_sensor_id: sensor.microwave_energy
+        - create_group: Kitchen appliances
+          entities:
+            - power_sensor_id: sensor.hob_power
+              energy_sensor_id: sensor.hob_energy
+            - power_sensor_id: sensor.hood_power
+              energy_sensor_id: sensor.hood_energy
+            - power_sensor_id: sensor.dishwasher_power
+              energy_sensor_id: sensor.dishwasher_energy
+            - power_sensor_id: sensor.oven_power
+              energy_sensor_id: sensor.oven_energy
+            - power_sensor_id: sensor.microwave_power
+              energy_sensor_id: sensor.microwave_energy
 
 template:
   - sensor:

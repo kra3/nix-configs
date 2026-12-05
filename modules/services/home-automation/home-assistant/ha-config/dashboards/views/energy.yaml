@@ -163,7 +163,7 @@ sections:
     - name: Devices
       icon: mdi:television
       entity: sensor.devices_cost
-      energy: sensor.devices_energy
+      energy: sensor.estimated_devices_energy
       color: var(--primary-color)
       popup:
         graphs:
@@ -176,7 +176,7 @@ sections:
     - name: Home server
       icon: mdi:flash
       entity: sensor.sutala_cost
-      energy: sensor.sutala_energy
+      energy: sensor.power_monitor_1_energy
       color: var(--state-active-color)
       popup:
         graphs:

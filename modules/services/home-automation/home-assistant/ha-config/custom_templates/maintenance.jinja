@@ -70,7 +70,7 @@
 {%- macro refs() -%}
 {%- set ns = namespace(r=[]) -%}
 {%- set ignored = ['webostv.turn_on', 'statistics.percentOfEpisodes'] -%}
-{%- for e in state_attr('sensor.watchman_missing_entities', 'entities') or [] if not e.id.endswith('.jinja') and e.id not in ignored -%}
+{%- for e in state_attr('sensor.watchman_missing_entities', 'entities') or [] if not e.id.endswith('.jinja') and e.id not in ignored and not expand(e.id) -%}
 {%- set files = e.occurrences.split('\n') | reject('match', '^\\.storage/') | map('regex_replace', ':.*$', '') | map('regex_replace', '^.*/', '') | unique | list -%}
 {%- if files -%}{%- set ns.r = ns.r + [{'id': e.id, 'files': files}] -%}{%- endif -%}
 {%- endfor -%}

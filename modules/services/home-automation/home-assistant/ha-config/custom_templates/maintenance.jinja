@@ -138,6 +138,18 @@
   'detail': (u.installed ~ ' → ' ~ u.latest) if u.installed and u.latest else 'An update is waiting'
 }] -%}
 {%- endfor -%}
+{%- from 'network.jinja' import unnamed -%}
+{%- set nd = unnamed() | from_json -%}
+{%- if nd -%}
+{%- set ns.a = ns.a + [{
+  'rank': 1,
+  'severity': 'warning',
+  'icon': 'mdi:help-network-outline',
+  'short': (nd | length) ~ (' unnamed device' if nd | length == 1 else ' unnamed devices'),
+  'title': (nd | length) ~ (' device on the network has no name' if nd | length == 1 else ' devices on the network have no name'),
+  'detail': (nd | join(', ')) ~ '. Name it under Settings → Devices, or hide its tracker.'
+}] -%}
+{%- endif -%}
 {%- set broken = refs() | from_json | length -%}
 {%- if broken > 0 -%}
 {%- set ns.a = ns.a + [{

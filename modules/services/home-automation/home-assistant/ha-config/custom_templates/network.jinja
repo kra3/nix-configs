@@ -1,0 +1,10 @@
+{%- macro unnamed() -%}
+{%- set ns = namespace(d=[]) -%}
+{%- for e in integration_entities('zyxel_ex3301') | select('match', 'device_tracker\\.') -%}
+{%- set mac = state_attr(e, 'mac_address') or '' -%}
+{%- if is_state(e, 'home') and not is_hidden_entity(e) and not device_attr(device_id(e), 'name_by_user') and mac[1:2] | lower not in ['2', '6', 'a', 'e'] -%}
+{%- set ns.d = ns.d + [(state_attr(e, 'ip_address') or '?') ~ ' ' ~ (state_attr(e, 'hostname') or 'Unknown')] -%}
+{%- endif -%}
+{%- endfor -%}
+{{ ns.d | sort | tojson }}
+{%- endmacro -%}

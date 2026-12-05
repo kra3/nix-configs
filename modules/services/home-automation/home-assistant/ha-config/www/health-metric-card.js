@@ -1020,7 +1020,7 @@ class HealthMetricCard extends HTMLElement {
           if (c.chart.period === "hour") {
             const pk = main.reduce((a, b) => (b.v > a.v ? b : a));
             const at = new Date(pk.t).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
-            cap = `${c.chart.hours || 24} h \u00b7 peak ${f(pk.v)} at ${at}`;
+            cap = `${c.chart.hours || 24} h \u00b7 busiest hour ${at}, ${f(pk.v)} avg`;
           } else {
             const dv = main[main.length - 1].v - main[0].v;
             const m = this._formatMain(Math.abs(dv));

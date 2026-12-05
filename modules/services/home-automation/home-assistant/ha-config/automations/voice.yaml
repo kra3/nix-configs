@@ -94,7 +94,7 @@
   - set_conversation_response: >-
       {%- set watts = states('sensor.home_power_estimate') -%}
       {%- if is_number(watts) -%}
-        The home is using about {{ watts | float | round | int }} watts, partly estimated.
+        Tracked and estimated devices are using about {{ watts | float | round | int }} watts, not the whole home.
       {%- else -%}
         The power reading is unavailable.
       {%- endif -%}
@@ -116,7 +116,7 @@
       {%- else -%}
         The spot price is unavailable.
       {%- endif -%}
-      {%- if is_number(rate) %} Your all-in rate on the month average is {{ rate }}.{% endif -%}
+      {%- if is_number(rate) %} Your all-in rate on the month average is {{ rate }} kronor.{% endif -%}
   mode: parallel
 
 - id: voice_home
@@ -141,7 +141,7 @@
       {%- if ns.home %}{{ ns.home | join(' and ') }} {{ 'is' if ns.home | count == 1 else 'are' }} home.
       {%- elif not ns.lost %}Nobody is home.
       {%- endif -%}
-      {%- if ns.lost %} I can't tell where {{ ns.lost | join(' and ') }} is.{% endif -%}
+      {%- if ns.lost %} I can't tell where {{ ns.lost | join(' and ') }} {{ 'is' if ns.lost | count == 1 else 'are' }}.{% endif -%}
   mode: parallel
 
 - id: voice_modes
@@ -152,6 +152,7 @@
     id: nap_on
     command:
     - "(start|begin|turn on) [the] [bedroom] nap [mode]"
+    - "[bedroom] nap [mode] on"
   - trigger: conversation
     id: nap_off
     command:

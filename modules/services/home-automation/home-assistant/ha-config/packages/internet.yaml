@@ -30,12 +30,8 @@ template:
       - name: "WAN Speed"
         unique_id: wan_speed
         state: >-
-          {% set d = states('sensor.office_room_ex3600_t0_download_speed') %}
-          {% set u = states('sensor.office_room_ex3600_t0_upload_speed') %}
-          {% set dm = (d | float(0)) * 0.008192 %}
-          {% set um = (u | float(0)) * 0.008192 %}
-          ↓ {{ dm | round(2 if dm < 1 else 1) }} · ↑ {{ um | round(2 if um < 1 else 1) }} Mb/s
-        availability: "{{ is_number(states('sensor.office_room_ex3600_t0_download_speed')) }}"
+          ↓ {{ states('sensor.office_room_speedtest_download') | float(0) | round(0) | int }} · ↑ {{ states('sensor.office_room_speedtest_upload') | float(0) | round(0) | int }} Mbit/s
+        availability: "{{ is_number(states('sensor.office_room_speedtest_download')) }}"
 
       - name: "WAN Down This Month"
         unique_id: wan_down_this_month
@@ -62,3 +58,15 @@ utility_meter:
   wan_outages_year:
     source: sensor.wan_outages_total
     cycle: yearly
+
+automation:
+  - id: internet_speedtest_every_6h
+    alias: "Internet: speed test every 6 hours"
+    triggers:
+      - trigger: time_pattern
+        hours: "/6"
+        minutes: 17
+    actions:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.office_room_speedtest_download

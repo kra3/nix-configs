@@ -627,6 +627,13 @@ const STYLE = `
   .tring .rv { display: none; position: absolute; inset: 0; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tc); }
   @container (max-width: 250px) { .tile .alt, .tring ha-icon { display: none; } .tring .rv { display: grid; } }
   .tring ha-icon { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; --mdc-icon-size: 20px; color: var(--tc); }
+  .prows { display: grid; gap: 4px; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .prow { display: grid; grid-template-columns: 38px minmax(24px, 1fr) 34px auto; align-items: center; gap: 8px; }
+  .prow b { text-align: right; }
+  .pb { height: 6px; border-radius: 3px; background: var(--divider-color); overflow: hidden; }
+  .pb i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+  .pf { color: var(--secondary-text-color); white-space: nowrap; }
+  .ttop > div:first-child { flex: 1; min-width: 0; }
   .tile .cap { margin-top: auto; padding-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
   .tarea { margin: 2px -16px 0; }
   .tarea svg { display: block; width: 100%; height: 56px; }
@@ -1008,7 +1015,9 @@ class HealthMetricCard extends HTMLElement {
         const sub = rs.filter((x) => x !== date);
         const g = c.gauge;
         const gsrc = g && (g.entity || [].concat(c.secondary || [])[0]?.entity || c.entity);
-        const gv = g ? parseFloat(this._hass.states[gsrc]?.state) : NaN;
+        const num = (e) => parseFloat(this._hass.states[e]?.state);
+        const rows = c.rows || [];
+        const gv = !g ? NaN : rows.length ? Math.max(...rows.map((r) => num(r.entity))) : num(gsrc);
         const tone = !isFinite(gv) ? "" : gv >= g.crit ? "bad" : gv >= g.warn ? "mid" : "good";
         const tc = tone ? TONE_COLOR[tone] : accent;
         const line = tone === "mid" || tone === "bad" ? tc : accent;
@@ -1027,14 +1036,23 @@ class HealthMetricCard extends HTMLElement {
           } else {
             const dv = main[main.length - 1].v - main[0].v;
             const m = this._formatMain(Math.abs(dv));
-            cap = `${c.chart.days || 7} days \u00b7 ${dv < 0 ? MINUS : "+"}${m.text} ${m.unit}`.replace(/\s+/g, " ").trim();
+            cap = `${c.chart.days || 7} days \u00b7 ${c.chart.title ? `${c.chart.title} ` : ""}${dv < 0 ? MINUS : "+"}${m.text} ${m.unit}`.replace(/\s+/g, " ").trim();
           }
         }
+        const pct = (v) => (isFinite(v) ? `${Math.round(v)} %` : "\u2013");
+        const body = rows.length
+          ? `<div class="prows">${rows.map((r) => {
+              const u = num(r.entity);
+              const f = num(r.frag);
+              const ft = f >= (r.frag_crit ?? 70) ? "bad" : f >= (r.frag_warn ?? 50) ? "mid" : "";
+              return `<div class="prow"><span>${r.name}</span><span class="pb"><i style="width:${isFinite(u) ? Math.min(u, 100) : 0}%"></i></span><b>${pct(u)}</b>` +
+                `<span class="pf"${ft ? ` style="color:${TONE_COLOR[ft]}"` : ""}>frag ${pct(f)}</span></div>`;
+            }).join("")}</div>`
+          : `<div class="hero">${heroHtml}</div>${sub.length ? `<div class="rs">${sub.join(" \u00b7 ")}</div>` : ""}`;
         const tint = line !== accent ? `;background:color-mix(in srgb, ${tc} 12%, var(--ha-card-background, var(--card-background-color)))` : "";
         const thtml =
           `<style>${STYLE}</style><ha-card style="--accent:${accent}${tint}">` +
-          `<div class="card tile" role="button" tabindex="0"><div class="ttop"><div><div class="tl">${lbl}</div><div class="hero">${heroHtml}</div>` +
-          `${sub.length ? `<div class="rs">${sub.join(" \u00b7 ")}</div>` : ""}</div>${ring}</div>` +
+          `<div class="card tile" role="button" tabindex="0"><div class="ttop"><div><div class="tl">${lbl}</div>${body}</div>${ring}</div>` +
           `${cap ? `<div class="cap">${cap}</div>` : ""}<div class="tarea">${tileArea(main, line)}</div></div></ha-card>`;
         if (thtml !== this._html) {
           this._html = thtml;

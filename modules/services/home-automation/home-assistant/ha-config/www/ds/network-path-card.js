@@ -23,6 +23,22 @@ button.n:focus-visible { outline: 2px solid var(--primary-color); outline-offset
 .elb .lt { left: 68px; }
 .kids > * { display: block; border-top: 1px solid var(--divider-color); --ha-card-background: transparent; --card-background-color: transparent;
   --ha-card-border-width: 0; --ha-card-box-shadow: none; --ha-card-border-radius: 0; }
+.dv { border-top: 1px solid var(--divider-color); }
+.dv > button { display: flex; width: 100%; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-3); border: 0; background: none; color: inherit; font: var(--ds-label); cursor: pointer; }
+.dv > button span { flex: 1; text-align: left; }
+.dv > button ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); transition: transform .2s; }
+.dv.open > button ha-icon { transform: rotate(180deg); }
+.dv .grp { display: none; padding: 0 var(--ds-space-3) var(--ds-space-3); }
+.dv.open .grp { display: block; }
+.gh { font: 400 11px/1.3 var(--ds-font); color: var(--secondary-text-color); text-transform: uppercase; letter-spacing: .5px; margin: var(--ds-space-2) 0 var(--ds-space-1); }
+.gl { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px var(--ds-space-2); }
+button.d { display: flex; align-items: center; gap: var(--ds-space-2); min-width: 0; padding: 4px; border: 0; border-radius: var(--ds-space-2); background: none; color: inherit; cursor: pointer; text-align: left; }
+button.d:hover { background: color-mix(in srgb, var(--primary-text-color) 6%, transparent); }
+button.d ha-icon { flex: none; --mdc-icon-size: 18px; color: var(--secondary-text-color); }
+button.d span { display: flex; flex-direction: column; min-width: 0; }
+button.d b, button.d small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.d b { font: var(--ds-label); }
+button.d small { font: 400 11px/1.3 var(--ds-font); color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
 @container (max-width: 440px) { .lt { display: none; } .ip { font-size: 10px; } }
 `);
 
@@ -41,7 +57,7 @@ class NetworkPathCard extends HTMLElement {
   constructor() {
     super();
     this._root = mount(this, tokens, own);
-    this._root.innerHTML = `<div class="panel"><div class="tree"></div><div class="kids"></div></div>`;
+    this._root.innerHTML = `<div class="panel"><div class="tree"></div><div class="dv"></div><div class="kids"></div></div>`;
   }
 
   setConfig(c) {
@@ -94,6 +110,7 @@ class NetworkPathCard extends HTMLElement {
       const bad = p >= 0 && (!up[i] || !up[p] || (l.problem && h.states[l.problem]?.state === "on"));
       return { up: up[i], bad, ip: text(h, n.ip), lt: [l.label, text(h, l.entity, l)].filter(Boolean).join(" "), p };
     });
+    this._devices(h);
     const key = JSON.stringify(view);
     if (key === this._key) return;
     this._key = key;
@@ -118,7 +135,39 @@ class NetworkPathCard extends HTMLElement {
     tree.innerHTML = html;
     tree.querySelectorAll("button.n").forEach((b) => b.addEventListener("click", () => { const e = nodes[b.dataset.i].entity; if (e) moreInfo(this, e); }));
   }
+
+  _devices(h) {
+    const d = this._config.devices;
+    const box = this._root.querySelector(".dv");
+    if (!d) return;
+    const all = Object.values(h.entities || {}).filter((e) => e.platform === d.platform && !e.hidden && e.entity_id.startsWith("device_tracker."));
+    const on = all.map((e) => h.states[e.entity_id]).filter((s) => s?.state === "home");
+    const groups = new Map(this._config.nodes.map((n) => [n.id ?? n.name, []]));
+    on.forEach((s) => groups.get(d.ports?.[s.attributes.interface] ?? d.default)?.push(s));
+    const label = (s) => s.attributes.friendly_name || s.entity_id;
+    const html = `<button aria-expanded="${!!this._open}"><span>${on.length} devices online \u00b7 ${all.length - on.length} away</span><ha-icon icon="mdi:chevron-down"></ha-icon></button><div class="grp">` +
+      this._config.nodes.map((n) => {
+        const g = groups.get(n.id ?? n.name).sort((a, b) => label(a).localeCompare(label(b)));
+        if (!g.length) return "";
+        return `<div class="gh">${esc(n.name)}${(n.id ?? n.name) === d.default ? " Wi-Fi" : ""} \u00b7 ${g.length}</div><div class="gl">` + g.map((s) => {
+          const a = s.attributes;
+          const sub = [a.ip_address, /wi-?fi/i.test(a.connection_type || "") ? a.connection_type.replace(/^Wi-?Fi\s*/i, "") : "", a.rssi ? `${a.rssi} dBm` : ""].filter(Boolean).join(" \u00b7 ");
+          return `<button class="d" data-e="${esc(s.entity_id)}"><ha-icon icon="${esc(a.icon || guess(label(s)))}"></ha-icon><span><b>${esc(label(s))}</b><small>${esc(sub)}</small></span></button>`;
+        }).join("") + `</div>`;
+      }).join("") + `</div>`;
+    if (html === this._dkey) return;
+    this._dkey = html;
+    box.innerHTML = html;
+    box.classList.toggle("open", !!this._open);
+    box.firstChild.addEventListener("click", () => { this._open = !this._open; box.classList.toggle("open", this._open); box.firstChild.setAttribute("aria-expanded", this._open); });
+    box.querySelectorAll("button.d").forEach((b) => b.addEventListener("click", () => moreInfo(this, b.dataset.e)));
+  }
 }
+
+const ICONS = [[/iphone|phone|pixel|galaxy/i, "mdi:cellphone"], [/ipad|tablet/i, "mdi:tablet"], [/mac|laptop|book/i, "mdi:laptop"], [/watch/i, "mdi:watch"],
+  [/tv|webos/i, "mdi:television"], [/ipc|cam|nomi/i, "mdi:cctv"], [/theat|speaker|sonos|denon|heos|music/i, "mdi:speaker"], [/bridge|tasmota|esp/i, "mdi:access-point"],
+  [/thread|matter|meshcop/i, "mdi:hub"], [/assistant|server|sutala|surasa|\bpi\b/i, "mdi:server"]];
+const guess = (n) => (ICONS.find(([r]) => r.test(n)) || [0, "mdi:devices"])[1];
 
 if (!customElements.get("network-path-card")) {
   customElements.define("network-path-card", NetworkPathCard);

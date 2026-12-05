@@ -265,9 +265,12 @@ sections:
       columns: 6
   - type: custom:health-metric-card
     entity: sensor.zfs_tank_used_gib
-    name: ZFS tank
+    name: ZFS pools
     tile: true
     gauge: {warn: 75, crit: 85}
+    rows:
+    - {name: tank, entity: sensor.zfs_tank_used, frag: sensor.zfs_tank_fragmentation}
+    - {name: rpool, entity: sensor.zfs_rpool_used, frag: sensor.zfs_rpool_fragmentation}
     icon: mdi:database
     color: "#8fd9c0"
     decimals: 0
@@ -280,6 +283,7 @@ sections:
     chart:
       type: line
       days: 30
+      title: tank
     delta:
       mode: absolute
       decimals: 1
@@ -339,19 +343,23 @@ sections:
     - {id: sutala, parent: router, name: Sutala, icon: mdi:server, ip: 192.168.1.10, link: {label: LAN}}
     - {id: dlink, parent: router, name: D-Link, icon: mdi:access-point, entity: binary_sensor.network_d_link, ok: ["on"], ip: 192.168.1.250, link: {label: Powerline, entity: sensor.network_powerline_network_slowest_link, problem: binary_sensor.network_powerline_network_network_problem}}
     - {id: surasa, parent: dlink, name: Surasa, icon: mdi:raspberry-pi, entity: binary_sensor.network_surasa, ok: ["on"], ip: 192.168.1.39, link: {label: Wi-Fi}}
+    devices:
+      platform: zyxel_ex3301
+      default: router
+      ports:
+        Device.Ethernet.Interface.1: sutala
+        Device.Ethernet.Interface.3: dlink
     cards:
     - type: custom:status-row-card
       layout: chips
       spark:
-        title: Internet, last 24 h
-        hours: 24
-        scale: 0.008192
+        title: Line speed, last 7 days
+        hours: 168
         unit: Mbit/s
-        decimals: 1
         series:
-        - entity: sensor.office_room_ex3600_t0_download_speed
+        - entity: sensor.office_room_speedtest_download
           name: Download
-        - entity: sensor.office_room_ex3600_t0_upload_speed
+        - entity: sensor.office_room_speedtest_upload
           name: Upload
       items:
       - entity: sensor.wan_down_this_month

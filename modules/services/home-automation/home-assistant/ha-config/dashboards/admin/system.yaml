@@ -105,6 +105,7 @@ sections:
     - {entity: sensor.zfs_tank_used, name: ZFS tank, above: 85, text: "ZFS tank {v} % full", icon: mdi:database}
     - {entity: sensor.system_monitor_memory_usage, name: Memory, above: 90, text: "memory {v} % used", icon: mdi:memory}
     - {entity: sensor.system_monitor_processor_temperature, name: CPU temperature, above: 80, text: "CPU at {v} °C", icon: mdi:thermometer-alert}
+    - {entity: switch.adguard_home_protection_2, name: DNS filtering, ok: ["on"], text: DNS filtering off, icon: mdi:dns}
     - {entity: sensor.devices_offline, name: Devices, ok: ["All online"], text: devices offline, tone: error, icon: mdi:lan-disconnect}
     - {entity: sensor.lowest_battery, name: Batteries, ok: ["All OK", "No data"], text: "low battery: {state}", icon: mdi:battery-alert-variant-outline}
     - {entity: sensor.broken_references, name: Config, ok: ["All resolved"], text: "{state} broken", icon: mdi:link-variant-off}
@@ -115,9 +116,13 @@ sections:
   column_span: 1
   cards:
   - type: heading
+    heading: System
+    icon: mdi:server
+    heading_style: title
+  - type: heading
     heading: Resources
     icon: mdi:chart-line
-    heading_style: title
+    heading_style: subtitle
     badges:
     - type: entity
       entity: sensor.system_monitor_last_boot
@@ -324,20 +329,31 @@ sections:
     grid_options:
       columns: 6
   - type: heading
-    heading: Needs attention
-    icon: mdi:wrench-clock
-    heading_style: title
-  - type: custom:attention-list-card
-    entity: sensor.needs_attention
-    details:
-      entity: sensor.broken_references
-      title: Config references
-    grid_options:
-      columns: full
-  - type: heading
     heading: Network
     icon: mdi:lan
-    heading_style: title
+    heading_style: subtitle
+  - type: custom:network-path-card
+    nodes:
+    - {name: Internet, icon: mdi:web, entity: binary_sensor.office_room_ex3600_t0_wan_status, ok: ["on"]}
+    - {name: Router, icon: mdi:router-network, entity: sensor.office_room_ex3600_t0_external_ip}
+    - {name: D-Link, icon: mdi:access-point, entity: binary_sensor.network_d_link, ok: ["on"]}
+    - {name: Surasa, icon: mdi:raspberry-pi, entity: binary_sensor.network_surasa, ok: ["on"]}
+    links:
+    - {entity: sensor.wan_speed}
+    - {label: Powerline, entity: sensor.network_powerline_network_slowest_link, problem: binary_sensor.network_powerline_network_network_problem}
+    - {label: Wi-Fi}
+    grid_options:
+      columns: full
+  - type: custom:glance-strip-card
+    rows:
+    - name: DNS
+      icon: mdi:dns
+      values:
+      - {entity: sensor.adguard_home_dns_queries_2, note: " queries"}
+      - {entity: sensor.adguard_home_dns_queries_blocked_ratio_2, decimals: 1, unit: " %", note: " blocked"}
+      - {entity: sensor.adguard_home_average_processing_speed_2, decimals: 0, unit: " ms", note: " avg"}
+    grid_options:
+      columns: full
   - type: custom:status-row-card
     grid_options:
       columns: 12
@@ -436,36 +452,28 @@ sections:
       colors:
         "on": success
         "off": error
-  - type: custom:status-row-card
-    grid_options:
-      columns: 12
-    layout: chips
-    items:
-    - entity: binary_sensor.network_d_link
-      name: D-Link
-      icon: mdi:wifi
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
-    - entity: binary_sensor.network_surasa
-      name: Surasa
-      icon: mdi:raspberry-pi
-      labels:
-        "on": Online
-        "off": Offline
-      colors:
-        "on": success
-        "off": error
 - type: grid
   column_span: 1
   cards:
   - type: heading
+    heading: Maintenance
+    icon: mdi:wrench
+    heading_style: title
+  - type: heading
+    heading: Needs attention
+    icon: mdi:wrench-clock
+    heading_style: subtitle
+  - type: custom:attention-list-card
+    entity: sensor.needs_attention
+    details:
+      entity: sensor.broken_references
+      title: Config references
+    grid_options:
+      columns: full
+  - type: heading
     heading: Personal devices
     icon: mdi:cellphone
-    heading_style: title
+    heading_style: subtitle
   - type: custom:personal-list-card
     entity: sensor.personal_devices
     grid_options:
@@ -473,7 +481,7 @@ sections:
   - type: heading
     heading: Batteries
     icon: mdi:battery-heart-variant
-    heading_style: title
+    heading_style: subtitle
   - type: custom:battery-list-card
     entity: sensor.battery_report
     grid_options:

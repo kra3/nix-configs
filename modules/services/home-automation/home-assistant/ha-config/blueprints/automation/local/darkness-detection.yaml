@@ -140,6 +140,10 @@ actions:
                 entity_id: !input light_entity
                 state: "on"
               - condition: template
+                value_template: >-
+                  {%- from 'elapsed.jinja' import elapsed_ge -%}
+                  {{ trigger.id == 'startup' or elapsed_ge(occupancy_sensor, clear_minutes | int * 60) | bool }}
+              - condition: template
                 value_template: "{{ hold_entity == '' or not is_state(hold_entity, ['active', 'on']) }}"
             then:
               - target:
@@ -160,7 +164,7 @@ actions:
           - condition: template
             value_template: >-
               {%- from 'elapsed.jinja' import elapsed_ge -%}
-              {{ elapsed_ge(occupancy_sensor, clear_minutes | int * 60) | bool }}
+              {{ trigger.id == 'startup' or elapsed_ge(occupancy_sensor, clear_minutes | int * 60) | bool }}
           - condition: template
             value_template: "{{ hold_entity == '' or not is_state(hold_entity, ['active', 'on']) }}"
         sequence:

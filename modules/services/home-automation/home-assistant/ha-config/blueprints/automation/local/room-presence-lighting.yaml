@@ -291,6 +291,7 @@ triggers:
     id: tick
   - entity_id: !input light_entity
     to: "on"
+    for: "00:00:05"
     trigger: state
     id: tick
   # Re-derives whichever branch below should currently apply — the

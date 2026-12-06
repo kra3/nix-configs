@@ -6,8 +6,9 @@ blueprint:
     below the dark_below threshold helper for 2 min. Turns it off when it is no longer gloomy
     outside, turning the light off too if the room is empty. While it is not
     dark, a light left on in an empty room goes off once the room clears or
-    after the light has been on for 2 min, whatever turned it on. Rooms without
-    a sensor follow the house-wide state alone.
+    after the light has been on for 2 min, in both cases only once the room has
+    been clear for "Clear delay", whatever turned it on. Rooms without a sensor
+    follow the house-wide state alone.
   domain: automation
   input:
     illuminance_sensor:
@@ -45,10 +46,20 @@ blueprint:
       selector:
         entity:
           domain: [timer, input_boolean, binary_sensor]
+    clear_minutes:
+      name: Clear delay (min)
+      description: While it is not dark, how long the room must be clear before a light left on goes off.
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: min
 
 trigger_variables:
   illuminance_sensor: !input illuminance_sensor
   dark_below: !input dark_below
+  clear_minutes: !input clear_minutes
 
 triggers:
   - entity_id: binary_sensor.gloomy_outside
@@ -66,6 +77,8 @@ triggers:
     id: bright
   - entity_id: !input occupancy_sensor
     to: "off"
+    for:
+      minutes: "{{ clear_minutes | int }}"
     trigger: state
     id: occupancy_clear
   - entity_id: !input light_entity
@@ -85,6 +98,8 @@ variables:
   illuminance_sensor: !input illuminance_sensor
   dark_below: !input dark_below
   hold_entity: !input hold_entity
+  occupancy_sensor: !input occupancy_sensor
+  clear_minutes: !input clear_minutes
 
 actions:
   - choose:
@@ -125,6 +140,10 @@ actions:
                 entity_id: !input light_entity
                 state: "on"
               - condition: template
+                value_template: >-
+                  {%- from 'elapsed.jinja' import elapsed_ge -%}
+                  {{ trigger.id == 'startup' or elapsed_ge(occupancy_sensor, clear_minutes | int * 60) | bool }}
+              - condition: template
                 value_template: "{{ hold_entity == '' or not is_state(hold_entity, ['active', 'on']) }}"
             then:
               - target:
@@ -142,6 +161,10 @@ actions:
           - condition: state
             entity_id: !input light_entity
             state: "on"
+          - condition: template
+            value_template: >-
+              {%- from 'elapsed.jinja' import elapsed_ge -%}
+              {{ trigger.id == 'startup' or elapsed_ge(occupancy_sensor, clear_minutes | int * 60) | bool }}
           - condition: template
             value_template: "{{ hold_entity == '' or not is_state(hold_entity, ['active', 'on']) }}"
         sequence:

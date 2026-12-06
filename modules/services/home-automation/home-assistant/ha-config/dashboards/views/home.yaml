@@ -654,13 +654,17 @@ sections:
       grid_options:
         columns: full
     - &fam_cal
-      type: tile
+      type: custom:mushroom-template-card
       entity: calendar.kuttunbn
-      name: Family calendar
+      primary: Family calendar
+      secondary: >-
+        {% set c = 'calendar.kuttunbn' %}
+        {% set msg = state_attr(c, 'message') %}
+        {% set st = state_attr(c, 'start_time') | as_datetime(none) %}
+        {% if is_state(c, 'on') and msg %}Now · {{ msg }}
+        {% elif msg and st %}{{ msg }} · {{ st.strftime('%a %-d %b' if state_attr(c, 'all_day') else '%a %-d %b %H:%M') }}
+        {% else %}Nothing planned{% endif %}
       icon: mdi:calendar-month
-      state_content:
-      - message
-      - start_time
       tap_action:
         action: fire-dom-event
         cc_detail:

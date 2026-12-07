@@ -139,7 +139,7 @@
       "version": "v2.2.4",
       "kind": "file",
       "asset": "apexcharts-card.js",
-      "hash": "sha256-NGeAcHdz+5DEXp7q+KywENFqgInoZWOiQsxOHYmV9xg="
+      "hash": "sha256-NKkE+xvGcuoPgWlxySCopDHn+ofNsmJArppvMUgCQJ0="
     },
     "card-mod": {
       "repo": "thomasloven/lovelace-card-mod",

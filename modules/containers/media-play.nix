@@ -251,8 +251,9 @@
               };
             };
             systemd.services.navidrome.serviceConfig = {
-              MemoryMax = "768M";
+              MemoryMax = "1536M";
               CPUQuota = "100%";
+              Restart = "on-failure";
             };
             systemd.services.alloy.serviceConfig = {
               MemoryMax = "512M";

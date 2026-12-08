@@ -250,9 +250,12 @@
                 );
               };
             };
+            # Plugin runs spike Go heap; without a soft limit GOGC=100 lets it double past MemoryMax.
+            systemd.services.navidrome.environment.GOMEMLIMIT = "640MiB";
             systemd.services.navidrome.serviceConfig = {
               MemoryMax = "768M";
               CPUQuota = "100%";
+              Restart = "on-failure";
             };
             systemd.services.alloy.serviceConfig = {
               MemoryMax = "512M";

@@ -37,10 +37,10 @@
     },
     "fresh_intellivent_sky": {
       "repo": "Spit68/Fresh-Intellivent-Sky",
-      "version": "V0.8.4",
+      "version": "V0.8.5",
       "kind": "tree",
       "subpath": "custom_components/fresh_intellivent_sky",
-      "hash": "sha256-bm5Ofytqr9NujYBsFcLu4HhGEBXgrx9S7zNdrczjDBA="
+      "hash": "sha256-Bk+qlHOjuXes9eb85p93GaLfvYNgapPzIAkJnoZ4FDw="
     },
     "frigate": {
       "repo": "blakeblackshear/frigate-hass-integration",

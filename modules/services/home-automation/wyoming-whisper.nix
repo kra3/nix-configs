@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.wyoming-whisper = {
         containerConfig = {
-          image = "docker.io/rhasspy/wyoming-whisper:3.9.1@sha256:ac3fdbdb4d6d7c5899634a63cfe4bac78634d27c7a1b061b2bb5d8f1054853b5";
+          image = "docker.io/rhasspy/wyoming-whisper:3.10.1@sha256:58aa3cd23339e8afec8c5b0107c0a1b540ed7497b4c86e64a694d1482ec02074";
           user = "1000:2000";
           dropCapabilities = [ "ALL" ];
           exec = "--model base-int8 --language en --uri tcp://0.0.0.0:10300 --data-dir /data --download-dir /data";

@@ -1,6 +1,22 @@
 {
   flake.homeManagerModules.home-profiles-browsers =
     { pkgs, domain, ... }:
+    let
+      privado = pkgs.nur.repos.rycee.firefox-addons.buildFirefoxXpiAddon {
+        pname = "privadovpn-web-proxy-extension";
+        version = "0.1.290";
+        addonId = "mobile@privadovpn.com";
+        url = "https://addons.mozilla.org/firefox/downloads/file/5374746/privadovpn_web_proxy_extension-0.1.290.xpi";
+        sha256 = "sha256-862pNySFtt+974yf2TY205nq26H956THICXb16/LJb4=";
+        meta = with pkgs.lib; {
+          description = "PrivadoVPN Web Proxy Extension";
+          homepage = "https://addons.mozilla.org/en-US/firefox/addon/privadovpn-web-proxy-extension/";
+          license = licenses.unfree;
+          mozPermissions = [ ];
+          platforms = platforms.all;
+        };
+      };
+    in
     {
       programs.librewolf = {
         enable = true;
@@ -48,6 +64,7 @@
                   platforms = platforms.all;
                 };
               })
+              privado
             ];
         };
       };
@@ -63,6 +80,10 @@
             install_url = "file://${bitwarden}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${bitwarden.addonId}.xpi";
           };
           "3rdparty".Extensions.${bitwarden.addonId}.environment.base = "https://vault.${domain}";
+          ExtensionSettings.${privado.addonId} = {
+            installation_mode = "force_installed";
+            install_url = "file://${privado}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${privado.addonId}.xpi";
+          };
         };
       catppuccin.librewolf.force = true;
 
@@ -74,6 +95,7 @@
         extensions = [
           { id = "nngceckbapebfimnlniiiahkandclblb"; }
           { id = "cnjifjpddelmedmihgijeibhnjfabmlf"; } # Obsidian Web Clipper
+          { id = "elkmccljgcbciiioemohbgjhmackgmim"; } # PrivadoVPN Web Proxy
         ];
       };
 

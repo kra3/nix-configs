@@ -136,10 +136,10 @@
     },
     "apexcharts-card": {
       "repo": "RomRider/apexcharts-card",
-      "version": "v2.2.4",
+      "version": "v2.2.3",
       "kind": "file",
       "asset": "apexcharts-card.js",
-      "hash": "sha256-NKkE+xvGcuoPgWlxySCopDHn+ofNsmJArppvMUgCQJ0="
+      "hash": "sha256-NGeAcHdz+5DEXp7q+KywENFqgInoZWOiQsxOHYmV9xg="
     },
     "card-mod": {
       "repo": "thomasloven/lovelace-card-mod",

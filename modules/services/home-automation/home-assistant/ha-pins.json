@@ -2,10 +2,10 @@
   "integrations": {
     "adaptive_lighting": {
       "repo": "basnijholt/adaptive-lighting",
-      "version": "v1.32.0",
+      "version": "v1.34.1",
       "kind": "tree",
       "subpath": "custom_components/adaptive_lighting",
-      "hash": "sha256-+MO9wl4nu/yJ7Lyt1kf/thGcjNjR17cPkFAYZqfVzQ8="
+      "hash": "sha256-nQI6LDPK8BWzm+3Id6SPdfWhIniSgSTZBj2oHGgpVq0="
     },
     "alarmo": {
       "repo": "nielsfaber/alarmo",

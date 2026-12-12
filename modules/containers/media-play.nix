@@ -100,6 +100,9 @@
               domain = config.vars.acme.domain;
               cidrs = config.vars.network.nginxAllowCidrs;
               upstream = "http://${config.vars.network.containers.mediaPlay.localAddress}:4533";
+              forwardAuth = true;
+              # Subsonic clients log in with Navidrome's own credentials and can't follow a redirect.
+              forwardAuthExcludePrefixes = [ "/rest/" ];
             }
           );
 

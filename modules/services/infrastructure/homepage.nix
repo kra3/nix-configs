@@ -180,7 +180,7 @@
                         description = "Music streaming";
                         icon = "navidrome.png";
                         href = "https://navidrome.${domain}";
-                        siteMonitor = "https://navidrome.${domain}";
+                        siteMonitor = "http://${config.vars.network.containers.mediaPlay.localAddress}:4533/ping";
                         widget = {
                           type = "navidrome";
                           url = "http://${net.containers.mediaPlay.localAddress}:4533";

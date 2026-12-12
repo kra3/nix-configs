@@ -40,6 +40,8 @@ in
         vhostExtraConfig ? "",
         locationExtraConfig ? null,
         forwardAuth ? false,
+        # ^~ so no regex location can pull these back under forward auth.
+        forwardAuthExcludePrefixes ? [ ],
       }:
       {
         useACMEHost = domain;
@@ -61,6 +63,17 @@ in
             );
           };
         }
+        // lib.optionalAttrs forwardAuth (
+          lib.listToAttrs (
+            map (prefix: {
+              name = "^~ ${prefix}";
+              value = {
+                proxyPass = upstream;
+                proxyWebsockets = websockets;
+              };
+            }) forwardAuthExcludePrefixes
+          )
+        )
         // lib.optionalAttrs forwardAuth {
           "/internal/authelia/authz" = {
             extraConfig = ''

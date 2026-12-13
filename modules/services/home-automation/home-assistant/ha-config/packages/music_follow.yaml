@@ -1,0 +1,9 @@
+input_boolean:
+  music_follow:
+    name: Music follows you
+    icon: mdi:motion-play
+
+input_text:
+  music_follow_added:
+    name: Speakers added by Follow me
+    max: 255

@@ -67,6 +67,7 @@ sections:
     heading_style: title
   - type: custom:media-card
     mode: speakers
+    follow: input_boolean.music_follow
     ma_base: https://ma.karunagath.in
     players:
     - entity: media_player.ma_home_theater

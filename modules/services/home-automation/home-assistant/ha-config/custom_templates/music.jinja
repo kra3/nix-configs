@@ -1,0 +1,18 @@
+{# Speaker whose stream `room` should join, or '' when the room is in use or there is not exactly one stream. #}
+{% macro follow_lead(room, speakers) -%}
+{% set ns = namespace(leads=[]) %}
+{% for s in speakers if is_state(s, ['playing', 'buffering']) %}
+{% set g = state_attr(s, 'group_members') or [] %}
+{% set ns.leads = ns.leads + [g[0] if g | count > 1 else s] %}
+{% endfor %}
+{# The receiver can play HEOS music that Music Assistant does not see. #}
+{% if is_state('media_player.home_theater', 'playing') and not is_state('media_player.ma_home_theater', ['playing', 'buffering']) %}
+{% set ns.leads = ns.leads + ['media_player.home_theater'] %}
+{% endif %}
+{% set leads = ns.leads | unique | list %}
+{% set paused = is_state(room, 'paused') and now() - states[room].last_changed < timedelta(minutes=10) %}
+{% set busy = paused or states(room) in ['playing', 'buffering', 'unavailable', 'unknown']
+   or (room == 'media_player.ma_home_theater'
+       and (is_state('binary_sensor.tv_on', 'on') or is_state('media_player.home_theater', 'playing'))) %}
+{% if leads | count == 1 and leads[0] in speakers and not busy %}{{ leads[0] }}{% endif %}
+{%- endmacro %}

@@ -1,0 +1,101 @@
+# ── Music ──────────────────────────────────────────────────────
+- id: music_follow_rooms
+  alias: Music — Follow me
+  description: >-
+    While Follow me is on, a room that becomes occupied joins the one stream
+    playing at home. Skipped at 22:00-07:00, when the room's speaker is in
+    use or was paused in the last 10 minutes, when the TV is on (living
+    room), or when two streams play. An empty room drops out only if this
+    automation added it and other rooms are still in the group.
+  triggers:
+  - trigger: state
+    entity_id: &rooms
+    - binary_sensor.room_presence_kitchen
+    - binary_sensor.room_presence_living
+    - binary_sensor.room_presence_office
+    from: "off"
+    to: "on"
+    id: occupied
+  - trigger: state
+    entity_id: *rooms
+    from: "on"
+    to: "off"
+    id: empty
+  - trigger: state
+    entity_id:
+    - media_player.kitchen_speaker
+    - media_player.ma_home_theater
+    - media_player.office_speaker
+    attribute: group_members
+    id: regrouped
+  - trigger: state
+    entity_id: input_boolean.music_follow
+    to: "off"
+    id: disabled
+  variables:
+    speaker_of:
+      binary_sensor.room_presence_kitchen: media_player.kitchen_speaker
+      binary_sensor.room_presence_living: media_player.ma_home_theater
+      binary_sensor.room_presence_office: media_player.office_speaker
+    speaker: "{{ speaker_of.get(trigger.entity_id, trigger.entity_id) }}"
+  actions:
+  - variables:
+      added: "{{ states('input_text.music_follow_added').split(',') | select('match', 'media_player') | list }}"
+      grouped: "{{ (state_attr(speaker, 'group_members') or []) | count > 1 }}"
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: disabled
+      sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.music_follow_added
+        data:
+          value: ""
+    - conditions:
+      - condition: trigger
+        id: occupied
+      - condition: state
+        entity_id: input_boolean.music_follow
+        state: "on"
+      - condition: time
+        after: "07:00:00"
+        before: "22:00:00"
+      sequence:
+      - variables:
+          lead: >-
+            {% from 'music.jinja' import follow_lead %}
+            {{ follow_lead(speaker, speaker_of.values() | list) | trim }}
+      - condition: template
+        value_template: "{{ lead | length > 0 }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.music_follow_added
+        data:
+          value: "{{ (added + [speaker]) | unique | join(',') }}"
+      - action: media_player.join
+        target:
+          entity_id: "{{ lead }}"
+        data:
+          group_members:
+          - "{{ speaker }}"
+    - conditions:
+      - condition: trigger
+        id:
+        - empty
+        - regrouped
+      - condition: template
+        value_template: "{{ speaker in added and (trigger.id == 'empty' or not grouped) }}"
+      sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.music_follow_added
+        data:
+          value: "{{ added | reject('eq', speaker) | join(',') }}"
+      - condition: template
+        value_template: "{{ trigger.id == 'empty' and grouped }}"
+      - action: media_player.unjoin
+        target:
+          entity_id: "{{ speaker }}"
+  mode: queued
+  max: 10

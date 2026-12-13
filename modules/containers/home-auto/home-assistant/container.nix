@@ -188,7 +188,7 @@
           }/sendMessage"
           telegram_message_payload: '{"chat_id": "${
             config.sops.placeholder."monitoring.grafana.telegram_chat_id"
-          }", "link_preview_options": {"is_disabled": true}, "text": {{ (title ~ "\n" ~ message) | truncate(1500) | tojson }}}'
+          }", "link_preview_options": {"is_disabled": true}, "text": {{ ((title | string | truncate(100, true)) ~ "\n" ~ (message | string | truncate(1500, true))) | tojson }}}'
           camera_announce_bearer: "Bearer ${config.sops.placeholder."surveillance.camera_announce.token"}"
           lidarr_api_key: ${config.sops.placeholder."media.lidarr.api_key"}
           recorder_db_url: postgresql://hass:${config.sops.placeholder."db.hass_password"}@10.3.2.1/hass
@@ -272,6 +272,8 @@
       };
 
       sops.secrets."homeassistant.notify_webhook_id".restartUnits = [ "home-assistant.service" ];
+      sops.secrets."monitoring.grafana.telegram_bot_token".restartUnits = [ "home-assistant.service" ];
+      sops.secrets."monitoring.grafana.telegram_chat_id".restartUnits = [ "home-assistant.service" ];
       sops.secrets."trafiklab.resrobot_key" = { };
       sops.secrets."trafiklab.realtime_key" = { };
 

@@ -1,0 +1,27 @@
+- id: service_webhook_notify
+  alias: "Notify: service webhook"
+  description: >-
+    Pushes messages from sutala services to Arun. POST JSON with title and message to the webhook; slskd events (fixed payload, message is an object) are mapped here.
+  triggers:
+  - trigger: webhook
+    webhook_id: !secret notify_webhook_id
+    allowed_methods: [POST]
+    local_only: true
+  conditions:
+  - condition: template
+    value_template: "{{ trigger.json is defined and trigger.json is mapping and trigger.json.message | default('', true) != '' }}"
+  actions:
+  # Sender text is untrusted: '<' is replaced because Android renders HTML in notifications.
+  - action: script.notify
+    data:
+      to: person.arun_karunagath
+      title: >-
+        {%- set p = trigger.json -%}
+        {{ ('Soulseek message' if p.message is mapping else p.title | default('Sutala', true) | string) | replace('<', '‹') | truncate(80) }}
+      message: >-
+        {%- set m = trigger.json.message -%}
+        {{ (m.username | string ~ ': ' ~ m.message if m is mapping else m | string) | replace('<', '‹') | truncate(400) }}
+  - delay: 5
+  mode: queued
+  max: 10
+  max_exceeded: silent

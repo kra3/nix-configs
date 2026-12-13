@@ -1,7 +1,7 @@
 - id: service_webhook_notify
   alias: "Notify: service webhook"
   description: >-
-    Pushes messages from sutala services to Arun. POST JSON with title and message to the webhook; slskd events (fixed payload, message is an object) are mapped here.
+    Sends messages from sutala services to Telegram. POST JSON with title and message to the webhook; slskd events (fixed payload, message is an object) are mapped here.
   triggers:
   - trigger: webhook
     webhook_id: !secret notify_webhook_id
@@ -11,16 +11,21 @@
   - condition: template
     value_template: "{{ trigger.json is defined and trigger.json is mapping and trigger.json.message | default('', true) != '' }}"
   actions:
-  # Sender text is untrusted: '<' is replaced because Android renders HTML in notifications.
-  - action: script.notify
+  - action: rest_command.telegram_message
+    continue_on_error: true
+    response_variable: sent
     data:
-      to: person.arun_karunagath
-      title: >-
-        {%- set p = trigger.json -%}
-        {{ ('Soulseek message' if p.message is mapping else p.title | default('Sutala', true) | string) | replace('<', '‹') | truncate(80) }}
+      title: "{{ 'Soulseek message' if trigger.json.message is mapping else trigger.json.title | default('Sutala', true) }}"
       message: >-
         {%- set m = trigger.json.message -%}
-        {{ (m.username | string ~ ': ' ~ m.message if m is mapping else m | string) | replace('<', '‹') | truncate(400) }}
+        {{ m.username | string ~ ': ' ~ m.message if m is mapping else m }}
+  - if: "{{ (sent | default({}, true)).status | default(0) != 200 }}"
+    then:
+    - action: system_log.write
+      data:
+        level: error
+        logger: service_webhook_notify
+        message: "Telegram message not sent (HTTP {{ (sent | default({}, true)).status | default('no response') }})"
   - delay: 5
   mode: queued
   max: 10

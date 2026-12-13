@@ -183,6 +183,12 @@
           adguard_password: "${config.sops.placeholder."homepage.adguard_password"}"
           alarm_code: ${config.sops.placeholder."homeassistant.alarm_code"}
           notify_webhook_id: ${config.sops.placeholder."homeassistant.notify_webhook_id"}
+          telegram_send_url: "https://api.telegram.org/bot${
+            config.sops.placeholder."monitoring.grafana.telegram_bot_token"
+          }/sendMessage"
+          telegram_message_payload: '{"chat_id": "${
+            config.sops.placeholder."monitoring.grafana.telegram_chat_id"
+          }", "link_preview_options": {"is_disabled": true}, "text": {{ (title ~ "\n" ~ message) | truncate(1500) | tojson }}}'
           camera_announce_bearer: "Bearer ${config.sops.placeholder."surveillance.camera_announce.token"}"
           lidarr_api_key: ${config.sops.placeholder."media.lidarr.api_key"}
           recorder_db_url: postgresql://hass:${config.sops.placeholder."db.hass_password"}@10.3.2.1/hass

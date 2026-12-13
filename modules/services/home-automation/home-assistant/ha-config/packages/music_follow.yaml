@@ -1,7 +1,7 @@
 input_boolean:
-  music_follow:
-    name: Music follows you
-    icon: mdi:motion-play
+  music_follow_stopped:
+    name: Music stopped following
+    icon: mdi:motion-pause
 
 input_text:
   music_follow_added:

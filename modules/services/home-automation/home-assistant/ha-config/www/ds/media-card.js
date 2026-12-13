@@ -467,12 +467,11 @@ class MediaCard extends HTMLElement {
         if (p.ma) this._hold(b, () => { this._grp = p.entity; this._flush(); });
         row.append(b);
       }
-      const fs = st[this._config.follow]?.state;
-      if (fs === "on" || fs === "off") {
-        const on = fs === "on";
-        const b = this._chip({ name: "Follow me", icon: "mdi:motion-play" }, `chip${on ? " on" : ""}`, "Follow me, music joins rooms as you enter", () => this._call("input_boolean", on ? "turn_off" : "turn_on", { entity_id: this._config.follow }));
-        b.setAttribute("aria-pressed", on);
-        row.append(b);
+      const stopped = st[this._config.follow]?.state === "on";
+      if (stopped || (st[this._config.follow]?.state === "off" && ps.some((p) => p.ma && st[p.entity]?.state === "playing"))) {
+        row.append(this._chip(stopped ? { name: "Follow me", icon: "mdi:motion-play" } : { name: "Stop following", icon: "mdi:motion-pause" }, "chip",
+          stopped ? "Follow me, music joins rooms as you enter" : "Stop following, music stays in the rooms it is in",
+          () => this._call("input_boolean", stopped ? "turn_off" : "turn_on", { entity_id: this._config.follow })));
       }
     }
     this._wrap.replaceChildren(row, ...(cur ? [this._card(cur, true)] : []));

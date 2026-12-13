@@ -2,8 +2,9 @@
 - id: music_follow_rooms
   alias: Music — Follow me
   description: >-
-    While Follow me is on, a room that becomes occupied joins the one stream
-    playing at home. Skipped at 22:00-07:00, when the room's speaker is in
+    A room that becomes occupied joins the one stream playing at home, unless
+    following was stopped from the dashboard. Following resumes by itself once
+    no speaker has played for 10 minutes, or at 07:00. Skipped at 22:00-07:00, when the room's speaker is in
     use or was paused in the last 10 minutes, when the TV is on (living
     room), or when two streams play. An empty room drops out only if this
     automation added it and other rooms are still in the group.
@@ -29,22 +30,38 @@
     attribute: group_members
     id: regrouped
   - trigger: state
-    entity_id: input_boolean.music_follow
+    entity_id: input_boolean.music_follow_stopped
     to:
     - "on"
     - "off"
     id: toggled
+  - trigger: template
+    value_template: >-
+      {{ ['media_player.kitchen_speaker', 'media_player.ma_home_theater', 'media_player.office_speaker']
+         | select('is_state', 'playing') | list | count == 0 }}
+    for: "00:10:00"
+    id: resume
+  - trigger: time
+    at: "07:00:00"
+    id: resume
   variables:
     speaker_of:
       binary_sensor.room_presence_kitchen: media_player.kitchen_speaker
       binary_sensor.room_presence_living: media_player.ma_home_theater
       binary_sensor.room_presence_office: media_player.office_speaker
-    speaker: "{{ speaker_of.get(trigger.entity_id, trigger.entity_id) }}"
+    speaker: "{{ speaker_of.get(trigger.entity_id | default(''), trigger.entity_id | default('')) }}"
   actions:
   - variables:
       added: "{{ states('input_text.music_follow_added').split(',') | select('match', 'media_player') | list }}"
       grouped: "{{ (state_attr(speaker, 'group_members') or []) | count > 1 }}"
   - choose:
+    - conditions:
+      - condition: trigger
+        id: resume
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.music_follow_stopped
     - conditions:
       - condition: trigger
         id: toggled
@@ -58,8 +75,8 @@
       - condition: trigger
         id: occupied
       - condition: state
-        entity_id: input_boolean.music_follow
-        state: "on"
+        entity_id: input_boolean.music_follow_stopped
+        state: "off"
       - condition: time
         after: "07:00:00"
         before: "22:00:00"
@@ -77,7 +94,7 @@
             {% from 'music.jinja' import follow_lead %}
             {{ follow_lead(speaker, speaker_of.values() | list) | trim }}
       - condition: template
-        value_template: "{{ lead | length > 0 and is_state('input_boolean.music_follow', 'on') }}"
+        value_template: "{{ lead | length > 0 and is_state('input_boolean.music_follow_stopped', 'off') }}"
       - action: media_player.join
         target:
           entity_id: "{{ lead }}"
@@ -98,7 +115,7 @@
       - condition: template
         value_template: >-
           {{ speaker in added and states(speaker) not in ['unavailable', 'unknown']
-             and (not grouped or (is_state('input_boolean.music_follow', 'on')
+             and (not grouped or (is_state('input_boolean.music_follow_stopped', 'off')
                   and is_state((speaker_of.items() | selectattr(1, 'eq', speaker) | first)[0], 'off'))) }}
       sequence:
       - if:

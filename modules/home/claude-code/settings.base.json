@@ -91,9 +91,9 @@
   },
   "enabledPlugins": {
     "superpowers@superpowers-dev": true,
-    "context7@claude-plugins-official": true,
     "ponytail@ponytail": true,
-    "i-have-adhd@i-have-adhd": true
+    "i-have-adhd@i-have-adhd": true,
+    "egm@egm": true
   },
   "extraKnownMarketplaces": {
     "superpowers-dev": {
@@ -115,6 +115,13 @@
         "source": "github",
         "repo": "ayghri/i-have-adhd",
         "ref": "v0.4.1"
+      }
+    },
+    "egm": {
+      "source": {
+        "source": "github",
+        "repo": "google/elephant-goldfish-model",
+        "ref": "v0.2.0"
       }
     }
   },

@@ -6,7 +6,7 @@ description: Use when the user gives a set of sources (articles, PDFs, links, a 
 # Notebook: answer only from the given sources
 
 ## Load the notebook
-- Read every source before the first answer: files and folders with Read (PDFs in page ranges), links via web fetch. A link that fails to load: say which and ask for the file.
+- Read every article, page and pasted text in full before the first answer. For a long PDF, read its contents pages first, then the pages each question needs. Load links via web fetch; one that fails: say which and ask for the file.
 - Number the sources `[S1]`, `[S2]`... and list them once (title, type, pages) so the user can check nothing is missing.
 - Sources added later join the list with the next number.
 

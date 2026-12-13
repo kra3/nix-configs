@@ -38,6 +38,12 @@ prometheus:
   namespace: ha
 
 logger:
+  filters:
+    # The bot token is in the URL, which Home Assistant logs on failure.
+    homeassistant.components.rest_command: &telegram_token
+    - api\.telegram\.org
+    homeassistant.components.automation.notify_service_webhook: *telegram_token
+    homeassistant.components.websocket_api.http.connection: *telegram_token
 
 # Noisy, high-frequency entities already covered by Prometheus/Grafana for
 # long-term graphing — excluded here to keep the recorder DB small.
@@ -149,6 +155,13 @@ rest_command:
   transit_departures:
     url: !secret trafiklab_departures_url
     method: get
+    timeout: 20
+  # Call only from service_webhook_notify: other callers would log the bot token.
+  telegram_message:
+    url: !secret telegram_send_url
+    method: post
+    content_type: application/json
+    payload: !secret telegram_message_payload
     timeout: 20
 
 automation: !include_dir_merge_list automations/

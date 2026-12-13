@@ -1,0 +1,40 @@
+- id: service_webhook_notify
+  alias: "Notify: service webhook"
+  description: >-
+    Sends messages from sutala services to Telegram. POST JSON with title and message to the webhook; slskd events (fixed payload, message is an object) are mapped here.
+  # A failed call's error holds the bot token, and traces are saved to disk.
+  trace:
+    stored_traces: 0
+  triggers:
+  - trigger: webhook
+    webhook_id: !secret notify_webhook_id
+    allowed_methods: [POST]
+    local_only: true
+  conditions:
+  - condition: template
+    value_template: "{{ trigger.json is defined and trigger.json is mapping and trigger.json.message | default('', true) != '' }}"
+  actions:
+  - variables:
+      sent: {}
+  - repeat:
+      sequence:
+      - delay: "{{ 0 if repeat.first else 30 }}"
+      - action: rest_command.telegram_message
+        continue_on_error: true
+        response_variable: sent
+        data:
+          title: "{{ 'Soulseek message' if trigger.json.message is mapping else trigger.json.title | default('Sutala', true) }}"
+          message: >-
+            {%- set m = trigger.json.message -%}
+            {{ m.username | string ~ ': ' ~ m.message if m is mapping else m }}
+      until: "{{ sent.status | default(0) == 200 or repeat.index == 3 }}"
+  - if: "{{ sent.status | default(0) != 200 }}"
+    then:
+    - action: system_log.write
+      data:
+        level: error
+        logger: service_webhook_notify
+        message: "Telegram message not sent (HTTP {{ sent.status | default('no response') }})"
+  - delay: 5
+  mode: queued
+  max: 10

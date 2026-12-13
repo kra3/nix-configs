@@ -129,20 +129,35 @@
             ];
           };
 
-      services.nginx.virtualHosts."ha.${config.vars.acme.domain}" = flakeLib.nginx.mkProxyVhost {
-        domain = config.vars.acme.domain;
-        cidrs = config.vars.network.nginxAllowCidrs;
-        upstream = "http://127.0.0.1:8123";
-        vhostExtraConfig = ''
-          client_max_body_size 500m;
-          rewrite ^/api/frigate/([^/]+)/var/lib/frigate/(.*)$ /api/frigate/$1/$2 last;
-        '';
-        locationExtraConfig = ''
-          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-          proxy_set_header X-Forwarded-Proto $scheme;
-          proxy_set_header X-Forwarded-Host $host;
-        '';
-      };
+      services.nginx.virtualHosts."ha.${config.vars.acme.domain}" =
+        let
+          vhost = flakeLib.nginx.mkProxyVhost {
+            domain = config.vars.acme.domain;
+            cidrs = config.vars.network.nginxAllowCidrs;
+            upstream = "http://127.0.0.1:8123";
+            vhostExtraConfig = ''
+              client_max_body_size 500m;
+              rewrite ^/api/frigate/([^/]+)/var/lib/frigate/(.*)$ /api/frigate/$1/$2 last;
+            '';
+            locationExtraConfig = ''
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+              proxy_set_header X-Forwarded-Host $host;
+            '';
+          };
+        in
+        vhost
+        // {
+          locations = vhost.locations // {
+            # Webhook ids are credentials and sit in the path: keep them out of nginx logs (shipped to Loki).
+            "/api/webhook/" = vhost.locations."/" // {
+              extraConfig = vhost.locations."/".extraConfig + ''
+                access_log off;
+                error_log /dev/null;
+              '';
+            };
+          };
+        };
 
       # TCP proxy so HA pod (and any host-side client) can reach mosquitto in nspawn home-auto
       # via the bridge gw 10.3.2.1:1883 — same pattern as *arr nginx vhosts.
@@ -167,6 +182,13 @@
           adguard_user: "${config.sops.placeholder."dns.adguard.username"}"
           adguard_password: "${config.sops.placeholder."homepage.adguard_password"}"
           alarm_code: ${config.sops.placeholder."homeassistant.alarm_code"}
+          notify_webhook_id: ${config.sops.placeholder."homeassistant.notify_webhook_id"}
+          telegram_send_url: "https://api.telegram.org/bot${
+            config.sops.placeholder."monitoring.grafana.telegram_bot_token"
+          }/sendMessage"
+          telegram_message_payload: '{"chat_id": "${
+            config.sops.placeholder."monitoring.grafana.telegram_chat_id"
+          }", "link_preview_options": {"is_disabled": true}, "text": {{ ((title | string | truncate(100, true)) ~ "\n" ~ (message | string | truncate(1500, true))) | tojson }}}'
           camera_announce_bearer: "Bearer ${config.sops.placeholder."surveillance.camera_announce.token"}"
           lidarr_api_key: ${config.sops.placeholder."media.lidarr.api_key"}
           recorder_db_url: postgresql://hass:${config.sops.placeholder."db.hass_password"}@10.3.2.1/hass
@@ -249,6 +271,9 @@
         mode = "0400";
       };
 
+      sops.secrets."homeassistant.notify_webhook_id".restartUnits = [ "home-assistant.service" ];
+      sops.secrets."monitoring.grafana.telegram_bot_token".restartUnits = [ "home-assistant.service" ];
+      sops.secrets."monitoring.grafana.telegram_chat_id".restartUnits = [ "home-assistant.service" ];
       sops.secrets."trafiklab.resrobot_key" = { };
       sops.secrets."trafiklab.realtime_key" = { };
 

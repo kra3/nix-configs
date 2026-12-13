@@ -38,4 +38,3 @@
   - delay: 5
   mode: queued
   max: 10
-  max_exceeded: silent

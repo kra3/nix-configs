@@ -156,6 +156,7 @@ rest_command:
     url: !secret trafiklab_departures_url
     method: get
     timeout: 20
+  # Call only from service_webhook_notify: other callers would log the bot token.
   telegram_message:
     url: !secret telegram_send_url
     method: post

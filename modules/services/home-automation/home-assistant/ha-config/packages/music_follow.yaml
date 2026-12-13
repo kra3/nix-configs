@@ -1,0 +1,9 @@
+input_boolean:
+  music_follow_stopped:
+    name: Music stopped following
+    icon: mdi:motion-pause
+
+input_text:
+  music_follow_added:
+    name: Speakers added by Follow me
+    max: 255

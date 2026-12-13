@@ -333,7 +333,7 @@ class MediaCard extends HTMLElement {
     if ((m === "compact" || m === "now") && this._config.session_match) this._sesPoll();
     this._sheetRefresh?.();
     if (this._grp && !this._players.some((p) => p.entity === this._grp)) this._grp = null;
-    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._grp, m === "speakers" ? this._tgt() : null, this._compact, this._players.length, this._pend, this._ses?.itemId, this._ses?.paused]);
+    const key = JSON.stringify([this._players.flatMap((p) => [p.entity, p.receiver].filter(Boolean)).map((e) => view(h.states[e])), this._grp, m === "speakers" ? this._tgt() : null, this._compact, this._players.length, this._pend, this._ses?.itemId, this._ses?.paused, h.states[this._config.follow]?.state]);
     if (key === this._key) return;
     if (this._focused()) { this._pending = true; return; }
     this._key = key;
@@ -466,6 +466,12 @@ class MediaCard extends HTMLElement {
         if (n > 0) b.append(h("span", "n", `+${n}`));
         if (p.ma) this._hold(b, () => { this._grp = p.entity; this._flush(); });
         row.append(b);
+      }
+      const stopped = st[this._config.follow]?.state === "on";
+      if (stopped || (st[this._config.follow]?.state === "off" && ps.some((p) => p.ma && st[p.entity]?.state === "playing"))) {
+        row.append(this._chip(stopped ? { name: "Follow me", icon: "mdi:motion-play" } : { name: "Stop following", icon: "mdi:motion-pause" }, "chip",
+          stopped ? "Follow me, music joins rooms as you enter" : "Stop following, music stays in the rooms it is in",
+          () => this._call("input_boolean", stopped ? "turn_off" : "turn_on", { entity_id: this._config.follow })));
       }
     }
     this._wrap.replaceChildren(row, ...(cur ? [this._card(cur, true)] : []));

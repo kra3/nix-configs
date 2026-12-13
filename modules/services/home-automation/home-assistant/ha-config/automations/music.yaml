@@ -4,9 +4,9 @@
   description: >-
     A room that becomes occupied joins the one stream playing at home, unless
     following was stopped from the dashboard. Following resumes by itself once
-    no speaker has played for 10 minutes, or at 07:00. Skipped at 22:00-07:00, when the room's speaker is in
-    use or was paused in the last 10 minutes, when the TV is on (living
-    room), or when two streams play. An empty room drops out only if this
+    no speaker has played for 10 minutes, or at 07:00. Skipped at
+    22:00-07:00, when the room's speaker is in use or was paused in the last
+    10 minutes, when the TV is on (living room), or when two streams play. An empty room drops out only if this
     automation added it and other rooms are still in the group.
   triggers:
   - trigger: state
@@ -49,7 +49,7 @@
       binary_sensor.room_presence_kitchen: media_player.kitchen_speaker
       binary_sensor.room_presence_living: media_player.ma_home_theater
       binary_sensor.room_presence_office: media_player.office_speaker
-    speaker: "{{ speaker_of.get(trigger.entity_id | default(''), trigger.entity_id | default('')) }}"
+    speaker: "{{ speaker_of.get(trigger.entity_id, trigger.entity_id | default('', true)) }}"
   actions:
   - variables:
       added: "{{ states('input_text.music_follow_added').split(',') | select('match', 'media_player') | list }}"

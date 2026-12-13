@@ -129,5 +129,8 @@
   "tui": "fullscreen",
   "editorMode": "vim",
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "env": {
+    "PONYTAIL_SUBAGENT_MATCHER": "^(?!(frugal:)?(scout|extractor)$)"
+  }
 }

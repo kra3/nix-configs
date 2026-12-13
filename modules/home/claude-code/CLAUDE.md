@@ -32,6 +32,7 @@ Invoke the matching skill at each step, on top of any domain skill:
 - Before pushing or opening a PR: ponytail:ponytail-review, then code-review. Touch the review-gate marker only after these and verification ran.
 - Review findings received: superpowers:receiving-code-review.
 - Before claiming done, fixed or passing: superpowers:verification-before-completion.
+- Delegating to subagents: frugal workers (scout, extractor, mechanic, builder), not superpowers:subagent-driven-development or dispatching-parallel-agents, which spawn general-purpose agents that frugal blocks.
 
 Escape latch: a change under ~20 lines that touches nothing high-impact skips brainstorming and the reviews, never verification. High-impact is judged by effect (security, access, secrets, data loss, deploy, anything hard to undo), not only by the review-gate hook's path list; only the user may set `CLAUDE_SKIP_REVIEW_GATE=1`.
 

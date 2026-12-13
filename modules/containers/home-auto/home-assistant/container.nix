@@ -129,20 +129,35 @@
             ];
           };
 
-      services.nginx.virtualHosts."ha.${config.vars.acme.domain}" = flakeLib.nginx.mkProxyVhost {
-        domain = config.vars.acme.domain;
-        cidrs = config.vars.network.nginxAllowCidrs;
-        upstream = "http://127.0.0.1:8123";
-        vhostExtraConfig = ''
-          client_max_body_size 500m;
-          rewrite ^/api/frigate/([^/]+)/var/lib/frigate/(.*)$ /api/frigate/$1/$2 last;
-        '';
-        locationExtraConfig = ''
-          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-          proxy_set_header X-Forwarded-Proto $scheme;
-          proxy_set_header X-Forwarded-Host $host;
-        '';
-      };
+      services.nginx.virtualHosts."ha.${config.vars.acme.domain}" =
+        let
+          vhost = flakeLib.nginx.mkProxyVhost {
+            domain = config.vars.acme.domain;
+            cidrs = config.vars.network.nginxAllowCidrs;
+            upstream = "http://127.0.0.1:8123";
+            vhostExtraConfig = ''
+              client_max_body_size 500m;
+              rewrite ^/api/frigate/([^/]+)/var/lib/frigate/(.*)$ /api/frigate/$1/$2 last;
+            '';
+            locationExtraConfig = ''
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+              proxy_set_header X-Forwarded-Host $host;
+            '';
+          };
+        in
+        vhost
+        // {
+          locations = vhost.locations // {
+            # Webhook ids are credentials and sit in the path: keep them out of nginx logs (shipped to Loki).
+            "/api/webhook/" = vhost.locations."/" // {
+              extraConfig = vhost.locations."/".extraConfig + ''
+                access_log off;
+                error_log /dev/null;
+              '';
+            };
+          };
+        };
 
       # TCP proxy so HA pod (and any host-side client) can reach mosquitto in nspawn home-auto
       # via the bridge gw 10.3.2.1:1883 — same pattern as *arr nginx vhosts.
@@ -160,6 +175,7 @@
         owner = "root";
         group = "root";
         mode = "0400";
+        restartUnits = [ "home-assistant.service" ];
         content = ''
           homeassistant_latitude: ${config.sops.placeholder."homeassistant.latitude"}
           homeassistant_longitude: ${config.sops.placeholder."homeassistant.longitude"}

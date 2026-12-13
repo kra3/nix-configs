@@ -38,6 +38,7 @@
         owner = "root";
         group = "media";
         mode = "0440";
+        restartUnits = [ "slskd.service" ];
         content = ''
           transfers:
             upload:
@@ -85,9 +86,6 @@
             SLSKD_SHARED_DIR = "/music/Western;/music/Indian";
             SLSKD_METRICS = "true";
             SLSKD_METRICS_NO_AUTH = "true";
-            RESTART_TRIGGER_CONFIG_HASH =
-              builtins.hashString "sha256"
-                config.sops.templates."media.slskd.yml".content;
           };
           memory = "512m";
           podmanArgs = [ "--cpus=1" ];

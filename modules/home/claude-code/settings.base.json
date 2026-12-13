@@ -93,7 +93,8 @@
     "superpowers@superpowers-dev": true,
     "ponytail@ponytail": true,
     "i-have-adhd@i-have-adhd": true,
-    "egm@egm": true
+    "egm@egm": true,
+    "frugal@frugal-marketplace": true
   },
   "extraKnownMarketplaces": {
     "superpowers-dev": {
@@ -122,6 +123,13 @@
         "source": "github",
         "repo": "google/elephant-goldfish-model",
         "ref": "v0.2.0"
+      }
+    },
+    "frugal-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "ThomasLangbroek/frugal",
+        "ref": "v0.14.1"
       }
     }
   },

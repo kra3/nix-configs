@@ -89,25 +89,29 @@
           entity_id: input_text.music_follow_added
         data:
           value: "{{ (added + [speaker]) | unique | join(',') }}"
-    - conditions:
+    - alias: Drop an added speaker once its room is empty, or forget one that was regrouped
+      conditions:
       - condition: trigger
         id:
         - empty
         - regrouped
       - condition: template
         value_template: >-
-          {{ speaker in added and (trigger.id == 'empty'
-             or not grouped and states(speaker) not in ['unavailable', 'unknown']) }}
+          {{ speaker in added and states(speaker) not in ['unavailable', 'unknown']
+             and (not grouped or (is_state('input_boolean.music_follow', 'on')
+                  and is_state((speaker_of.items() | selectattr(1, 'eq', speaker) | first)[0], 'off'))) }}
       sequence:
+      - if:
+        - condition: template
+          value_template: "{{ grouped }}"
+        then:
+        - action: media_player.unjoin
+          target:
+            entity_id: "{{ speaker }}"
       - action: input_text.set_value
         target:
           entity_id: input_text.music_follow_added
         data:
           value: "{{ added | reject('eq', speaker) | join(',') }}"
-      - condition: template
-        value_template: "{{ trigger.id == 'empty' and grouped and is_state('input_boolean.music_follow', 'on') }}"
-      - action: media_player.unjoin
-        target:
-          entity_id: "{{ speaker }}"
   mode: queued
   max: 10

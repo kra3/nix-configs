@@ -1,8 +1,9 @@
 {# Speaker whose stream `room` should join, or '' when the room is in use or there is not exactly one stream. #}
 {% macro follow_lead(room, speakers) -%}
 {% set ns = namespace(leads=[]) %}
-{# Playback under 25 s may be an announcement; the caller waits 30 s and asks again. #}
-{% for s in speakers if is_state(s, ['playing', 'buffering']) and now() - states[s].last_changed > timedelta(seconds=25) %}
+{% for s in speakers if is_state(s, ['playing', 'buffering']) %}
+{# Playback under 25 s may be an announcement; the caller waits 30 s before asking. #}
+{% if now() - states[s].last_changed < timedelta(seconds=25) %}{% set ns.leads = ns.leads + ['unsettled'] %}{% endif %}
 {% set g = state_attr(s, 'group_members') or [] %}
 {% set ns.leads = ns.leads + [g[0] if g | count > 1 else s] %}
 {% endfor %}

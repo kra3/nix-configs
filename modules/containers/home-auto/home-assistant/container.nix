@@ -175,7 +175,6 @@
         owner = "root";
         group = "root";
         mode = "0400";
-        restartUnits = [ "home-assistant.service" ];
         content = ''
           homeassistant_latitude: ${config.sops.placeholder."homeassistant.latitude"}
           homeassistant_longitude: ${config.sops.placeholder."homeassistant.longitude"}
@@ -266,7 +265,7 @@
         mode = "0400";
       };
 
-      sops.secrets."homeassistant.notify_webhook_id" = { };
+      sops.secrets."homeassistant.notify_webhook_id".restartUnits = [ "home-assistant.service" ];
       sops.secrets."trafiklab.resrobot_key" = { };
       sops.secrets."trafiklab.realtime_key" = { };
 

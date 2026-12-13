@@ -70,6 +70,10 @@
           force = true;
         };
         ".claude/.i-have-adhd-always".text = "";
+        ".claude/skills/notebook/SKILL.md" = {
+          source = ./claude-code/skills/notebook/SKILL.md;
+          force = true;
+        };
       };
     };
 }

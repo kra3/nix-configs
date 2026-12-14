@@ -65,7 +65,6 @@
             ++ [
               # Not packaged in NUR; built directly from AMO since Nix pins the version anyway.
               (mkXpi "sink-it-for-reddit" "Sink It for Reddit")
-              privado
             ];
         };
       };
@@ -81,6 +80,7 @@
             install_url = "file://${bitwarden}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${bitwarden.addonId}.xpi";
           };
           "3rdparty".Extensions.${bitwarden.addonId}.environment.base = "https://vault.${domain}";
+          # Policy-only: also listing it in extensions.packages loses its all-sites access, which login needs.
           ExtensionSettings.${privado.addonId} = {
             installation_mode = "force_installed";
             install_url = "file://${privado}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${privado.addonId}.xpi";

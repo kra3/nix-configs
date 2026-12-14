@@ -1,21 +1,35 @@
 {
   flake.homeManagerModules.home-profiles-browsers =
-    { pkgs, domain, ... }:
+    {
+      lib,
+      pkgs,
+      domain,
+      ...
+    }:
     let
-      privado = pkgs.nur.repos.rycee.firefox-addons.buildFirefoxXpiAddon {
-        pname = "privadovpn-web-proxy-extension";
-        version = "0.1.290";
-        addonId = "mobile@privadovpn.com";
-        url = "https://addons.mozilla.org/firefox/downloads/file/5374746/privadovpn_web_proxy_extension-0.1.290.xpi";
-        sha256 = "sha256-862pNySFtt+974yf2TY205nq26H956THICXb16/LJb4=";
-        meta = with pkgs.lib; {
-          description = "PrivadoVPN Web Proxy Extension";
-          homepage = "https://addons.mozilla.org/en-US/firefox/addon/privadovpn-web-proxy-extension/";
-          license = licenses.unfree;
-          mozPermissions = [ ];
-          platforms = platforms.all;
+      # Renovate bumps only `version`; fail until the pin-hash workflow has refreshed url and hash.
+      checkPin =
+        name: pin:
+        lib.throwIfNot (
+          lib.hasInfix "_${lib.replaceStrings [ "." ] [ "_" ] pin.version}_" pin.url
+          || lib.hasSuffix "-${pin.version}.xpi" pin.url
+        ) "browser-extensions.json: url of ${name} is not version ${pin.version}" pin;
+      pins = lib.mapAttrs (_: lib.mapAttrs checkPin) (lib.importJSON ./browser-extensions.json);
+      mkXpi =
+        pname: description:
+        pkgs.nur.repos.rycee.firefox-addons.buildFirefoxXpiAddon {
+          inherit pname;
+          inherit (pins.firefox.${pname}) addonId version url;
+          sha256 = pins.firefox.${pname}.hash;
+          meta = {
+            inherit description;
+            homepage = "https://addons.mozilla.org/en-US/firefox/addon/${pname}/";
+            license = lib.licenses.unfree;
+            mozPermissions = [ ];
+            platforms = lib.platforms.all;
+          };
         };
-      };
+      privado = mkXpi "privadovpn-web-proxy-extension" "PrivadoVPN Web Proxy Extension";
     in
     {
       programs.librewolf = {
@@ -50,20 +64,7 @@
             ])
             ++ [
               # Not packaged in NUR; built directly from AMO since Nix pins the version anyway.
-              (pkgs.nur.repos.rycee.firefox-addons.buildFirefoxXpiAddon {
-                pname = "sink-it-for-reddit";
-                version = "8.9.0";
-                addonId = "{09acf9ff-55d4-4366-a1a9-c9b3c8877c09}";
-                url = "https://addons.mozilla.org/firefox/downloads/file/5006503/sink_it_for_reddit-8.9.0.xpi";
-                sha256 = "sha256-JiZDnxJRbgyTI111GiIfGDzFl5Yk4i6mHoBsEshCofs=";
-                meta = with pkgs.lib; {
-                  description = "Sink It for Reddit";
-                  homepage = "https://addons.mozilla.org/en-US/firefox/addon/sink-it-for-reddit/";
-                  license = licenses.unfree;
-                  mozPermissions = [ ];
-                  platforms = platforms.all;
-                };
-              })
+              (mkXpi "sink-it-for-reddit" "Sink It for Reddit")
               privado
             ];
         };
@@ -90,14 +91,14 @@
       programs.chromium = {
         enable = true;
         package = pkgs.ungoogled-chromium;
-        # Bitwarden (Chrome Web Store id). HM installs it via Chromium's
-        # External Extensions mechanism using the Web Store update URL.
-        extensions = [
-          { id = "nngceckbapebfimnlniiiahkandclblb"; }
-          { id = "cnjifjpddelmedmihgijeibhnjfabmlf"; } # Obsidian Web Clipper
-          { id = "elkmccljgcbciiioemohbgjhmackgmim"; } # PrivadoVPN Web Proxy
-        ];
+        # ungoogled-chromium never fetches Web Store update URLs, so every entry needs a pinned crx.
+        extensions = lib.mapAttrsToList (_: ext: {
+          inherit (ext) id version;
+          crxPath = pkgs.fetchurl { inherit (ext) url hash; };
+        }) pins.chromium;
       };
+      # Its theme is an unpinned Web Store id; the pinned one is in browser-extensions.json.
+      catppuccin.chromium.enable = false;
 
       # xdg-open has no default browser without this, so apps that shell out to it
       # (e.g. Picard's "Lookup in Browser") silently do nothing.

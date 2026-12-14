@@ -1,0 +1,54 @@
+{
+  "chromium": {
+    "Bitwarden": {
+      "id": "nngceckbapebfimnlniiiahkandclblb",
+      "version": "2026.11.1",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MPRsUP1j7nxc4YphQUNDc8tNOQy0Ydmi9kwxGz0g7OoGgdRF1S1KfQ0UHH8iNZkmyjqCjwmWUm3DtmBcweoO4LaylPUJ7YXnoS5zC-mH-xoJjkk03YHSlE742nYQyyxAMZSmuXOJz70Q5wgM3k8Y-tMwTWJWuIpig/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_1_0.crx",
+      "hash": "sha256-4jEqe2j1kV4TiN6NbpUsddLp/HahUcuWWJ9YTDMjJPI="
+    },
+    "Catppuccin Mocha": {
+      "id": "bkkmolkhemgaeaeggcmfbghljjjoofoh",
+      "version": "5.0.0",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MPoluUeHy3EDXIz4IjP6qPUDnTWDXmX6VbYIiYydu1U0itoIEjX4UkAODPQL3GgGPxAsCrUNUsjpv4RtMG2pUsBnE-zQhSU8JikHgxBieJGft6miOhm9JfI9shZlUwAxlKa5ah5YTqHTZUNYl-XAr11eiSi-ikw/BKKMOLKHEMGAEAEGGCMFBGHLJJJOOFOH_5_0_0_0.crx",
+      "hash": "sha256-e3y4pgdYe/MOyOBW9/PRi5Dw0H3uYBLK5fXn1+9ifwU="
+    },
+    "Claude": {
+      "id": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
+      "version": "1.0.112",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOLeXJCm_8HDjMBxH0dKYID_OKXL7agmDk0S1-kfqPrmnrCFESJ19lFZaTvup3SHtZQlxxxZwt1IZQjouDtJOiBvOVOCwlFKtpR2cWEg71mBE6BMzosWkrLU_y1-wEoAMZSmuUV9339n6MTROUeuZVF7S0A1Uc9rw/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_112_0.crx",
+      "hash": "sha256-ZRFsOQogfIUhgdgBRieqE7hWu2tJ27qDMId9Q1htByA="
+    },
+    "Get cookies.txt LOCALLY": {
+      "id": "cclelndahbckbenkjhflpdbgdldlbecc",
+      "version": "0.7.2",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MMQy4EKKVVYo55wvtCFFAaBiNyJ05bX6LG09nHXX9NCqBch6oR0Yc-LgR97sRdw1dCGnlRrqVPu65_Zwybje9_-OuccFdOrQ1MiU49ov_2tPiv3A4YAzRenSD73AKQAxlKa5StPl7PXMBUteSJdMU_OHymHul_e/CCLELNDAHBCKBENKJHFLPDBGDLDLBECC_0_7_2_0.crx",
+      "hash": "sha256-K7DpVES1k6UwQaOHhSgBF5ce9EBNHRgg2RH3ZXk5y3Y="
+    },
+    "Obsidian Web Clipper": {
+      "id": "cnjifjpddelmedmihgijeibhnjfabmlf",
+      "version": "1.8.5",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MP92OSqaVIG4tZRQj5Tf0DCVrQuUijvYCsLE2JmEKPtdFDbhc7AWDt-8J153VcQ2aDFHKUoV0J0EXkWgXIBwSZFo-fGpC_cezq83yB6oxhutfmqNhgsoR9r6kds-RgiAMZSmuU9NSjdAd_2OQQs2oEZaFzo3GUxVQ/CNJIFJPDDELMEDMIHGIJEIBHNJFABMLF_1_8_5_0.crx",
+      "hash": "sha256-B85u34Mb8m4Q+hM3hotCaAswI6TRVJICyhSqttv3Dnk="
+    },
+    "PrivadoVPN Web Proxy": {
+      "id": "elkmccljgcbciiioemohbgjhmackgmim",
+      "version": "0.1.290",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MNL6d_vFls4VLh6f1t9N4o_0GmwI7j3fUMAxRkH6NNebl3s8tMrc9b80Vkw8b7kx_HUUHkYqhHcdG60ofte91g3uDYjfFT0sofsCS00Ha2Z0tGS4_YOE1rK5YtFJecAxlKa5UK7Wc5aOwyVntDmNa4lTOJUtPBR/ELKMCCLJGCBCIIIOEMOHBGJHMACKGMIM_0_1_290_0.crx",
+      "hash": "sha256-c7hR9VuKoGaK88zyh5sVsFXHVE0bO2WSzWvNQtKt6cU="
+    }
+  },
+  "firefox": {
+    "privadovpn-web-proxy-extension": {
+      "addonId": "mobile@privadovpn.com",
+      "version": "0.1.290",
+      "url": "https://addons.mozilla.org/firefox/downloads/file/5374746/privadovpn_web_proxy_extension-0.1.290.xpi",
+      "hash": "sha256-862pNySFtt+974yf2TY205nq26H956THICXb16/LJb4="
+    },
+    "sink-it-for-reddit": {
+      "addonId": "{09acf9ff-55d4-4366-a1a9-c9b3c8877c09}",
+      "version": "8.9.0",
+      "url": "https://addons.mozilla.org/firefox/downloads/file/5006503/sink_it_for_reddit-8.9.0.xpi",
+      "hash": "sha256-JiZDnxJRbgyTI111GiIfGDzFl5Yk4i6mHoBsEshCofs="
+    }
+  }
+}

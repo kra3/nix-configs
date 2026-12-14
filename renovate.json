@@ -28,9 +28,51 @@
       ],
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/browser-extensions\\.json$/"],
+      "matchStrings": [
+        "\"(?<depName>[^\"]+)\":\\s*\\{\\s*\"id\":\\s*\"(?<packageName>[a-p]{32})\",\\s*\"version\":\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "custom.chrome-web-store",
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/browser-extensions\\.json$/"],
+      "matchStrings": [
+        "\"(?<depName>[^\"]+)\":\\s*\\{\\s*\"addonId\":\\s*\"[^\"]+\",\\s*\"version\":\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "custom.firefox-addons",
+      "versioningTemplate": "loose"
     }
   ],
+  "customDatasources": {
+    "chrome-web-store": {
+      "defaultRegistryUrlTemplate": "https://clients2.google.com/service/update2/crx?response=updatecheck&acceptformat=crx3&prodversion=9999.0.0.0&x=id%3D{{packageName}}%26uc",
+      "format": "plain",
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": $match($join(releases.version, \" \"), /<updatecheck[^>]* version=\"([0-9.]+)\"/).groups[0]}]}"
+      ]
+    },
+    "firefox-addons": {
+      "defaultRegistryUrlTemplate": "https://addons.mozilla.org/api/v5/addons/addon/{{packageName}}/",
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": current_version.version, \"releaseTimestamp\": current_version.file.created}]}"
+      ]
+    }
+  },
   "packageRules": [
+    {
+      "matchDatasources": ["custom.chrome-web-store", "custom.firefox-addons"],
+      "groupName": "browser extensions"
+    },
+    {
+      "matchDatasources": ["custom.firefox-addons"],
+      "minimumReleaseAge": "3 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
     {
       "matchManagers": ["cargo"],
       "groupName": "fitness cargo dependencies",

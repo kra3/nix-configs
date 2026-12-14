@@ -94,7 +94,8 @@
     "ponytail@ponytail": true,
     "i-have-adhd@i-have-adhd": true,
     "egm@egm": true,
-    "frugal@frugal-marketplace": true
+    "frugal@frugal-marketplace": true,
+    "context7@claude-plugins-official": false
   },
   "extraKnownMarketplaces": {
     "superpowers-dev": {

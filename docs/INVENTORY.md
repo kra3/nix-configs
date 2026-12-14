@@ -111,7 +111,7 @@ except where noted:
 
 `radarr`, `sonarr`, `lidarr`, `bazarr`, `prowlarr`, `sabnzbd`, `seerr`,
 `bookshelf`, `audiobookshelf`, `maintainerr`, `unpackerr`, `recyclarr`,
-`aurral` (Lidarr replacement trial), `aiostreams` (service side: `modules/services/media/streaming/aiostreams.nix`).
+`aurral` (Lidarr replacement trial; `lidarr` does not start meanwhile), `aiostreams` (service side: `modules/services/media/streaming/aiostreams.nix`).
 
 **`home-auto` zone (`br-home-auto` + `home-auto-macvlan`)** —
 `modules/containers/home-auto/*/default.nix` (Home Assistant, OTBR, Matter from

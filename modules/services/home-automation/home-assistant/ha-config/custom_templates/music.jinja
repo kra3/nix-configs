@@ -34,7 +34,8 @@
 {% set moved = state_attr('sensor.music_last_motion_room', 'at') | default('', true) | as_datetime(none) %}
 {% set arrived = states('sensor.music_last_arrival') | as_datetime(none) %}
 {% set speaker = {'kitchen': 'media_player.kitchen_speaker', 'living': 'media_player.ma_home_theater', 'office': 'media_player.office_speaker'}.get(room, '') %}
-{% if moved and arrived and moved > arrived and has_value(speaker) %}{{ room }}{% else %}none{% endif %}
+{% if moved and arrived and moved > arrived and has_value(speaker)
+   and not (room == 'living' and is_state('binary_sensor.tv_on', 'on')) %}{{ room }}{% else %}none{% endif %}
 {%- endmacro %}
 
 {# Lower case with straight apostrophes. #}

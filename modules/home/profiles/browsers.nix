@@ -7,7 +7,14 @@
       ...
     }:
     let
-      pins = lib.importJSON ./browser-extensions.json;
+      # Renovate bumps only `version`; fail until the pin-hash workflow has refreshed url and hash.
+      checkPin =
+        name: pin:
+        lib.throwIfNot (
+          lib.hasInfix "_${lib.replaceStrings [ "." ] [ "_" ] pin.version}_" pin.url
+          || lib.hasSuffix "-${pin.version}.xpi" pin.url
+        ) "browser-extensions.json: url of ${name} is not version ${pin.version}" pin;
+      pins = lib.mapAttrs (_: lib.mapAttrs checkPin) (lib.importJSON ./browser-extensions.json);
       mkXpi =
         pname: description:
         pkgs.nur.repos.rycee.firefox-addons.buildFirefoxXpiAddon {

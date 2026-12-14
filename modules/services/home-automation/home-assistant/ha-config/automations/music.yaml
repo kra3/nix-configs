@@ -139,8 +139,8 @@
     Within 10 minutes of someone coming home, music a phone starts sending to
     a speaker over AirPlay continues from the library at the same
     position, followed by similar songs. The phone stops by itself. A song
-    that is not in the library stays on AirPlay, and so does AirPlay that was
-    already playing before the arrival.
+    that is not in the library stays on AirPlay. An arrival while music
+    already plays at home does not count.
   triggers:
   - trigger: state
     entity_id:
@@ -150,7 +150,7 @@
     attribute: media_title
   variables:
     speaker: "{{ trigger.entity_id }}"
-  # The takeover changes the title too, and so do speakers that join; neither may restart the run.
+  # The takeover changes the title too, and so do speakers that join; neither may start a run.
   conditions:
   - condition: template
     value_template: >-
@@ -233,4 +233,5 @@
       media_type: track
       enqueue: add
       radio_mode: true
-  mode: restart
+  mode: parallel
+  max: 5

@@ -137,21 +137,27 @@
   alias: Music — Continue from the phone on arrival
   description: >-
     Within 10 minutes of someone coming home, music a phone starts sending to
-    the kitchen speaker over AirPlay continues from the library at the same
+    a speaker over AirPlay continues from the library at the same
     position, followed by similar songs. The phone stops by itself. A song
     that is not in the library stays on AirPlay, and so does AirPlay that was
     already playing before the arrival.
   triggers:
   - trigger: state
-    entity_id: media_player.kitchen_speaker
+    entity_id:
+    - media_player.kitchen_speaker
+    - media_player.ma_home_theater
+    - media_player.office_speaker
     attribute: media_title
-  # The takeover changes the title too; the AirPlay check keeps that from restarting the run.
+  variables:
+    speaker: "{{ trigger.entity_id }}"
+  # The takeover changes the title too, and so do speakers that join; neither may restart the run.
   conditions:
   - condition: template
     value_template: >-
       {% from 'music.jinja' import just_arrived %}
       {{ just_arrived() | trim == 'yes' and trigger.to_state.attributes.media_title | default('', true) | string | length > 0
-         and (trigger.to_state.attributes.app_id | default('', true)).startswith('airplay_receiver') }}
+         and (trigger.to_state.attributes.app_id | default('', true)).startswith('airplay_receiver')
+         and (trigger.to_state.attributes.group_members or [trigger.entity_id])[0] == trigger.entity_id }}
   actions:
   - variables:
       title: "{{ trigger.to_state.attributes.media_title }}"
@@ -159,21 +165,21 @@
   - alias: Let the new song replace what the last AirPlay session left behind
     delay: "00:00:04"
   - wait_template: >-
-      {{ is_state('media_player.kitchen_speaker', 'playing')
-         and state_attr('media_player.kitchen_speaker', 'media_artist') | default('', true) | length > 0 }}
+      {{ is_state(speaker, 'playing')
+         and state_attr(speaker, 'media_artist') | default('', true) | length > 0 }}
     timeout: "00:00:20"
     continue_on_timeout: false
   - &still_airplay
     condition: template
     value_template: >-
-      {{ is_state('media_player.kitchen_speaker', 'playing')
-         and (state_attr('media_player.kitchen_speaker', 'app_id') or '').startswith('airplay_receiver')
-         and state_attr('media_player.kitchen_speaker', 'media_title') == title | string }}
+      {{ is_state(speaker, 'playing')
+         and (state_attr(speaker, 'app_id') or '').startswith('airplay_receiver')
+         and state_attr(speaker, 'media_title') == title | string }}
   - variables:
-      artist: "{{ state_attr('media_player.kitchen_speaker', 'media_artist') }}"
-      duration: "{{ state_attr('media_player.kitchen_speaker', 'media_duration') or 0 }}"
-      anchor: "{{ as_timestamp(state_attr('media_player.kitchen_speaker', 'media_position_updated_at'), 0) }}"
-      started: "{{ anchor - (state_attr('media_player.kitchen_speaker', 'media_position') or 0) }}"
+      artist: "{{ state_attr(speaker, 'media_artist') }}"
+      duration: "{{ state_attr(speaker, 'media_duration') or 0 }}"
+      anchor: "{{ as_timestamp(state_attr(speaker, 'media_position_updated_at'), 0) }}"
+      started: "{{ anchor - (state_attr(speaker, 'media_position') or 0) }}"
       known_position: "{{ anchor > changed - 5 }}"
   - alias: Leave the last 30 seconds to the phone and take over at the next song
     condition: template
@@ -198,14 +204,14 @@
   - *still_airplay
   - action: music_assistant.play_media
     target:
-      entity_id: media_player.kitchen_speaker
+      entity_id: "{{ speaker }}"
     data:
       media_id: "{{ uri }}"
       media_type: track
       enqueue: replace
   - wait_template: >-
-      {{ is_state('media_player.kitchen_speaker', 'playing')
-         and is_state_attr('media_player.kitchen_speaker', 'app_id', 'music_assistant') }}
+      {{ is_state(speaker, 'playing')
+         and is_state_attr(speaker, 'app_id', 'music_assistant') }}
     timeout: "00:00:10"
   - alias: Jump only when the position belongs to this song
     if:
@@ -215,13 +221,13 @@
     - action: media_player.media_seek
       continue_on_error: true
       target:
-        entity_id: media_player.kitchen_speaker
+        entity_id: "{{ speaker }}"
       data:
         seek_position: "{{ [now().timestamp() - started, 0] | max | int }}"
   - alias: Add similar songs separately, since a radio does not start with its own song
     action: music_assistant.play_media
     target:
-      entity_id: media_player.kitchen_speaker
+      entity_id: "{{ speaker }}"
     data:
       media_id: "{{ uri }}"
       media_type: track

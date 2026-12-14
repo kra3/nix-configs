@@ -19,10 +19,29 @@
 {% if leads | count == 1 and leads[0] in speakers and not busy %}{{ leads[0] }}{% endif %}
 {%- endmacro %}
 
+{# Every speaker someone at home can be listening to. #}
+{% set home_speakers = ['media_player.kitchen_speaker', 'media_player.ma_home_theater', 'media_player.office_speaker', 'media_player.home_theater'] %}
+
 {# 'yes' for 10 minutes after someone came home. #}
 {% macro just_arrived() -%}
 {% set at = states('sensor.music_last_arrival') | as_datetime(none) %}
 {% if at and now() - at < timedelta(minutes=10) %}yes{% endif %}
+{%- endmacro %}
+
+{# Room someone entered last since coming home, else 'none'. Motion may be seen up to 2 minutes before the phone counts as home. #}
+{% macro arrival_room() -%}
+{% set ns = namespace(room='none', at=states('sensor.music_last_arrival') | as_datetime(none)) %}
+{% if ns.at %}
+{% set ns.at = ns.at - timedelta(minutes=2) %}
+{% for room, speaker in [('kitchen', 'media_player.kitchen_speaker'), ('living', 'media_player.ma_home_theater'), ('office', 'media_player.office_speaker')] %}
+{% set presence = 'binary_sensor.room_presence_' ~ room %}
+{% if is_state(presence, 'on') and states[presence].last_changed > ns.at and has_value(speaker) %}
+{% set ns.room = room %}
+{% set ns.at = states[presence].last_changed %}
+{% endif %}
+{% endfor %}
+{% endif %}
+{{ ns.room }}
 {%- endmacro %}
 
 {# Lower case with straight apostrophes. #}

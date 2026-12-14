@@ -1,4 +1,4 @@
-# The iPhone arrival shortcut reads this before it sends its music to the kitchen speaker.
+# The iPhone arrival shortcut reads the room from here and sends its music to that speaker.
 template:
   - triggers:
       - trigger: state
@@ -10,26 +10,25 @@ template:
           - unknown
           - unavailable
         to: home
-    # Music already playing in the kitchen belongs to someone at home; a chime is shorter than a minute.
+    # Music already playing belongs to someone at home; a chime is shorter than a minute.
     conditions:
       - condition: template
         value_template: >-
-          {{ not is_state('media_player.kitchen_speaker', ['playing', 'buffering'])
-             or now() - states.media_player.kitchen_speaker.last_changed < timedelta(minutes=1) }}
+          {% from 'music.jinja' import home_speakers %}
+          {{ expand(home_speakers) | selectattr('state', 'in', ['playing', 'buffering'])
+             | selectattr('last_changed', 'lt', now() - timedelta(minutes=1)) | list | count == 0 }}
     sensor:
       - name: "Music Last Arrival"
         unique_id: music_last_arrival
         device_class: timestamp
         state: "{{ now().isoformat() }}"
 
-  - binary_sensor:
-      - name: "Music Arrival"
-        unique_id: music_arrival
+  - sensor:
+      - name: "Music Arrival Room"
+        unique_id: music_arrival_room
         icon: mdi:home-import-outline
         state: >-
-          {% from 'music.jinja' import just_arrived %}
-          {% set speakers = ['media_player.kitchen_speaker', 'media_player.ma_home_theater', 'media_player.office_speaker', 'media_player.home_theater'] %}
-          {{ just_arrived() | trim == 'yes' and 7 <= now().hour < 22
-             and speakers | select('is_state', ['playing', 'buffering']) | list | count == 0
-             and not is_state('media_player.kitchen_speaker', ['unavailable', 'unknown'])
-             and is_state('binary_sensor.tv_on', 'off') }}
+          {% from 'music.jinja' import just_arrived, arrival_room, home_speakers %}
+          {% if just_arrived() | trim == 'yes' and 7 <= now().hour < 22
+                and home_speakers | select('is_state', ['playing', 'buffering']) | list | count == 0
+                and is_state('binary_sensor.tv_on', 'off') %}{{ arrival_room() | trim }}{% else %}none{% endif %}

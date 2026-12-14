@@ -52,7 +52,7 @@
                   "ht:192.168.1.75"
                   "home-theater:192.168.1.75"
                   "radarr.${config.vars.acme.domain}:10.3.2.1"
-                  "lidarr.${config.vars.acme.domain}:10.3.2.1"
+                  "aurral.${config.vars.acme.domain}:10.3.2.1"
                   "sonarr.${config.vars.acme.domain}:10.3.2.1"
                   "sabnzbd.${config.vars.acme.domain}:10.3.2.1"
                   "seerr.${config.vars.acme.domain}:10.3.2.1"
@@ -190,7 +190,7 @@
             config.sops.placeholder."monitoring.grafana.telegram_chat_id"
           }", "link_preview_options": {"is_disabled": true}, "text": {{ ((title | string | truncate(100, true)) ~ "\n" ~ (message | string | truncate(1500, true))) | tojson }}}'
           camera_announce_bearer: "Bearer ${config.sops.placeholder."surveillance.camera_announce.token"}"
-          lidarr_api_key: ${config.sops.placeholder."media.lidarr.api_key"}
+          aurral_api_key: ${config.sops.placeholder."media.aurral.api_key"}
           recorder_db_url: postgresql://hass:${config.sops.placeholder."db.hass_password"}@10.3.2.1/hass
           resrobot_trip_url: "https://api.resrobot.se/v2.1/trip?format=json&searchForArrival={{ for_arrival | default(0) }}&accessId=${
             config.sops.placeholder."trafiklab.resrobot_key"

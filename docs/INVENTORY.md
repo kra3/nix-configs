@@ -102,7 +102,7 @@ rules and NAT port forwards sit in the profile of the service they serve.
 
 **`media-mgmt` zone (`br-media-mgmt`)** — `modules/containers/media-mgmt/*.nix`
 (profiles: radarr/sonarr/recyclarr/maintainerr/seerr in `media-video-acquire`;
-bazarr/unpackerr in `media-video-extras`; lidarr/slskd in `media-music-acquire`;
+bazarr/unpackerr in `media-video-extras`; lidarr/slskd/aurral in `media-music-acquire`;
 bookshelf/rreading-glasses in `media-reading-acquire`; audiobookshelf in
 `media-reading-server`; aiostreams/aiometadata in `media-streaming-server`;
 prowlarr/sabnzbd/network/storage in `media-shared`),
@@ -111,7 +111,7 @@ except where noted:
 
 `radarr`, `sonarr`, `lidarr`, `bazarr`, `prowlarr`, `sabnzbd`, `seerr`,
 `bookshelf`, `audiobookshelf`, `maintainerr`, `unpackerr`, `recyclarr`,
-`aiostreams` (service side: `modules/services/media/streaming/aiostreams.nix`).
+`aurral` (Lidarr replacement trial), `aiostreams` (service side: `modules/services/media/streaming/aiostreams.nix`).
 
 **`home-auto` zone (`br-home-auto` + `home-auto-macvlan`)** —
 `modules/containers/home-auto/*/default.nix` (Home Assistant, OTBR, Matter from

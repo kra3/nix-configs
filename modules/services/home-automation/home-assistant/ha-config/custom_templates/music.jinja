@@ -19,10 +19,23 @@
 {% if leads | count == 1 and leads[0] in speakers and not busy %}{{ leads[0] }}{% endif %}
 {%- endmacro %}
 
+{# Every speaker someone at home can be listening to. #}
+{% set home_speakers = ['media_player.kitchen_speaker', 'media_player.ma_home_theater', 'media_player.office_speaker', 'media_player.home_theater'] %}
+
 {# 'yes' for 10 minutes after someone came home. #}
 {% macro just_arrived() -%}
 {% set at = states('sensor.music_last_arrival') | as_datetime(none) %}
 {% if at and now() - at < timedelta(minutes=10) %}yes{% endif %}
+{%- endmacro %}
+
+{# Room with the latest motion since someone came home, else 'none'. #}
+{% macro arrival_room() -%}
+{% set room = states('sensor.music_last_motion_room') %}
+{% set moved = state_attr('sensor.music_last_motion_room', 'at') | default('', true) | as_datetime(none) %}
+{% set arrived = states('sensor.music_last_arrival') | as_datetime(none) %}
+{% set speaker = {'kitchen': 'media_player.kitchen_speaker', 'living': 'media_player.ma_home_theater', 'office': 'media_player.office_speaker'}.get(room, '') %}
+{% if moved and arrived and moved > arrived and has_value(speaker)
+   and not (room == 'living' and is_state('binary_sensor.tv_on', 'on')) %}{{ room }}{% else %}none{% endif %}
 {%- endmacro %}
 
 {# Lower case with straight apostrophes. #}

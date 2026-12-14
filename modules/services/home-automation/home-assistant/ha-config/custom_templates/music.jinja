@@ -33,7 +33,7 @@
 {# Song title without trailing "(feat. X)" and "- 2009 Remaster" parts, which the library keeps apart from the name. #}
 {% macro plain_title(title) -%}
 {{ title | string | replace('’', "'") | replace('‘', "'")
-   | regex_replace('(?:\\s+[\\(\\[-]\\s*(?:(?:feat|ft)\\.[^\\)\\]]*?|(?:\\d{4}\\s+)?(?:digital(?:ly)?\\s+)?remaster(?:ed)?(?:\\s+\\d{4})?(?:\\s+version)?)[\\)\\]]?)+\\s*$', '', ignorecase=True) }}
+   | regex_replace('(?:\\s+[\\(\\[-]\\s*(?:(?:feat|ft)\\.[^\\)\\]]*?|(?![^\\)\\]]*\\b(?:live|remix|acoustic|instrumental|demo)\\b)(?:(?!\\s-\\s)[^\\(\\[\\)\\]])*?remaster[^\\)\\]]*?)[\\)\\]]?)+\\s*$', '', ignorecase=True) }}
 {%- endmacro %}
 
 {# Library uri of the song with this title by one of these artists, else ''. Live and remixed versions do not count. #}

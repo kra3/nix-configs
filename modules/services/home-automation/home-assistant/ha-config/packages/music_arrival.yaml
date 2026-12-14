@@ -10,10 +10,12 @@ template:
           - unknown
           - unavailable
         to: home
-    # Music already playing in the kitchen belongs to someone at home.
+    # Music already playing in the kitchen belongs to someone at home; a chime is shorter than a minute.
     conditions:
       - condition: template
-        value_template: "{{ not is_state('media_player.kitchen_speaker', ['playing', 'buffering']) }}"
+        value_template: >-
+          {{ not is_state('media_player.kitchen_speaker', ['playing', 'buffering'])
+             or now() - states.media_player.kitchen_speaker.last_changed < timedelta(minutes=1) }}
     sensor:
       - name: "Music Last Arrival"
         unique_id: music_last_arrival

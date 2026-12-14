@@ -1,5 +1,18 @@
 # The iPhone arrival shortcut reads this before it sends its music to the kitchen speaker.
 template:
+  - triggers:
+      - trigger: state
+        entity_id:
+          - person.arun_karunagath
+          - person.anjalipc
+        from: not_home
+        to: home
+    sensor:
+      - name: "Music Last Arrival"
+        unique_id: music_last_arrival
+        device_class: timestamp
+        state: "{{ now().isoformat() }}"
+
   - binary_sensor:
       - name: "Music Arrival"
         unique_id: music_arrival

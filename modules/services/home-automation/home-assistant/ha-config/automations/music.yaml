@@ -132,3 +132,99 @@
           value: "{{ added | reject('eq', speaker) | join(',') }}"
   mode: queued
   max: 10
+
+- id: music_arrival_takeover
+  alias: Music — Continue from the phone on arrival
+  description: >-
+    Within 10 minutes of someone coming home, music a phone starts sending to
+    the kitchen speaker over AirPlay continues from the library at the same
+    position, followed by similar songs. The phone stops by itself. A song
+    that is not in the library stays on AirPlay, and so does AirPlay that was
+    already playing before the arrival.
+  triggers:
+  - trigger: state
+    entity_id: media_player.kitchen_speaker
+    attribute: media_title
+  # The takeover changes the title too; the AirPlay check keeps that from restarting the run.
+  conditions:
+  - condition: template
+    value_template: >-
+      {% from 'music.jinja' import just_arrived %}
+      {{ just_arrived() | trim == 'yes' and trigger.to_state.attributes.media_title | default('', true) | string | length > 0
+         and (trigger.to_state.attributes.app_id | default('', true)).startswith('airplay_receiver') }}
+  actions:
+  - variables:
+      title: "{{ trigger.to_state.attributes.media_title }}"
+      changed: "{{ as_timestamp(trigger.to_state.last_updated) }}"
+  - alias: Let the new song replace what the last AirPlay session left behind
+    delay: "00:00:04"
+  - wait_template: >-
+      {{ is_state('media_player.kitchen_speaker', 'playing')
+         and state_attr('media_player.kitchen_speaker', 'media_artist') | default('', true) | length > 0 }}
+    timeout: "00:00:20"
+    continue_on_timeout: false
+  - &still_airplay
+    condition: template
+    value_template: >-
+      {{ is_state('media_player.kitchen_speaker', 'playing')
+         and (state_attr('media_player.kitchen_speaker', 'app_id') or '').startswith('airplay_receiver')
+         and state_attr('media_player.kitchen_speaker', 'media_title') == title | string }}
+  - variables:
+      artist: "{{ state_attr('media_player.kitchen_speaker', 'media_artist') }}"
+      duration: "{{ state_attr('media_player.kitchen_speaker', 'media_duration') or 0 }}"
+      anchor: "{{ as_timestamp(state_attr('media_player.kitchen_speaker', 'media_position_updated_at'), 0) }}"
+      started: "{{ anchor - (state_attr('media_player.kitchen_speaker', 'media_position') or 0) }}"
+      known_position: "{{ anchor > changed - 5 }}"
+  - alias: Leave the last 30 seconds to the phone and take over at the next song
+    condition: template
+    value_template: "{{ not (known_position and duration and now().timestamp() - started > duration - 30) }}"
+  - action: music_assistant.search
+    data:
+      config_entry_id: 01KQJ09XTGXHMD4JRVZBRRXN65
+      name: >-
+        {% from 'music.jinja' import plain_title %}
+        {{ plain_title(title) | trim }}
+      media_type:
+      - track
+      library_only: true
+      limit: 200
+    response_variable: found
+  - variables:
+      uri: >-
+        {% from 'music.jinja' import library_match %}
+        {{ library_match(found.tracks, title, artist) | trim }}
+  - condition: template
+    value_template: "{{ uri | length > 0 }}"
+  - *still_airplay
+  - action: music_assistant.play_media
+    target:
+      entity_id: media_player.kitchen_speaker
+    data:
+      media_id: "{{ uri }}"
+      media_type: track
+      enqueue: replace
+  - wait_template: >-
+      {{ is_state('media_player.kitchen_speaker', 'playing')
+         and is_state_attr('media_player.kitchen_speaker', 'app_id', 'music_assistant') }}
+    timeout: "00:00:10"
+  - alias: Jump only when the position belongs to this song
+    if:
+    - condition: template
+      value_template: "{{ known_position }}"
+    then:
+    - action: media_player.media_seek
+      continue_on_error: true
+      target:
+        entity_id: media_player.kitchen_speaker
+      data:
+        seek_position: "{{ [now().timestamp() - started, 0] | max | int }}"
+  - alias: Add similar songs separately, since a radio does not start with its own song
+    action: music_assistant.play_media
+    target:
+      entity_id: media_player.kitchen_speaker
+    data:
+      media_id: "{{ uri }}"
+      media_type: track
+      enqueue: add
+      radio_mode: true
+  mode: restart

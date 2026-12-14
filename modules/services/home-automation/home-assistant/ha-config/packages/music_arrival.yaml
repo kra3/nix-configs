@@ -1,0 +1,35 @@
+# The iPhone arrival shortcut reads this before it sends its music to the kitchen speaker.
+template:
+  - triggers:
+      - trigger: state
+        entity_id:
+          - person.arun_karunagath
+          - person.anjalipc
+        not_from:
+          - home
+          - unknown
+          - unavailable
+        to: home
+    # Music already playing in the kitchen belongs to someone at home; a chime is shorter than a minute.
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ not is_state('media_player.kitchen_speaker', ['playing', 'buffering'])
+             or now() - states.media_player.kitchen_speaker.last_changed < timedelta(minutes=1) }}
+    sensor:
+      - name: "Music Last Arrival"
+        unique_id: music_last_arrival
+        device_class: timestamp
+        state: "{{ now().isoformat() }}"
+
+  - binary_sensor:
+      - name: "Music Arrival"
+        unique_id: music_arrival
+        icon: mdi:home-import-outline
+        state: >-
+          {% from 'music.jinja' import just_arrived %}
+          {% set speakers = ['media_player.kitchen_speaker', 'media_player.ma_home_theater', 'media_player.office_speaker', 'media_player.home_theater'] %}
+          {{ just_arrived() | trim == 'yes' and 7 <= now().hour < 22
+             and speakers | select('is_state', ['playing', 'buffering']) | list | count == 0
+             and not is_state('media_player.kitchen_speaker', ['unavailable', 'unknown'])
+             and is_state('binary_sensor.tv_on', 'off') }}

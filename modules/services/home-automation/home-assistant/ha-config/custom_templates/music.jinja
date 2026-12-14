@@ -18,3 +18,31 @@
        and (is_state('binary_sensor.tv_on', 'on') or is_state('media_player.home_theater', 'playing'))) %}
 {% if leads | count == 1 and leads[0] in speakers and not busy %}{{ leads[0] }}{% endif %}
 {%- endmacro %}
+
+{# 'yes' for 10 minutes after someone came home. #}
+{% macro just_arrived() -%}
+{% set at = states('sensor.music_last_arrival') | as_datetime(none) %}
+{% if at and now() - at < timedelta(minutes=10) %}yes{% endif %}
+{%- endmacro %}
+
+{# Lower case with straight apostrophes. #}
+{% macro fold(text) -%}
+{{ text | string | lower | replace('’', "'") | replace('‘', "'") }}
+{%- endmacro %}
+
+{# Song title without trailing "(feat. X)" and "- 2009 Remaster" parts, which the library keeps apart from the name. #}
+{% macro plain_title(title) -%}
+{{ title | string | replace('’', "'") | replace('‘', "'")
+   | regex_replace('(?:\\s+[\\(\\[-]\\s*(?:(?:feat|ft)\\.[^\\)\\]]*?|(?![^\\)\\]]*\\b(?:live|remix|acoustic|instrumental|demo)\\b)(?:(?!\\s-\\s)[^\\(\\[\\)\\]])*?remaster[^\\)\\]]*?)[\\)\\]]?)+\\s*$', '', ignorecase=True) }}
+{%- endmacro %}
+
+{# Library uri of the song with this title by one of these artists, else ''. Live and remixed versions do not count. #}
+{% macro library_match(tracks, title, artist) -%}
+{% set ns = namespace(uri='') %}
+{% set titles = [fold(title), fold(plain_title(title))] %}
+{% set artists = [fold(artist)] + (fold(artist) | regex_replace('\\s*(,|&|;|/|\\bfeat\\.?|\\bft\\.?|\\bx\\b)\\s*', '|')).split('|') %}
+{% for t in tracks if not ns.uri and fold(t.name) in titles and not (t.version or '') | regex_search('\\b(live|remix|acoustic|instrumental|karaoke|demo|edit)\\b', ignorecase=True) %}
+{% for a in t.artists if fold(a.name) in artists %}{% set ns.uri = t.uri %}{% endfor %}
+{% endfor %}
+{{ ns.uri }}
+{%- endmacro %}

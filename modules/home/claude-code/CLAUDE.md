@@ -14,7 +14,7 @@ Before asserting file or config state, re-read it and reference the verification
 - Create new commits rather than amending; never force-push or skip hooks unless explicitly asked.
 - Commits are GPG-signed (`commit.gpgsign`). If GPG is unavailable (user away from the keyboard), commit unsigned, but re-sign (amending unpushed commits is fine for this) before pushing; never push an unsigned commit.
 - Check `git status`/`diff` before staging broad changes, and check file contents (not just filenames) for secrets before committing.
-- Push your own branch from your own worktree yourself; hand a push back only when a guard actually blocks it.
+- Push your own branch from your own worktree yourself once every commit is signed; hand a push back only when a guard actually blocks it.
 
 ## Working style
 - Ask before destructive or hard-to-reverse actions, even when technically permitted by tool permissions — this applies especially on `sutala` since sessions often run directly on it, not just against a checkout.

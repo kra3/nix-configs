@@ -6,6 +6,7 @@ on:
     paths:
       - modules/services/home-automation/home-assistant/ha-pins.json
       - modules/packages/sendspin-cli.json
+      - modules/home/profiles/browser-extensions.json
       - flake.nix
 
 permissions:
@@ -34,6 +35,9 @@ jobs:
       - name: Recompute sendspin-cli hashes
         run: .github/scripts/update-sendspin-hashes.sh
 
+      - name: Refresh browser extension pins
+        run: .github/scripts/update-browser-extension-pins.sh
+
       - name: Refresh tsk lock entry
         run: nix flake update tsk
 
@@ -45,11 +49,12 @@ jobs:
           path: |
             modules/services/home-automation/home-assistant/ha-pins.json
             modules/packages/sendspin-cli.json
+            modules/home/profiles/browser-extensions.json
             flake.lock
           retention-days: 1
 
   # Holds GH_PAT but never executes anything from the PR tree: it only copies
-  # the three data files over and commits them.
+  # the data files over and commits them.
   commit:
     needs: compute
     runs-on: ubuntu-latest
@@ -77,7 +82,7 @@ jobs:
           ART: ${{ runner.temp }}/pin-hashes
         run: |
           set -euo pipefail
-          for f in modules/services/home-automation/home-assistant/ha-pins.json modules/packages/sendspin-cli.json flake.lock; do
+          for f in modules/services/home-automation/home-assistant/ha-pins.json modules/packages/sendspin-cli.json modules/home/profiles/browser-extensions.json flake.lock; do
             [ -f "$ART/$f" ] && [ ! -L "$ART/$f" ] || { echo "missing or non-regular artifact file: $f" >&2; exit 1; }
             cp "$ART/$f" "$f"
           done

@@ -18,3 +18,17 @@
        and (is_state('binary_sensor.tv_on', 'on') or is_state('media_player.home_theater', 'playing'))) %}
 {% if leads | count == 1 and leads[0] in speakers and not busy %}{{ leads[0] }}{% endif %}
 {%- endmacro %}
+
+{# 'yes' for 10 minutes after someone came home. #}
+{% macro just_arrived() -%}
+{% for p in ['person.arun_karunagath', 'person.anjalipc'] if is_state(p, 'home') and now() - states[p].last_changed < timedelta(minutes=10) %}{% if loop.first %}yes{% endif %}{% endfor %}
+{%- endmacro %}
+
+{# Library uri of the song with exactly this title and one of its artists in `artist`, else ''. Live and remixed versions do not count. #}
+{% macro library_match(tracks, title, artist) -%}
+{% set ns = namespace(uri='') %}
+{% for t in tracks if not ns.uri and t.name | lower == title | lower and not (t.version or '') | regex_search('live|remix|acoustic|instrumental|karaoke|demo|edit', ignorecase=True) %}
+{% for a in t.artists if a.name | lower in artist | lower %}{% set ns.uri = t.uri %}{% endfor %}
+{% endfor %}
+{{ ns.uri }}
+{%- endmacro %}

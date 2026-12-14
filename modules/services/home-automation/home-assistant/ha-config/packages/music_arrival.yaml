@@ -1,0 +1,13 @@
+# The iPhone arrival shortcut reads this before it sends its music to the kitchen speaker.
+template:
+  - binary_sensor:
+      - name: "Music Arrival"
+        unique_id: music_arrival
+        icon: mdi:home-import-outline
+        state: >-
+          {% from 'music.jinja' import just_arrived %}
+          {% set speakers = ['media_player.kitchen_speaker', 'media_player.ma_home_theater', 'media_player.office_speaker', 'media_player.home_theater'] %}
+          {{ just_arrived() | trim == 'yes' and 7 <= now().hour < 22
+             and speakers | select('is_state', ['playing', 'buffering']) | list | count == 0
+             and not is_state('media_player.kitchen_speaker', ['unavailable', 'unknown'])
+             and is_state('binary_sensor.tv_on', 'off') }}

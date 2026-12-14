@@ -173,6 +173,11 @@
               default = "10.3.1.7";
               description = "Pinned br-media-mgmt IP for recyclarr";
             };
+            aurral = lib.mkOption {
+              type = lib.types.str;
+              default = "10.3.1.52";
+              description = "Pinned br-media-mgmt IP for aurral";
+            };
             slskd = lib.mkOption {
               type = lib.types.str;
               default = "10.3.1.17";

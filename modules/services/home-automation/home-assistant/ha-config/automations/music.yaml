@@ -156,8 +156,8 @@
   - variables:
       title: "{{ trigger.to_state.attributes.media_title }}"
       changed: "{{ as_timestamp(trigger.to_state.last_updated) }}"
-  - alias: Let the position arrive
-    delay: "00:00:02"
+  - alias: Let the new song replace what the last AirPlay session left behind
+    delay: "00:00:04"
   - wait_template: >-
       {{ is_state('media_player.kitchen_speaker', 'playing')
          and state_attr('media_player.kitchen_speaker', 'media_artist') | default('', true) | length > 0 }}
@@ -166,9 +166,9 @@
   - &still_airplay
     condition: template
     value_template: >-
-      {{ (state_attr('media_player.kitchen_speaker', 'app_id') or '').startswith('airplay_receiver')
-         and state_attr('media_player.kitchen_speaker', 'media_title') == title | string
-         and states.media_player.kitchen_speaker.last_changed >= states('sensor.music_last_arrival') | as_datetime }}
+      {{ is_state('media_player.kitchen_speaker', 'playing')
+         and (state_attr('media_player.kitchen_speaker', 'app_id') or '').startswith('airplay_receiver')
+         and state_attr('media_player.kitchen_speaker', 'media_title') == title | string }}
   - variables:
       artist: "{{ state_attr('media_player.kitchen_speaker', 'media_artist') }}"
       duration: "{{ state_attr('media_player.kitchen_speaker', 'media_duration') or 0 }}"
@@ -199,7 +199,6 @@
       media_id: "{{ uri }}"
       media_type: track
       enqueue: replace
-      radio_mode: true
   - wait_template: >-
       {{ is_state('media_player.kitchen_speaker', 'playing')
          and is_state_attr('media_player.kitchen_speaker', 'app_id', 'music_assistant') }}
@@ -208,11 +207,22 @@
   - variables:
       position: "{{ (now().timestamp() - started) | int }}"
   - alias: Jump only when the position belongs to this song
-    condition: template
-    value_template: "{{ anchor > changed - 15 and position > 0 and (not duration or position < duration) }}"
-  - action: media_player.media_seek
+    if:
+    - condition: template
+      value_template: "{{ anchor > changed - 5 and position > 0 and (not duration or position < duration) }}"
+    then:
+    - action: media_player.media_seek
+      target:
+        entity_id: media_player.kitchen_speaker
+      data:
+        seek_position: "{{ position }}"
+  - alias: Add similar songs separately, since a radio does not start with its own song
+    action: music_assistant.play_media
     target:
       entity_id: media_player.kitchen_speaker
     data:
-      seek_position: "{{ position }}"
+      media_id: "{{ uri }}"
+      media_type: track
+      enqueue: add
+      radio_mode: true
   mode: restart

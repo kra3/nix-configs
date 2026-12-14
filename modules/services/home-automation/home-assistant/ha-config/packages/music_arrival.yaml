@@ -5,8 +5,15 @@ template:
         entity_id:
           - person.arun_karunagath
           - person.anjalipc
-        from: not_home
+        not_from:
+          - home
+          - unknown
+          - unavailable
         to: home
+    # Music already playing in the kitchen belongs to someone at home.
+    conditions:
+      - condition: template
+        value_template: "{{ not is_state('media_player.kitchen_speaker', ['playing', 'buffering']) }}"
     sensor:
       - name: "Music Last Arrival"
         unique_id: music_last_arrival

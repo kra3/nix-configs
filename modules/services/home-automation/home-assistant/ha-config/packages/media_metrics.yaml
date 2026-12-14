@@ -131,15 +131,15 @@ rest:
         unique_id: radarr_download_queue
         state_class: measurement
         value_template: "{{ value_json.totalRecords }}"
-  - resource: https://aurral.karunagath.in/api/library/downloads/active
+  - resource: !secret music_queue_url
     scan_interval: 60
     headers:
-      X-Api-Key: !secret aurral_api_key
+      X-Api-Key: !secret music_queue_api_key
     sensor:
-      - name: Aurral download queue
-        unique_id: aurral_download_queue
+      - name: Music download queue
+        unique_id: music_download_queue
         state_class: measurement
-        value_template: "{{ value_json.albums | count }}"
+        value_template: "{{ value_json.totalRecords if value_json.totalRecords is defined else value_json.albums | count }}"
   - resource: https://sonarr.karunagath.in/api/v3/series
     scan_interval: 300
     headers:
@@ -239,9 +239,9 @@ template:
         unit_of_measurement: items
         state_class: measurement
         availability: >-
-          {{ states('sensor.aurral_download_queue') | is_number
+          {{ states('sensor.music_download_queue') | is_number
              and states('sensor.radarr_download_queue') | is_number
              and states('sensor.sonarr_download_queue') | is_number }}
         state: >-
-          {{ ['sensor.aurral_download_queue', 'sensor.radarr_download_queue', 'sensor.sonarr_download_queue']
+          {{ ['sensor.music_download_queue', 'sensor.radarr_download_queue', 'sensor.sonarr_download_queue']
              | map('states') | map('float', 0) | sum | int }}

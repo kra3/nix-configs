@@ -60,7 +60,6 @@
       };
 
       virtualisation.quadlet.containers.lidarr = {
-        autoStart = false;
         containerConfig = {
           # Pinned to its current dynamically-assigned IP — see
           # media-mgmt/radarr.nix for why. IP centralized in vars.nix

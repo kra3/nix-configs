@@ -43,7 +43,7 @@ Purpose-based bundles of NixOS modules, registered as `flake.nixosModules.profil
 | `media-video-extras` | media-shared, bazarr, unpackerr | none (importing it turns them on) |
 | `media-video-player` | lg-devmode-extend | sutala |
 | `media-music-server` | music-assistant (Navidrome lives inside media-play) | sutala |
-| `media-music-acquire` | media-shared, lidarr, slskd, aurral, beets webhook, failed-import recovery | sutala |
+| `media-music-acquire` | media-shared, slskd, aurral + beets import job (or lidarr + its beets jobs, commented out) | sutala |
 | `media-music-player` | sendspin | sutala |
 | `media-music-player-headless` | `profiles-media-music-player`, pi-audio | surasa |
 | `media-reading-server` | media-shared, audiobookshelf | sutala |

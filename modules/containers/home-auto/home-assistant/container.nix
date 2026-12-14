@@ -53,6 +53,7 @@
                   "home-theater:192.168.1.75"
                   "radarr.${config.vars.acme.domain}:10.3.2.1"
                   "aurral.${config.vars.acme.domain}:10.3.2.1"
+                  "lidarr.${config.vars.acme.domain}:10.3.2.1"
                   "sonarr.${config.vars.acme.domain}:10.3.2.1"
                   "sabnzbd.${config.vars.acme.domain}:10.3.2.1"
                   "seerr.${config.vars.acme.domain}:10.3.2.1"
@@ -172,6 +173,7 @@
       '';
 
       sops.templates."home-assistant/secrets.yaml" = {
+        restartUnits = [ "home-assistant.service" ];
         owner = "root";
         group = "root";
         mode = "0400";
@@ -190,7 +192,6 @@
             config.sops.placeholder."monitoring.grafana.telegram_chat_id"
           }", "link_preview_options": {"is_disabled": true}, "text": {{ ((title | string | truncate(100, true)) ~ "\n" ~ (message | string | truncate(1500, true))) | tojson }}}'
           camera_announce_bearer: "Bearer ${config.sops.placeholder."surveillance.camera_announce.token"}"
-          aurral_api_key: ${config.sops.placeholder."media.aurral.api_key"}
           recorder_db_url: postgresql://hass:${config.sops.placeholder."db.hass_password"}@10.3.2.1/hass
           resrobot_trip_url: "https://api.resrobot.se/v2.1/trip?format=json&searchForArrival={{ for_arrival | default(0) }}&accessId=${
             config.sops.placeholder."trafiklab.resrobot_key"
@@ -198,6 +199,14 @@
           trafiklab_departures_url: "https://realtime-api.trafiklab.se/v1/departures/{{ stop }}/{{ when }}?key=${
             config.sops.placeholder."trafiklab.realtime_key"
           }"
+        ''
+        + lib.optionalString (config.virtualisation.quadlet.containers ? aurral) ''
+          music_queue_url: https://aurral.${config.vars.acme.domain}/api/library/downloads/active
+          music_queue_api_key: ${config.sops.placeholder."media.aurral.api_key"}
+        ''
+        + lib.optionalString (config.virtualisation.quadlet.containers ? lidarr) ''
+          music_queue_url: https://lidarr.${config.vars.acme.domain}/api/v1/queue?pageSize=1
+          music_queue_api_key: ${config.sops.placeholder."media.lidarr.api_key"}
         ''
         + lib.optionalString (config.virtualisation.quadlet.containers ? radarr) ''
           radarr_api_key: ${config.sops.placeholder."media.radarr.api_key"}

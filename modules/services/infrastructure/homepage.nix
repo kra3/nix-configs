@@ -21,7 +21,12 @@
         ${lib.optionalString (quadlet ? sonarr)
           "HOMEPAGE_VAR_SONARR_KEY=${config.sops.placeholder."media.sonarr.api_key"}"
         }
-        HOMEPAGE_VAR_AURRAL_KEY=${config.sops.placeholder."media.aurral.api_key"}
+        ${lib.optionalString (quadlet ? aurral)
+          "HOMEPAGE_VAR_AURRAL_KEY=${config.sops.placeholder."media.aurral.api_key"}"
+        }
+        ${lib.optionalString (quadlet ? lidarr)
+          "HOMEPAGE_VAR_LIDARR_KEY=${config.sops.placeholder."media.lidarr.api_key"}"
+        }
         HOMEPAGE_VAR_PROWLARR_KEY=${config.sops.placeholder."media.prowlarr.api_key"}
         ${lib.optionalString (config.virtualisation.quadlet.containers ? bazarr)
           "HOMEPAGE_VAR_BAZARR_KEY=${config.sops.placeholder."media.bazarr.api_key"}"
@@ -267,7 +272,7 @@
                     };
                   }
                 ]
-                ++ [
+                ++ lib.optionals (quadlet ? aurral) [
                   {
                     Aurral = {
                       description = "Music management";
@@ -293,6 +298,23 @@
                       };
                     };
                   }
+                ]
+                ++ lib.optionals (quadlet ? lidarr) [
+                  {
+                    Lidarr = {
+                      description = "Music management";
+                      icon = "lidarr.png";
+                      href = "https://lidarr.${domain}";
+                      siteMonitor = "https://lidarr.${domain}";
+                      widget = {
+                        type = "lidarr";
+                        url = "http://${ip.lidarr}:8686";
+                        key = "{{HOMEPAGE_VAR_LIDARR_KEY}}";
+                      };
+                    };
+                  }
+                ]
+                ++ [
                   {
                     Slskd = {
                       description = "Soulseek client";

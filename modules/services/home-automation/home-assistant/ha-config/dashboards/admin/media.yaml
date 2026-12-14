@@ -265,8 +265,8 @@ sections:
       type: line
       days: 7
     items:
-    - entity: sensor.aurral_download_queue
-      name: Aurral
+    - entity: sensor.music_download_queue
+      name: Music
       mode: now
       range: false
       days: 7
@@ -290,8 +290,8 @@ sections:
       graphs:
       - name: Queues
         entities:
-        - entity: sensor.aurral_download_queue
-          name: Aurral
+        - entity: sensor.music_download_queue
+          name: Music
         - entity: sensor.radarr_download_queue
           name: Radarr
         - entity: sensor.sonarr_download_queue

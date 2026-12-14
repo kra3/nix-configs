@@ -254,7 +254,6 @@
       systemd.tmpfiles.rules = [ "d /srv/appdata/lidarr-failed-import-recovery 0750 kra3 users - -" ];
 
       systemd.timers.lidarr-failed-import-recovery = {
-        enable = false;
         wantedBy = [ "timers.target" ];
         timerConfig = {
           OnBootSec = "5min";

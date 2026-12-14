@@ -168,7 +168,7 @@ Unbound -> DoT upstreams (1.1.1.1:853 family, 9.9.9.11:853 quad9)
 | `fitness.${domain}` | `unix:/run/fitness/fitness.sock` (fitness, Authelia forward-auth) |
 | `vault.${domain}` | `10.3.0.5:8080` (vaultwarden, life zone) |
 | `radarr` / `sonarr` / `prowlarr` / `sabnzbd` / `bazarr` / `lidarr` / `seerr` / `bookshelf` / `audiobookshelf` / `maintainerr` `.${domain}` | `127.0.0.1:{7878,8989,9696,8080,6767,8686,5055,8787,13378,6246}` respectively |
-| `aurral.${domain}` | `10.3.1.52:3001` (own login, no Authelia) |
+| `aurral.${domain}` | `10.3.1.52:3001` (own login plus Authelia OIDC) |
 | mosquitto stream proxy (`1883`) | `10.3.255.10:1883` (home-auto nspawn, via `services.nginx.streamConfig`) |
 
 ## Services and Ports

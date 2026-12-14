@@ -90,12 +90,35 @@
       programs.chromium = {
         enable = true;
         package = pkgs.ungoogled-chromium;
-        # Bitwarden (Chrome Web Store id). HM installs it via Chromium's
-        # External Extensions mechanism using the Web Store update URL.
+        # ungoogled-chromium never fetches Web Store update URLs, so every entry needs a pinned crx.
         extensions = [
-          { id = "nngceckbapebfimnlniiiahkandclblb"; }
-          { id = "cnjifjpddelmedmihgijeibhnjfabmlf"; } # Obsidian Web Clipper
-          { id = "elkmccljgcbciiioemohbgjhmackgmim"; } # PrivadoVPN Web Proxy
+          {
+            # Bitwarden
+            id = "nngceckbapebfimnlniiiahkandclblb";
+            version = "2026.11.1";
+            crxPath = pkgs.fetchurl {
+              url = "https://clients2.googleusercontent.com/crx/blobs/AVFY1MPRsUP1j7nxc4YphQUNDc8tNOQy0Ydmi9kwxGz0g7OoGgdRF1S1KfQ0UHH8iNZkmyjqCjwmWUm3DtmBcweoO4LaylPUJ7YXnoS5zC-mH-xoJjkk03YHSlE742nYQyyxAMZSmuXOJz70Q5wgM3k8Y-tMwTWJWuIpig/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_1_0.crx";
+              hash = "sha256-4jEqe2j1kV4TiN6NbpUsddLp/HahUcuWWJ9YTDMjJPI=";
+            };
+          }
+          {
+            # Obsidian Web Clipper
+            id = "cnjifjpddelmedmihgijeibhnjfabmlf";
+            version = "1.8.5";
+            crxPath = pkgs.fetchurl {
+              url = "https://clients2.googleusercontent.com/crx/blobs/AVFY1MP92OSqaVIG4tZRQj5Tf0DCVrQuUijvYCsLE2JmEKPtdFDbhc7AWDt-8J153VcQ2aDFHKUoV0J0EXkWgXIBwSZFo-fGpC_cezq83yB6oxhutfmqNhgsoR9r6kds-RgiAMZSmuU9NSjdAd_2OQQs2oEZaFzo3GUxVQ/CNJIFJPDDELMEDMIHGIJEIBHNJFABMLF_1_8_5_0.crx";
+              hash = "sha256-B85u34Mb8m4Q+hM3hotCaAswI6TRVJICyhSqttv3Dnk=";
+            };
+          }
+          {
+            # PrivadoVPN Web Proxy
+            id = "elkmccljgcbciiioemohbgjhmackgmim";
+            version = "0.1.290";
+            crxPath = pkgs.fetchurl {
+              url = "https://clients2.googleusercontent.com/crx/blobs/AVFY1MNL6d_vFls4VLh6f1t9N4o_0GmwI7j3fUMAxRkH6NNebl3s8tMrc9b80Vkw8b7kx_HUUHkYqhHcdG60ofte91g3uDYjfFT0sofsCS00Ha2Z0tGS4_YOE1rK5YtFJecAxlKa5UK7Wc5aOwyVntDmNa4lTOJUtPBR/ELKMCCLJGCBCIIIOEMOHBGJHMACKGMIM_0_1_290_0.crx";
+              hash = "sha256-c7hR9VuKoGaK88zyh5sVsFXHVE0bO2WSzWvNQtKt6cU=";
+            };
+          }
         ];
       };
 

@@ -91,9 +91,10 @@
   },
   "enabledPlugins": {
     "superpowers@superpowers-dev": true,
-    "context7@claude-plugins-official": true,
     "ponytail@ponytail": true,
-    "i-have-adhd@i-have-adhd": true
+    "i-have-adhd@i-have-adhd": true,
+    "egm@egm": true,
+    "frugal@frugal-marketplace": true
   },
   "extraKnownMarketplaces": {
     "superpowers-dev": {
@@ -116,11 +117,28 @@
         "repo": "ayghri/i-have-adhd",
         "ref": "v0.4.1"
       }
+    },
+    "egm": {
+      "source": {
+        "source": "github",
+        "repo": "google/elephant-goldfish-model",
+        "ref": "v0.2.0"
+      }
+    },
+    "frugal-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "ThomasLangbroek/frugal",
+        "ref": "v0.14.1"
+      }
     }
   },
   "askUserQuestionTimeout": "never",
   "tui": "fullscreen",
   "editorMode": "vim",
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "env": {
+    "PONYTAIL_SUBAGENT_MATCHER": "^(?!(frugal:)?(scout|extractor)$)"
+  }
 }

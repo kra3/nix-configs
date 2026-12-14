@@ -7,6 +7,8 @@ description: Use when building or changing Home Assistant dashboards, cards, roo
 
 HA config is declarative in this repo (rules for worktrees, PRs, commits and secrets are in CLAUDE.md). Every change is verified before and after deploy, and every dashboard answers a question a person actually has.
 
+Where home-assistant-best-practices says to use the UI, config flows, the API or a reload, this skill wins: config lives as YAML in this repo, deployed by Nix.
+
 ## Read before working
 
 | Task | Read |

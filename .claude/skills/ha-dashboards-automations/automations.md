@@ -23,3 +23,7 @@
 - `darkness-detection` follows `binary_sensor.gloomy_outside` (`packages/daylight.yaml`: windowed-room median lux against its 24 h peak, gloomy < 0.15, clear > 0.22, always gloomy after sunset); a room sensor adds only a per-room floor. `room-presence-lighting` turns lights on from the person sensor only; motion just holds them on.
 - Adaptive Lighting overwrites colours within a minute unless `adaptive_lighting.set_manual_control` is set, and adapts an off→on to its own brightness even with `brightness_pct`: set manual first for a fixed level. Hand back by clearing it and `adaptive_lighting.apply` with `turn_on_lights: false`.
 - Scene Presets: `scene_presets.apply_preset` with `preset_id` (UUID), `targets: {entity_id: [...]}`, `transition`; target bulbs, not a Hue group; images at `/assets/scene_presets/<id>.jpeg`.
+
+## Household defaults
+- New convenience features (e.g. Follow me) apply to both people and any client or app, and default to on.
+- Never change existing playlists or other user data without asking.

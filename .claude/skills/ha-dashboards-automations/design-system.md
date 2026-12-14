@@ -46,6 +46,7 @@ Theme `themes/bento.yaml` (light + dark, both required). Use variables, never he
 - Tiles radius 20, padding 16, gap 12 (8 below 820 px); chips are full pills; touch targets ≥ 44 px. Light mode soft shadow, dark mode 1 px divider border.
 - Motion 150 ms state, 220 ms sheet, none under `prefers-reduced-motion`.
 - Bento, not glass: varied tile sizes on a neutral page, one accent for what is live.
+- Prefix custom CSS class names with the card name (`tv-hero-glow`, not `glow`); generic names clash across cards.
 
 ## Words
 - Sentence case. Name a control by what it does and say its effect ("Lights follow the time of day"), state-specific when the state changes the meaning. Never a bare number: `Lights 15%`, `423 GB 16 %`, `+12 / 7d`, units on every value.

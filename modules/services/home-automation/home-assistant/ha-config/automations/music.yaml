@@ -157,7 +157,7 @@
       {% from 'music.jinja' import just_arrived %}
       {{ just_arrived() | trim == 'yes' and trigger.to_state.attributes.media_title | default('', true) | string | length > 0
          and (trigger.to_state.attributes.app_id | default('', true)).startswith('airplay_receiver')
-         and (trigger.to_state.attributes.group_members or [trigger.entity_id])[0] == trigger.entity_id }}
+         and (trigger.to_state.attributes.group_members | default([trigger.entity_id], true))[0] == trigger.entity_id }}
   actions:
   - variables:
       title: "{{ trigger.to_state.attributes.media_title }}"

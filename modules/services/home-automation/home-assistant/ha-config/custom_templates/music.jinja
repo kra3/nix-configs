@@ -28,20 +28,13 @@
 {% if at and now() - at < timedelta(minutes=10) %}yes{% endif %}
 {%- endmacro %}
 
-{# Room someone entered last since coming home, else 'none'. Motion may be seen up to 2 minutes before the phone counts as home. #}
+{# Room with the latest motion since someone came home, else 'none'. #}
 {% macro arrival_room() -%}
-{% set ns = namespace(room='none', at=states('sensor.music_last_arrival') | as_datetime(none)) %}
-{% if ns.at %}
-{% set ns.at = ns.at - timedelta(minutes=2) %}
-{% for room, speaker in [('kitchen', 'media_player.kitchen_speaker'), ('living', 'media_player.ma_home_theater'), ('office', 'media_player.office_speaker')] %}
-{% set presence = 'binary_sensor.room_presence_' ~ room %}
-{% if is_state(presence, 'on') and states[presence].last_changed > ns.at and has_value(speaker) %}
-{% set ns.room = room %}
-{% set ns.at = states[presence].last_changed %}
-{% endif %}
-{% endfor %}
-{% endif %}
-{{ ns.room }}
+{% set room = states('sensor.music_last_motion_room') %}
+{% set moved = state_attr('sensor.music_last_motion_room', 'at') | default('', true) | as_datetime(none) %}
+{% set arrived = states('sensor.music_last_arrival') | as_datetime(none) %}
+{% set speaker = {'kitchen': 'media_player.kitchen_speaker', 'living': 'media_player.ma_home_theater', 'office': 'media_player.office_speaker'}.get(room, '') %}
+{% if moved and arrived and moved > arrived and has_value(speaker) %}{{ room }}{% else %}none{% endif %}
 {%- endmacro %}
 
 {# Lower case with straight apostrophes. #}

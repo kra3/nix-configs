@@ -23,6 +23,33 @@ template:
         device_class: timestamp
         state: "{{ now().isoformat() }}"
 
+  # The sensors behind room presence, since that stays on for minutes and hides someone else walking in.
+  - triggers:
+      - trigger: state
+        entity_id: binary_sensor.hue_pir_kitchen_occupancy
+        from: "off"
+        to: "on"
+        id: kitchen
+      - trigger: state
+        entity_id: binary_sensor.living_room_occupancy_presence
+        from: "off"
+        to: "on"
+        id: living
+      - trigger: state
+        entity_id: binary_sensor.sutala_active
+        from: "off"
+        to: "on"
+        id: office
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.id != 'living' or is_state('binary_sensor.tv_on', 'off') }}"
+    sensor:
+      - name: "Music Last Motion Room"
+        unique_id: music_last_motion_room
+        state: "{{ trigger.id }}"
+        attributes:
+          at: "{{ now().isoformat() }}"
+
   - sensor:
       - name: "Music Arrival Room"
         unique_id: music_arrival_room
@@ -30,5 +57,4 @@ template:
         state: >-
           {% from 'music.jinja' import just_arrived, arrival_room, home_speakers %}
           {% if just_arrived() | trim == 'yes' and 7 <= now().hour < 22
-                and home_speakers | select('is_state', ['playing', 'buffering']) | list | count == 0
-                and is_state('binary_sensor.tv_on', 'off') %}{{ arrival_room() | trim }}{% else %}none{% endif %}
+                and home_speakers | select('is_state', ['playing', 'buffering']) | list | count == 0 %}{{ arrival_room() | trim }}{% else %}none{% endif %}

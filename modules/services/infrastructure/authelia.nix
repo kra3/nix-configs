@@ -67,8 +67,10 @@
               resources:
                 - '^/[0-9]+/download([/?].*)?$'
               policy: 'bypass'
-            # Home Assistant's Frigate integration calls nvr.${domain} (host nginx) with no browser session.
-            - domain: 'nvr.${domain}'
+            # Home Assistant calls these through host nginx with no browser session.
+            - domain:
+                - 'nvr.${domain}'
+                - 'navidrome.${domain}'
               networks:
                 - '10.3.2.10/32'
               policy: 'bypass'

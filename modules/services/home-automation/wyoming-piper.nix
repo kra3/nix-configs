@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.wyoming-piper = {
         containerConfig = {
-          image = "docker.io/rhasspy/wyoming-piper:2.5.5@sha256:9b15f47149d15cca372ab198bd7968b48489fde40e5908c906236f748f969839";
+          image = "docker.io/rhasspy/wyoming-piper:2.5.6@sha256:a86442a16da39a9d791953905ca15957a577fcb5fb3b3fcf61bdb2a3ef8e790f";
           user = "1000:2000";
           dropCapabilities = [ "ALL" ];
           exec = "--voice en_US-lessac-medium --length-scale 1.25 --sentence-silence 0.5 --uri tcp://0.0.0.0:10200 --data-dir /data --download-dir /data";

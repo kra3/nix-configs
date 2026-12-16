@@ -41,7 +41,7 @@
           Address = "0.0.0.0";
           Port = 4533;
           MusicFolder = "/data/library/music";
-          PlaylistsPath = "playlists";
+          PlaylistsPath = "playlists:_aurral/_playlists";
           DataFolder = "/var/lib/navidrome/data";
           "Prometheus.Enabled" = true;
         };

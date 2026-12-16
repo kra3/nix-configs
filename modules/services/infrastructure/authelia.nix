@@ -321,6 +321,28 @@
                   - 'authorization_code'
                 response_types:
                   - 'code'
+              - client_id: 'aurral'
+                client_name: 'Aurral'
+                client_secret: '${
+                  config.sops.placeholder."authelia.oidc_clients.aurral.client_secret_hash"
+                }'
+                public: false
+                authorization_policy: 'one_factor'
+                claims_policy: 'id_token_groups'
+                require_pkce: true
+                pkce_challenge_method: 'S256'
+                token_endpoint_auth_method: 'client_secret_basic'
+                redirect_uris:
+                  - 'https://aurral.${domain}/sso/callback'
+                scopes:
+                  - 'openid'
+                  - 'profile'
+                  - 'email'
+                  - 'groups'
+                grant_types:
+                  - 'authorization_code'
+                response_types:
+                  - 'code'
               # Authentication only (SSO_AUTH_ONLY_NOT_SESSION): Vaultwarden keeps
               # its own sessions, so no offline_access/refresh tokens. The master
               # password still decrypts the vault after SSO.
@@ -435,6 +457,11 @@
         mode = "0400";
       };
       sops.secrets."authelia.oidc_clients.actualbudget.client_secret_hash" = {
+        owner = "authelia";
+        group = "authelia";
+        mode = "0400";
+      };
+      sops.secrets."authelia.oidc_clients.aurral.client_secret_hash" = {
         owner = "authelia";
         group = "authelia";
         mode = "0400";

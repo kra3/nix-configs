@@ -121,7 +121,7 @@
   "frontend": {
     "advanced-camera-card": {
       "repo": "dermotduffy/advanced-camera-card",
-      "version": "v8.2.0",
+      "version": "v8.3.0",
       "kind": "zip",
       "asset": "advanced-camera-card.zip",
       "subpath": "dist",

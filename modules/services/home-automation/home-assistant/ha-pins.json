@@ -66,7 +66,7 @@
           "path": "patches/plejd-reconnect-registry.patch"
         }
       ],
-      "hash": "sha256-AYVLwucgPGECEA2MYkKtLAnFn0gSwz8NW7xgdqNdCbg=",
+      "hash": "sha256-34MG0N5QFeGPVif3dunrQo+rS2AlKsoUo4b0WNv0BW8=",
       "requirements": [
         "pyplejd @ https://github.com/thomasloven/pyplejd/archive/b6c48640425f89f9d58fffc0b775650288c38924.zip",
         "pydantic"

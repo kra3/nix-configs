@@ -136,7 +136,7 @@
     },
     "apexcharts-card": {
       "repo": "RomRider/apexcharts-card",
-      "version": "v2.4.0",
+      "version": "v2.5.1",
       "kind": "file",
       "asset": "apexcharts-card.js",
       "hash": "sha256-Xe2xAp0FdYcFBOWXUuWo5N3HzQDsW/qCnPWyg97r2xs="

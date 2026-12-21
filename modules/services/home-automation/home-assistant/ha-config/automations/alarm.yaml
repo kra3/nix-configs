@@ -118,6 +118,10 @@
     entity_id: alarm_control_panel.vasudha_secure
     state: disarmed
   actions:
+  # automation.trigger is open to every HA user and skips conditions; this uses the alarm code.
+  - &real_trigger
+    condition: template
+    value_template: "{{ trigger.platform is not none }}"
   - action: alarm_control_panel.alarm_arm_night
     target:
       entity_id: alarm_control_panel.vasudha_secure
@@ -211,6 +215,7 @@
   - condition: template
     value_template: "{{ state_attr('input_datetime.alarm_night_sleep_start', 'timestamp') | float(0) <= now().timestamp() }}"
   actions:
+  - *real_trigger
   - action: alarm_control_panel.alarm_disarm
     target:
       entity_id: alarm_control_panel.vasudha_secure
@@ -232,6 +237,7 @@
   variables:
     open_names: "{{ state_attr('binary_sensor.house_exits_open_status', 'open_names') }}"
   actions:
+  - *real_trigger
   - if:
     - condition: template
       value_template: >-
@@ -352,6 +358,7 @@
     - triggered
     trigger: state
   actions:
+  - *real_trigger
   - wait_template: &resident_or_keypad >-
       {%- set window = 300 -%}
       {%- set trackers = (state_attr('person.arun_karunagath', 'device_trackers') or [])
@@ -433,6 +440,7 @@
   variables:
     mode: "{{ state_attr('alarm_control_panel.vasudha_secure', 'arm_mode') or 'away' }}"
   actions:
+  - *real_trigger
   - action: alarm_control_panel.alarm_disarm
     target:
       entity_id: alarm_control_panel.vasudha_secure

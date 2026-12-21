@@ -80,6 +80,9 @@
         allowedHosts = "home.${domain}";
         environmentFiles = [ config.sops.templates."homepage.env".path ];
 
+        customCSS = builtins.readFile ./homepage.css;
+        customJS = builtins.readFile ./homepage.js;
+
         settings = {
           title = "sutala";
           theme = "dark";
@@ -93,28 +96,23 @@
             finnhub = "{{HOMEPAGE_VAR_FINNHUB_KEY}}";
           };
           layout = {
-            Media = {
-              style = "column";
-              Play = {
-                style = "row";
-                columns = 2;
-              };
-              Acquisition = {
-                style = "row";
-                columns = 3;
-              };
-            };
-            Finance = {
+            Everyday = {
               style = "row";
-              columns = 2;
+              columns = 4;
             };
             Home = {
               style = "row";
-              columns = 2;
+              columns = 4;
             };
-            Infra = {
+            "Media pipeline" = {
               style = "row";
-              columns = 2;
+              columns = 4;
+              initiallyCollapsed = true;
+            };
+            Infrastructure = {
+              style = "row";
+              columns = 4;
+              initiallyCollapsed = true;
             };
           };
         };
@@ -160,310 +158,145 @@
 
         services = [
           {
-            Media = [
-              {
-                Play =
-                  lib.optionals jellyfin [
-                    {
-                      Jellyfin = {
-                        description = "Movie & TV streaming";
-                        icon = "jellyfin.png";
-                        href = "https://jellyfin.${domain}";
-                        siteMonitor = "https://jellyfin.${domain}";
-                        widget = {
-                          type = "jellyfin";
-                          version = 2;
-                          url = "http://${net.containers.mediaPlay.localAddress}:8096";
-                          key = "{{HOMEPAGE_VAR_JELLYFIN_KEY}}";
-                        };
-                      };
-                    }
-                  ]
-                  ++ [
-                    {
-                      Navidrome = {
-                        description = "Music streaming";
-                        icon = "navidrome.png";
-                        href = "https://navidrome.${domain}";
-                        siteMonitor = "https://navidrome.${domain}";
-                        widget = {
-                          type = "navidrome";
-                          url = "http://${net.containers.mediaPlay.localAddress}:4533";
-                          user = "homepage";
-                          token = "{{HOMEPAGE_VAR_NAVIDROME_TOKEN}}";
-                          salt = "{{HOMEPAGE_VAR_NAVIDROME_SALT}}";
-                        };
-                      };
-                    }
-                    {
-                      Seerr = {
-                        description = "Media requests";
-                        icon = "overseerr.png";
-                        href = "https://seerr.${domain}";
-                        siteMonitor = "https://seerr.${domain}";
-                        widget = {
-                          type = "seerr";
-                          url = "http://${ip.seerr}:5055";
-                          key = "{{HOMEPAGE_VAR_SEERR_KEY}}";
-                        };
-                      };
-                    }
-                    {
-                      Audiobookshelf = {
-                        description = "Audiobook & podcast server";
-                        icon = "audiobookshelf.png";
-                        href = "https://audiobookshelf.${domain}";
-                        siteMonitor = "https://audiobookshelf.${domain}";
-                        widget = {
-                          type = "audiobookshelf";
-                          url = "http://${ip.audiobookshelf}:8080";
-                          key = "{{HOMEPAGE_VAR_AUDIOBOOKSHELF_KEY}}";
-                        };
-                      };
-                    }
-                  ];
-              }
-              {
-                Acquisition = [
-                  {
-                    # No dedicated Homepage widget for AIOStreams yet, plain link.
-                    AIOStreams = {
-                      description = "Stremio streaming addon";
-                      icon = "mdi-television-play";
-                      href = "https://aiostreams.${domain}";
-                      siteMonitor = "https://aiostreams.${domain}";
+            Everyday =
+              lib.optionals jellyfin [
+                {
+                  Jellyfin = {
+                    description = "Movie & TV streaming";
+                    icon = "jellyfin.png";
+                    href = "https://jellyfin.${domain}";
+                    siteMonitor = "https://jellyfin.${domain}";
+                    widget = {
+                      type = "jellyfin";
+                      version = 2;
+                      url = "http://${net.containers.mediaPlay.localAddress}:8096";
+                      key = "{{HOMEPAGE_VAR_JELLYFIN_KEY}}";
+                      enableBlocks = true;
+                      fields = [
+                        "movies"
+                        "series"
+                        "episodes"
+                      ];
                     };
-                  }
-                  {
-                    # No dedicated Homepage widget for AIOMetadata, plain link.
-                    AIOMetadata = {
-                      description = "Stremio metadata addon";
-                      icon = "mdi-database-search";
-                      href = "https://aiometadata.${domain}";
-                      siteMonitor = "https://aiometadata.${domain}";
-                    };
-                  }
-                ]
-                ++ lib.optionals (quadlet ? radarr && quadlet ? sonarr) [
-                  {
-                    Radarr = {
-                      description = "Movie management";
-                      icon = "radarr.png";
-                      href = "https://radarr.${domain}";
-                      siteMonitor = "https://radarr.${domain}";
-                      widget = {
-                        type = "radarr";
-                        url = "http://${ip.radarr}:7878";
-                        key = "{{HOMEPAGE_VAR_RADARR_KEY}}";
-                      };
-                    };
-                  }
-                  {
-                    Sonarr = {
-                      description = "TV show management";
-                      icon = "sonarr.png";
-                      href = "https://sonarr.${domain}";
-                      siteMonitor = "https://sonarr.${domain}";
-                      widget = {
-                        type = "sonarr";
-                        url = "http://${ip.sonarr}:8989";
-                        key = "{{HOMEPAGE_VAR_SONARR_KEY}}";
-                      };
-                    };
-                  }
-                ]
-                ++ lib.optionals (quadlet ? aurral) [
-                  {
-                    Aurral = {
-                      description = "Music management";
-                      icon = "aurral.png";
-                      href = "https://aurral.${domain}";
-                      siteMonitor = "https://aurral.${domain}";
-                      widget = {
-                        type = "customapi";
-                        url = "http://${ip.aurral}:3001/api/library/downloads/active";
-                        headers.X-Api-Key = "{{HOMEPAGE_VAR_AURRAL_KEY}}";
-                        mappings = [
-                          {
-                            field = "albums";
-                            label = "Albums downloading";
-                            format = "size";
-                          }
-                          {
-                            field = "tracks";
-                            label = "Tracks downloading";
-                            format = "size";
-                          }
-                        ];
-                      };
-                    };
-                  }
-                ]
-                ++ lib.optionals (quadlet ? lidarr) [
-                  {
-                    Lidarr = {
-                      description = "Music management";
-                      icon = "lidarr.png";
-                      href = "https://lidarr.${domain}";
-                      siteMonitor = "https://lidarr.${domain}";
-                      widget = {
-                        type = "lidarr";
-                        url = "http://${ip.lidarr}:8686";
-                        key = "{{HOMEPAGE_VAR_LIDARR_KEY}}";
-                      };
-                    };
-                  }
-                ]
-                ++ [
-                  {
-                    Slskd = {
-                      description = "Soulseek client";
-                      icon = "slskd.png";
-                      href = "https://slskd.${domain}";
-                      siteMonitor = "https://slskd.${domain}";
-                      widget = {
-                        type = "slskd";
-                        url = "http://${ip.slskd}:5030";
-                        key = "{{HOMEPAGE_VAR_SLSKD_KEY}}";
-                        fields = [
-                          "downloads"
-                          "uploads"
-                        ];
-                      };
-                    };
-                  }
-                  {
-                    Prowlarr = {
-                      description = "Indexer management";
-                      icon = "prowlarr.png";
-                      href = "https://prowlarr.${domain}";
-                      siteMonitor = "https://prowlarr.${domain}";
-                      widget = {
-                        type = "prowlarr";
-                        url = "http://${ip.prowlarr}:9696";
-                        key = "{{HOMEPAGE_VAR_PROWLARR_KEY}}";
-                      };
-                    };
-                  }
-                  {
-                    SABnzbd = {
-                      description = "Usenet downloader";
-                      icon = "sabnzbd.png";
-                      href = "https://sabnzbd.${domain}";
-                      siteMonitor = "https://sabnzbd.${domain}";
-                      widget = {
-                        type = "sabnzbd";
-                        url = "http://${ip.sabnzbd}:8080";
-                        key = "{{HOMEPAGE_VAR_SABNZBD_KEY}}";
-                      };
-                    };
-                  }
-                  {
-                    Bookshelf = {
-                      description = "Book tracking";
-                      icon = "mdi-book-open-page-variant";
-                      href = "https://bookshelf.${domain}";
-                      siteMonitor = "https://bookshelf.${domain}";
-                      widget = {
-                        type = "readarr";
-                        url = "http://${ip.bookshelf}:8787";
-                        key = "{{HOMEPAGE_VAR_BOOKSHELF_KEY}}";
-                      };
-                    };
-                  }
-                ]
-                ++ lib.optionals (config.virtualisation.quadlet.containers ? maintainerr) [
-                  {
-                    Maintainerr = {
-                      description = "Library cleanup automation";
-                      icon = "maintainerr.png";
-                      href = "https://maintainerr.${domain}";
-                      siteMonitor = "https://maintainerr.${domain}";
-                      widget = {
-                        type = "maintainerr";
-                        url = "http://${ip.maintainerr}:6246";
-                      };
-                    };
-                  }
-                ]
-                ++ lib.optionals (config.virtualisation.quadlet.containers ? bazarr) [
-                  {
-                    Bazarr = {
-                      description = "Subtitle management";
-                      icon = "bazarr.png";
-                      href = "https://bazarr.${domain}";
-                      siteMonitor = "https://bazarr.${domain}";
-                      widget = {
-                        type = "bazarr";
-                        url = "http://${ip.bazarr}:6767";
-                        key = "{{HOMEPAGE_VAR_BAZARR_KEY}}";
-                      };
-                    };
-                  }
-                ];
-              }
-            ];
-          }
-          {
-            Health = lib.optionals (config.systemd.services ? fitness) [
-              {
-                Fitness = {
-                  description = "Training and body log";
-                  icon = "mdi-dumbbell";
-                  href = "https://fitness.${domain}";
-                  siteMonitor = "https://fitness.${domain}/healthz";
-                };
-              }
-            ];
-          }
-          {
-            Finance = [
-              {
-                "Actual Budget" = {
-                  description = "Personal budgeting";
-                  icon = "actual-budget.png";
-                  href = "https://actualbudget.${domain}";
-                  siteMonitor = "https://actualbudget.${domain}";
-                };
-              }
-              {
-                Vaultwarden = {
-                  description = "Password manager";
-                  icon = "vaultwarden.png";
-                  href = "https://vault.${domain}";
-                  siteMonitor = "https://vault.${domain}/alive";
-                };
-              }
-              {
-                Ghostfolio = {
-                  description = "Investment portfolio tracking";
-                  icon = "ghostfolio.png";
-                  href = "https://ghostfolio.${domain}";
-                  siteMonitor = "https://ghostfolio.${domain}";
-                  widget = {
-                    type = "ghostfolio";
-                    url = "http://${ip.ghostfolio}:3333";
-                    key = "{{HOMEPAGE_VAR_GHOSTFOLIO_TOKEN}}";
                   };
-                };
-              }
-            ];
+                }
+              ]
+              ++ [
+                {
+                  Navidrome = {
+                    description = "Music streaming";
+                    icon = "navidrome.png";
+                    href = "https://navidrome.${domain}";
+                    siteMonitor = "https://navidrome.${domain}";
+                    widget = {
+                      type = "navidrome";
+                      url = "http://${net.containers.mediaPlay.localAddress}:4533";
+                      user = "homepage";
+                      token = "{{HOMEPAGE_VAR_NAVIDROME_TOKEN}}";
+                      salt = "{{HOMEPAGE_VAR_NAVIDROME_SALT}}";
+                    };
+                  };
+                }
+                {
+                  Seerr = {
+                    description = "Media requests";
+                    icon = "overseerr.png";
+                    href = "https://seerr.${domain}";
+                    siteMonitor = "https://seerr.${domain}";
+                    widget = {
+                      type = "seerr";
+                      url = "http://${ip.seerr}:5055";
+                      key = "{{HOMEPAGE_VAR_SEERR_KEY}}";
+                    };
+                  };
+                }
+                {
+                  Audiobookshelf = {
+                    description = "Audiobook & podcast server";
+                    icon = "audiobookshelf.png";
+                    href = "https://audiobookshelf.${domain}";
+                    siteMonitor = "https://audiobookshelf.${domain}";
+                    widget = {
+                      type = "audiobookshelf";
+                      url = "http://${ip.audiobookshelf}:8080";
+                      key = "{{HOMEPAGE_VAR_AUDIOBOOKSHELF_KEY}}";
+                      fields = [
+                        "books"
+                        "booksDuration"
+                      ];
+                    };
+                  };
+                }
+                {
+                  "Home Assistant" = {
+                    description = "Home automation hub";
+                    icon = "home-assistant.png";
+                    href = "https://ha.${domain}";
+                    siteMonitor = "https://ha.${domain}";
+                    widget = {
+                      type = "homeassistant";
+                      url = "http://127.0.0.1:8123";
+                      key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
+                      custom = [
+                        {
+                          template = "{{ states.person | selectattr('state', 'eq', 'home') | list | count }} / {{ states.person | list | count }}";
+                          label = "people home";
+                        }
+                        {
+                          template = "{{ states.light | selectattr('state', 'eq', 'on') | list | count }} / {{ states.light | list | count }}";
+                          label = "lights on";
+                        }
+                        {
+                          template = "{{ states('alarm_control_panel.vasudha_secure') | replace('_', ' ') | capitalize }}";
+                          label = "alarm";
+                        }
+                      ];
+                    };
+                  };
+                }
+                {
+                  "Actual Budget" = {
+                    description = "Personal budgeting";
+                    icon = "actual-budget.png";
+                    href = "https://actualbudget.${domain}";
+                    siteMonitor = "https://actualbudget.${domain}";
+                  };
+                }
+                {
+                  Vaultwarden = {
+                    description = "Password manager";
+                    icon = "vaultwarden.png";
+                    href = "https://vault.${domain}";
+                    siteMonitor = "https://vault.${domain}/alive";
+                  };
+                }
+                {
+                  Ghostfolio = {
+                    description = "Investment portfolio tracking";
+                    icon = "ghostfolio.png";
+                    href = "https://ghostfolio.${domain}";
+                    siteMonitor = "https://ghostfolio.${domain}";
+                    widget = {
+                      type = "ghostfolio";
+                      url = "http://${ip.ghostfolio}:3333";
+                      key = "{{HOMEPAGE_VAR_GHOSTFOLIO_TOKEN}}";
+                    };
+                  };
+                }
+              ]
+              ++ lib.optionals (config.systemd.services ? fitness) [
+                {
+                  Fitness = {
+                    description = "Training and body log";
+                    icon = "mdi-dumbbell";
+                    href = "https://fitness.${domain}";
+                    siteMonitor = "https://fitness.${domain}/healthz";
+                  };
+                }
+              ];
           }
           {
             Home = [
-              {
-                "Home Assistant" = {
-                  description = "Home automation hub";
-                  icon = "home-assistant.png";
-                  href = "https://ha.${domain}";
-                  siteMonitor = "https://ha.${domain}";
-                  widget = {
-                    type = "homeassistant";
-                    url = "http://127.0.0.1:8123";
-                    key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
-                  };
-                };
-              }
               {
                 Frigate = {
                   description = "NVR & object detection";
@@ -476,6 +309,10 @@
                     # Dedicated viewer-role account, no config/settings access.
                     username = "homepage";
                     password = "{{HOMEPAGE_VAR_FRIGATE_PASSWORD}}";
+                    fields = [
+                      "cameras"
+                      "uptime"
+                    ];
                   };
                 };
               }
@@ -505,7 +342,182 @@
             ];
           }
           {
-            Infra = [
+            "Media pipeline" = [
+              {
+                # No dedicated Homepage widget for AIOStreams yet, plain link.
+                AIOStreams = {
+                  description = "Stremio streaming addon";
+                  icon = "mdi-television-play";
+                  href = "https://aiostreams.${domain}";
+                  siteMonitor = "https://aiostreams.${domain}";
+                };
+              }
+              {
+                # No dedicated Homepage widget for AIOMetadata, plain link.
+                AIOMetadata = {
+                  description = "Stremio metadata addon";
+                  icon = "mdi-database-search";
+                  href = "https://aiometadata.${domain}";
+                  siteMonitor = "https://aiometadata.${domain}";
+                };
+              }
+            ]
+            ++ lib.optionals (quadlet ? radarr && quadlet ? sonarr) [
+              {
+                Radarr = {
+                  description = "Movie management";
+                  icon = "radarr.png";
+                  href = "https://radarr.${domain}";
+                  siteMonitor = "https://radarr.${domain}";
+                  widget = {
+                    type = "radarr";
+                    url = "http://${ip.radarr}:7878";
+                    key = "{{HOMEPAGE_VAR_RADARR_KEY}}";
+                  };
+                };
+              }
+              {
+                Sonarr = {
+                  description = "TV show management";
+                  icon = "sonarr.png";
+                  href = "https://sonarr.${domain}";
+                  siteMonitor = "https://sonarr.${domain}";
+                  widget = {
+                    type = "sonarr";
+                    url = "http://${ip.sonarr}:8989";
+                    key = "{{HOMEPAGE_VAR_SONARR_KEY}}";
+                  };
+                };
+              }
+            ]
+            ++ lib.optionals (quadlet ? aurral) [
+              {
+                Aurral = {
+                  description = "Music management";
+                  icon = "aurral.png";
+                  href = "https://aurral.${domain}";
+                  siteMonitor = "https://aurral.${domain}";
+                  widget = {
+                    type = "customapi";
+                    url = "http://${ip.aurral}:3001/api/library/downloads/active";
+                    headers.X-Api-Key = "{{HOMEPAGE_VAR_AURRAL_KEY}}";
+                    mappings = [
+                      {
+                        field = "albums";
+                        label = "Albums downloading";
+                        format = "size";
+                      }
+                      {
+                        field = "tracks";
+                        label = "Tracks downloading";
+                        format = "size";
+                      }
+                    ];
+                  };
+                };
+              }
+            ]
+            ++ lib.optionals (quadlet ? lidarr) [
+              {
+                Lidarr = {
+                  description = "Music management";
+                  icon = "lidarr.png";
+                  href = "https://lidarr.${domain}";
+                  siteMonitor = "https://lidarr.${domain}";
+                  widget = {
+                    type = "lidarr";
+                    url = "http://${ip.lidarr}:8686";
+                    key = "{{HOMEPAGE_VAR_LIDARR_KEY}}";
+                  };
+                };
+              }
+            ]
+            ++ [
+              {
+                Slskd = {
+                  description = "Soulseek client";
+                  icon = "slskd.png";
+                  href = "https://slskd.${domain}";
+                  siteMonitor = "https://slskd.${domain}";
+                  widget = {
+                    type = "slskd";
+                    url = "http://${ip.slskd}:5030";
+                    key = "{{HOMEPAGE_VAR_SLSKD_KEY}}";
+                    fields = [
+                      "downloads"
+                      "uploads"
+                    ];
+                  };
+                };
+              }
+              {
+                Prowlarr = {
+                  description = "Indexer management";
+                  icon = "prowlarr.png";
+                  href = "https://prowlarr.${domain}";
+                  siteMonitor = "https://prowlarr.${domain}";
+                  widget = {
+                    type = "prowlarr";
+                    url = "http://${ip.prowlarr}:9696";
+                    key = "{{HOMEPAGE_VAR_PROWLARR_KEY}}";
+                  };
+                };
+              }
+              {
+                SABnzbd = {
+                  description = "Usenet downloader";
+                  icon = "sabnzbd.png";
+                  href = "https://sabnzbd.${domain}";
+                  siteMonitor = "https://sabnzbd.${domain}";
+                  widget = {
+                    type = "sabnzbd";
+                    url = "http://${ip.sabnzbd}:8080";
+                    key = "{{HOMEPAGE_VAR_SABNZBD_KEY}}";
+                  };
+                };
+              }
+              {
+                Bookshelf = {
+                  description = "Book tracking";
+                  icon = "mdi-book-open-page-variant";
+                  href = "https://bookshelf.${domain}";
+                  siteMonitor = "https://bookshelf.${domain}";
+                  widget = {
+                    type = "readarr";
+                    url = "http://${ip.bookshelf}:8787";
+                    key = "{{HOMEPAGE_VAR_BOOKSHELF_KEY}}";
+                  };
+                };
+              }
+            ]
+            ++ lib.optionals (config.virtualisation.quadlet.containers ? maintainerr) [
+              {
+                Maintainerr = {
+                  description = "Library cleanup automation";
+                  icon = "maintainerr.png";
+                  href = "https://maintainerr.${domain}";
+                  siteMonitor = "https://maintainerr.${domain}";
+                };
+              }
+            ]
+            ++ lib.optionals (config.virtualisation.quadlet.containers ? bazarr) [
+              {
+                Bazarr = {
+                  description = "Subtitle management";
+                  icon = "bazarr.png";
+                  href = "https://bazarr.${domain}";
+                  siteMonitor = "https://bazarr.${domain}";
+                  widget = {
+                    type = "bazarr";
+                    url = "http://${ip.bazarr}:6767";
+                    key = "{{HOMEPAGE_VAR_BAZARR_KEY}}";
+                  };
+                };
+              }
+            ];
+          }
+          {
+            Infrastructure = [
               {
                 Grafana = {
                   description = "Metrics dashboards";
@@ -530,6 +542,20 @@
                   widget = {
                     type = "adguard";
                     url = "https://dns.${domain}";
+                    username = "{{HOMEPAGE_VAR_ADGUARD_USER}}";
+                    password = "{{HOMEPAGE_VAR_ADGUARD_PASSWORD}}";
+                  };
+                };
+              }
+              {
+                "AdGuard (surasa)" = {
+                  description = "Secondary DNS resolver";
+                  icon = "adguard-home.png";
+                  href = "https://192.168.1.39";
+                  siteMonitor = "https://192.168.1.39";
+                  widget = {
+                    type = "adguard";
+                    url = "https://192.168.1.39";
                     username = "{{HOMEPAGE_VAR_ADGUARD_USER}}";
                     password = "{{HOMEPAGE_VAR_ADGUARD_PASSWORD}}";
                   };

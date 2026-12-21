@@ -318,6 +318,40 @@
       entity_id: timer.alarm_arm_escalation
   mode: restart
 
+- id: alarm_disarmed_empty_house
+  alias: "Security: arm when disarmed with nobody home"
+  description: >-
+    Nobody home and the alarm still disarmed 10 min later, for example after
+    a re-arm that open sensors refused: force-arms vacation if the house has
+    been empty 12 h or more (so the light simulation resumes), else away, and
+    alerts critically if it still did not arm.
+  triggers:
+  - trigger: template
+    value_template: >-
+      {{ is_state('alarm_control_panel.vasudha_secure', 'disarmed')
+         and states('zone.home') | int(1) == 0 }}
+    for: "00:10:00"
+  variables:
+    mode: "{{ 'vacation' if now() - states.zone.home.last_changed >= timedelta(hours=12) else 'away' }}"
+  actions:
+  - action: alarmo.arm
+    data:
+      entity_id: alarm_control_panel.vasudha_secure
+      mode: "{{ mode }}"
+      force: true
+      skip_delay: true
+      code: !secret alarm_code
+    continue_on_error: true
+  - delay: "00:00:05"
+  - action: script.notify
+    data:
+      title: "{{ 'Alarm armed' if is_state('alarm_control_panel.vasudha_secure', 'armed_' ~ mode) else 'Alarm NOT armed' }}"
+      message: >-
+        Nobody home and the alarm was disarmed for 10 min. Tried to arm {{ mode }}: now
+        {{ states('alarm_control_panel.vasudha_secure') }}.
+      critical: "{{ not is_state('alarm_control_panel.vasudha_secure', 'armed_' ~ mode) }}"
+  mode: single
+
 - id: alarm_not_armed_escalate
   alias: "Security: escalate a failed arm after 10 min"
   description: Critical alert to Arun and Anjali if the alarm is still disarmed 10 min after a failed arm.

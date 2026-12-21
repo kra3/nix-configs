@@ -343,6 +343,10 @@
   - condition: state
     entity_id: input_boolean.party_mode
     state: "off"
+  # A failed arm is retried only after the escalation timer has run out.
+  - condition: state
+    entity_id: timer.alarm_arm_escalation
+    state: idle
   actions:
   - action: alarmo.arm
     data:

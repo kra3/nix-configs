@@ -313,6 +313,7 @@
         Everyone left — {{ 'alarm stays armed' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else "won't auto-arm" }}, still open:
         {{ open_names }}.
         {{ '' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else force_hint }}
+        {{ '' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else 'It is force-armed after 10 min.' }}
   - action: timer.start
     target:
       entity_id: timer.alarm_arm_escalation
@@ -321,28 +322,28 @@
 - id: alarm_disarmed_empty_house
   alias: "Security: arm when disarmed with nobody home"
   description: >-
-    Nobody home and the alarm still disarmed for 3 min, for example after a
+    Nobody home and the alarm disarmed, both for 10 min, for example after a
     re-arm that open sensors refused: force-arms vacation, or pets while Pets
     visiting is on, sends a critical alert and, if still disarmed, starts the
-    escalation timer.
+    escalation timer. Not during party mode.
   triggers:
-  - trigger: template
-    value_template: &disarmed_empty >-
-      {{ is_state('alarm_control_panel.vasudha_secure', 'disarmed')
-         and states('zone.home') | int(1) == 0 }}
-    for: "00:03:00"
-  # The template trigger does not fire if this is already true at startup.
-  - trigger: homeassistant
-    event: start
-    id: start
-  actions:
-  - if:
-    - condition: trigger
-      id: start
-    then:
-    - delay: "00:03:00"
+  # Polled so it also works after a restart; 10 min clears the 5 min everyone-left confirm.
+  - trigger: time_pattern
+    minutes: "/1"
+  conditions:
+  - condition: state
+    entity_id: alarm_control_panel.vasudha_secure
+    state: disarmed
+    for: "00:10:00"
+  - condition: numeric_state
+    entity_id: zone.home
+    below: 1
   - condition: template
-    value_template: *disarmed_empty
+    value_template: "{{ now() - states.zone.home.last_changed >= timedelta(minutes=10) }}"
+  - condition: state
+    entity_id: input_boolean.party_mode
+    state: "off"
+  actions:
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure
@@ -367,7 +368,8 @@
     - action: timer.start
       target:
         entity_id: timer.alarm_arm_escalation
-  mode: restart
+  mode: single
+  max_exceeded: silent
 
 - id: alarm_not_armed_escalate
   alias: "Security: escalate a failed arm after 10 min"

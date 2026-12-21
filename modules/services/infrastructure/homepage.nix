@@ -251,6 +251,21 @@
                     icon = "music-assistant.png";
                     href = "https://ma.${domain}";
                     siteMonitor = "https://ma.${domain}";
+                    widget = {
+                      type = "homeassistant";
+                      url = "http://127.0.0.1:8123";
+                      key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
+                      custom = [
+                        {
+                          template = "{{ integration_entities('music_assistant') | select('is_state', 'playing') | list | count }}";
+                          label = "Playing";
+                        }
+                        {
+                          template = "{{ integration_entities('music_assistant') | select('match', 'media_player\\.') | list | count }}";
+                          label = "Speakers";
+                        }
+                      ];
+                    };
                   };
                 }
               ];
@@ -309,6 +324,21 @@
                   icon = "zigbee2mqtt.png";
                   href = "https://z2m.${domain}";
                   siteMonitor = "https://z2m.${domain}";
+                  widget = {
+                    type = "homeassistant";
+                    url = "http://127.0.0.1:8123";
+                    key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
+                    custom = [
+                      {
+                        template = "{% set ns = namespace(d=[]) %}{% for e in integration_entities('mqtt') if is_state(e, 'unavailable') %}{% set ns.d = ns.d + [device_id(e)] %}{% endfor %}{{ ns.d | reject('none') | unique | list | count }}";
+                        label = "Offline";
+                      }
+                      {
+                        template = "{{ integration_entities('mqtt') | map('device_id') | reject('none') | unique | list | count }}";
+                        label = "Devices";
+                      }
+                    ];
+                  };
                 };
               }
               {
@@ -558,6 +588,17 @@
                 };
               }
               {
+                Prometheus = {
+                  description = "Metrics collection";
+                  icon = "prometheus.png";
+                  siteMonitor = "http://${net.containers.monitoring.localAddress}:9090";
+                  widget = {
+                    type = "prometheus";
+                    url = "http://${net.containers.monitoring.localAddress}:9090";
+                  };
+                };
+              }
+              {
                 "AdGuard Home" = {
                   description = "DNS filtering & ad blocking";
                   icon = "adguard-home.png";
@@ -586,17 +627,6 @@
                 };
               }
               {
-                Prometheus = {
-                  description = "Metrics collection";
-                  icon = "prometheus.png";
-                  siteMonitor = "http://${net.containers.monitoring.localAddress}:9090";
-                  widget = {
-                    type = "prometheus";
-                    url = "http://${net.containers.monitoring.localAddress}:9090";
-                  };
-                };
-              }
-              {
                 Tailscale = {
                   description = "Mesh VPN";
                   icon = "tailscale.png";
@@ -615,6 +645,34 @@
                   icon = "authelia.png";
                   href = "https://auth.${domain}";
                   siteMonitor = "https://auth.${domain}";
+                  widget = {
+                    type = "prometheusmetric";
+                    url = "http://${net.containers.monitoring.localAddress}:9090";
+                    metrics = [
+                      {
+                        label = "Failed logins (24h)";
+                        query = ''sum(increase(authelia_authn{success="false"}[24h])) or vector(0)'';
+                        format.type = "number";
+                      }
+                    ];
+                  };
+                };
+              }
+              {
+                Fail2ban = {
+                  description = "Intrusion prevention";
+                  icon = "mdi-shield-lock";
+                  widget = {
+                    type = "prometheusmetric";
+                    url = "http://${net.containers.monitoring.localAddress}:9090";
+                    metrics = [
+                      {
+                        label = "Banned";
+                        query = "sum(f2b_jail_banned_current) or vector(0)";
+                        format.type = "number";
+                      }
+                    ];
+                  };
                 };
               }
             ];

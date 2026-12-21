@@ -15,6 +15,11 @@
         server:
           address: 'tcp://:9091/'
 
+        telemetry:
+          metrics:
+            enabled: true
+            address: 'tcp://:9959/metrics'
+
         log:
           level: 'info'
 
@@ -522,7 +527,10 @@
             autoStart = true;
             containerConfig = {
               image = "ghcr.io/authelia/authelia:4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54";
-              publishPorts = [ "127.0.0.1:9091:9091" ];
+              publishPorts = [
+                "127.0.0.1:9091:9091"
+                "9959:9959"
+              ];
               memory = "512m";
               userns = "keep-id";
               volumes = [

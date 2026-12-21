@@ -23,7 +23,7 @@
     Grafana: "alerts triggered",
   };
   const BRAND = { Jellyfin: "#AA5CC3", Navidrome: "#2F80ED", Audiobookshelf: "#E9A23B", Seerr: "#8B5CF6", "Music Assistant": "#03A9F4", "Home Assistant": "#18BCF2", Frigate: "#3B82F6", Zigbee2MQTT: "#FFC135", "RF Bridge": "#10B981", "Actual Budget": "#8719E0", Ghostfolio: "#36CFCC", Vaultwarden: "#175DDC", Fitness: "#F97316" };
-  const STAGE = { Prowlarr: "Find", Radarr: "Manage", SABnzbd: "Download", Maintainerr: "Clean up" };
+  const STAGE = { Prowlarr: "Find", Radarr: "Manage", SABnzbd: "Download", Maintainerr: "Clean up", Grafana: "Monitoring", "AdGuard Home": "DNS", Tailscale: "Access" };
   const SLOT = { "Watch & listen": "m1", Home: "m2", "Money & life": "m3", "Media pipeline": "r1", System: "r2" };
   const autoOpened = new WeakSet();
   const sized = new WeakSet();
@@ -154,17 +154,19 @@
     const ha = document.querySelector('li.service[data-name="Home Assistant"]');
     const facts = [];
     const home = stat(ha, "people home")?.match(/(\d+)\s*\/\s*(\d+)/);
-    if (home) facts.push(`${home[1]} of ${home[2]} home`);
+    if (home) facts.push(`<b>${home[1]}/${home[2]}</b> home`);
     const lights = stat(ha, "lights on")?.match(/(\d+)/);
-    if (lights) facts.push(`${lights[1]} ${lights[1] === "1" ? "light" : "lights"} on`);
-    facts.push(...live);
+    if (lights) facts.push(`<b>${lights[1]}</b> ${lights[1] === "1" ? "light" : "lights"} on`);
+    facts.push(...live.map(esc));
 
     const now = new Date();
     const html =
-      `<div class="hp-hero-main">` +
+      `<div class="hp-hero-clock">` +
       `<div class="hp-hero-time">${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</div>` +
-      `<div class="hp-hero-date">${now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</div>` +
-      `<button class="hp-hero-fact" type="button"><b>${esc(lead)}</b>${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</button></div>` +
+      `<div class="hp-hero-date">${now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</div></div>` +
+      `<button class="hp-hero-fact" type="button"><span class="hp-hero-lead">${esc(lead)}</span>` +
+      (facts.length ? `<span class="hp-hero-facts">${facts.map((f) => `<span>${f}</span>`).join("")}</span>` : "") +
+      `</button>` +
       `<div class="hp-rings">${rings()}</div>`;
     if (html !== heroHtml) {
       heroHtml = html;

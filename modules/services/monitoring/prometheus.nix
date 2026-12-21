@@ -178,6 +178,14 @@
             ];
           }
           {
+            job_name = "fail2ban";
+            static_configs = [ { targets = [ "${hostAddr}:9191" ]; } ];
+          }
+          {
+            job_name = "authelia";
+            static_configs = [ { targets = [ "${hostAddr}:9959" ]; } ];
+          }
+          {
             job_name = "navidrome";
             metrics_path = "/metrics";
             static_configs = [

@@ -167,6 +167,10 @@
             ''--collector.systemd.unit-exclude=.+\.(automount|device|mount|scope|slice)|[0-9a-f]{64}-[0-9a-f]{1,16}\.service''
           ];
         };
+        fail2ban = {
+          enable = true;
+          listenAddress = config.vars.network.containers.monitoring.hostAddress;
+        };
         smartctl = {
           enable = true;
           listenAddress = config.vars.network.containers.monitoring.hostAddress;
@@ -303,9 +307,11 @@
             9100 # node-exporter
             9113 # nginx-exporter
             9134 # zfs-exporter
+            9191 # fail2ban-exporter
             9167 # unbound-exporter
             9256 # process-exporter
             9633 # smartctl-exporter
+            9959 # authelia metrics
           ];
           allowedUDPPorts = [
             53 # DNS (if a resolver is enabled in the container)

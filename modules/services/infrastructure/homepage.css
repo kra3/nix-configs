@@ -346,7 +346,7 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 #hp-hero, #information-widgets { order: -2; }
 #bookmarks { order: -1; margin-top: 8px !important; margin-bottom: 0 !important; }
 #bookmarks .bookmark-group-name { font-size: 11px !important; font-weight: 600 !important; letter-spacing: .1em; text-transform: uppercase; color: var(--bt-text-2) !important; }
-#bookmarks ul { display: flex; flex-wrap: wrap; gap: 8px; }
+#bookmarks ul { display: flex; flex-direction: row !important; flex-wrap: wrap; gap: 8px; }
 #bookmarks li a { display: flex; align-items: center; border: 1px solid var(--bt-border); border-radius: 999px; background: var(--bt-card); box-shadow: var(--bt-shadow); transition: border-color 150ms ease-out; }
 #bookmarks li a:hover { border-color: color-mix(in srgb, var(--bt-primary) 45%, var(--bt-border)); }
 #bookmarks li a:focus-visible { outline: 2px solid var(--bt-primary); outline-offset: 2px; }

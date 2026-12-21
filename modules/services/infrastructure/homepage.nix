@@ -647,7 +647,7 @@
                     metrics = [
                       {
                         label = "Failed logins (24h)";
-                        query = ''sum(increase(authelia_authn{success="false"}[24h]))'';
+                        query = ''sum(increase(authelia_authn{success="false"}[24h])) or sum(up{job="authelia"}) * 0'';
                         format.type = "number";
                       }
                     ];
@@ -658,13 +658,14 @@
                 Fail2ban = {
                   description = "Intrusion prevention";
                   icon = "mdi-shield-lock";
+                  siteMonitor = "http://${net.containers.monitoring.hostAddress}:9191/metrics";
                   widget = {
                     type = "prometheusmetric";
                     url = "http://${net.containers.monitoring.localAddress}:9090";
                     metrics = [
                       {
                         label = "Banned";
-                        query = "sum(f2b_jail_banned_current)";
+                        query = ''sum(f2b_jail_banned_current) or sum(up{job="fail2ban"}) * 0'';
                         format.type = "number";
                       }
                     ];

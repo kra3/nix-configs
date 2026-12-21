@@ -114,7 +114,7 @@
           critical: true
           escalated: "{{ (now() - states.alarm_control_panel.vasudha_secure.last_changed).total_seconds() >= 600 }}"
           actions:
-          - action: ALARM_FALSE
+          - action: "ALARM_FALSE_{{ states.alarm_control_panel.vasudha_secure.last_changed.timestamp() | int }}"
             title: "False alarm: re-arm"
             authenticationRequired: true
             destructive: true

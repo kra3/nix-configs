@@ -421,9 +421,12 @@
   triggers:
   - trigger: event
     event_type: mobile_app_notification_action
-    event_data:
-      action: ALARM_FALSE
   conditions:
+  # The action carries the trigger time, so a button on an old notification does nothing.
+  - condition: template
+    value_template: >-
+      {{ trigger.event.data.action | default('') ==
+         'ALARM_FALSE_' ~ (states.alarm_control_panel.vasudha_secure.last_changed.timestamp() | int) }}
   - condition: state
     entity_id: alarm_control_panel.vasudha_secure
     state:

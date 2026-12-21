@@ -321,28 +321,32 @@
 - id: alarm_disarmed_empty_house
   alias: "Security: arm when disarmed with nobody home"
   description: >-
-    Nobody home and the alarm still disarmed 10 min later, for example after
-    a re-arm that open sensors refused: force-arms vacation if the house has
-    been empty 12 h or more (so the light simulation resumes), else away, and
-    alerts critically if it still did not arm.
+    Nobody home and the alarm still disarmed for 3 min, for example after a
+    re-arm that open sensors refused: force-arms vacation, or pets while Pets
+    visiting is on, sends a critical alert and, if still disarmed, starts the
+    escalation timer.
   triggers:
   - trigger: template
-    value_template: >-
+    value_template: &disarmed_empty >-
       {{ is_state('alarm_control_panel.vasudha_secure', 'disarmed')
          and states('zone.home') | int(1) == 0 }}
-    for: "00:10:00"
-  conditions:
-  - condition: state
-    entity_id: input_boolean.pets_visiting
-    state: "off"
-  variables:
-    open_names: "{{ state_attr('binary_sensor.house_exits_open_status', 'open_names') }}"
-    mode: "{{ 'vacation' if now() - states.zone.home.last_changed >= timedelta(hours=12) else 'away' }}"
+    for: "00:03:00"
+  # The template trigger does not fire if this is already true at startup.
+  - trigger: homeassistant
+    event: start
+    id: start
   actions:
+  - if:
+    - condition: trigger
+      id: start
+    then:
+    - delay: "00:03:00"
+  - condition: template
+    value_template: *disarmed_empty
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure
-      mode: "{{ mode }}"
+      mode: "{{ 'custom' if is_state('input_boolean.pets_visiting', 'on') else 'vacation' }}"
       force: true
       skip_delay: true
       code: !secret alarm_code
@@ -350,12 +354,20 @@
   - delay: "00:00:05"
   - action: script.notify
     data:
-      title: "{{ 'Alarm armed' if is_state('alarm_control_panel.vasudha_secure', 'armed_' ~ mode) else 'Alarm NOT armed' }}"
+      title: "{{ 'Alarm NOT armed' if is_state('alarm_control_panel.vasudha_secure', 'disarmed') else 'Alarm re-armed' }}"
       message: >-
-        Nobody home and the alarm was disarmed for 10 min. Tried to arm {{ mode }}: now
-        {{ states('alarm_control_panel.vasudha_secure') }}. Open and bypassed: {{ open_names or 'nothing' }}.
-      critical: "{{ not is_state('alarm_control_panel.vasudha_secure', 'armed_' ~ mode) }}"
-  mode: single
+        Nobody home and the alarm was disarmed. Now {{ states('alarm_control_panel.vasudha_secure') }};
+        open: {{ state_attr('binary_sensor.house_exits_open_status', 'open_names') or 'nothing' }}.
+      critical: true
+  - if:
+    - condition: state
+      entity_id: alarm_control_panel.vasudha_secure
+      state: disarmed
+    then:
+    - action: timer.start
+      target:
+        entity_id: timer.alarm_arm_escalation
+  mode: restart
 
 - id: alarm_not_armed_escalate
   alias: "Security: escalate a failed arm after 10 min"

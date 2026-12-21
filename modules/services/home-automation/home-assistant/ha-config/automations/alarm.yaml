@@ -439,6 +439,7 @@
     - triggered
   variables:
     mode: "{{ state_attr('alarm_control_panel.vasudha_secure', 'arm_mode') or 'away' }}"
+    tripped: "{{ (state_attr('alarm_control_panel.vasudha_secure', 'open_sensors') or {}).keys() | list }}"
   actions:
   - *real_trigger
   - action: alarm_control_panel.alarm_disarm
@@ -446,9 +447,22 @@
       entity_id: alarm_control_panel.vasudha_secure
     data:
       code: !secret alarm_code
-  - delay: "00:00:02"
+  - wait_template: "{{ is_state('alarm_control_panel.vasudha_secure', 'disarmed') }}"
+    timeout: "00:00:10"
+  - if: "{{ not wait.completed }}"
+    then:
+    - action: script.notify
+      data:
+        title: False alarm not cleared
+        message: "Could not disarm; still {{ states('alarm_control_panel.vasudha_secure') }}."
+        critical: true
+    - stop: Disarm failed
+  - variables:
+      still_open: "{{ tripped | select('is_state', 'on') | map('state_attr', 'friendly_name') | list }}"
   - action: script.alarm_force_arm
     data:
       mode: "{{ mode }}"
       title: False alarm cleared
+      message: "{{ 'Tripped sensor still open: ' ~ still_open | join(', ') ~ '.' if still_open else '' }}"
+      critical: "{{ still_open | count > 0 }}"
   mode: single

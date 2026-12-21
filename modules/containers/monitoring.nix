@@ -169,7 +169,7 @@
         };
         fail2ban = {
           enable = true;
-          listenAddress = config.vars.network.containers.monitoring.hostAddress;
+          host = config.vars.network.containers.monitoring.hostAddress;
         };
         smartctl = {
           enable = true;
@@ -213,6 +213,16 @@
       };
 
       systemd.services.prometheus-node-exporter = {
+        after = [
+          "container@monitoring.service"
+          "network-online.target"
+        ];
+        wants = [
+          "container@monitoring.service"
+          "network-online.target"
+        ];
+      };
+      systemd.services.prometheus-fail2ban-exporter = {
         after = [
           "container@monitoring.service"
           "network-online.target"

@@ -647,7 +647,7 @@
                     metrics = [
                       {
                         label = "Failed logins (24h)";
-                        query = ''sum(increase(authelia_authn{success="false"}[24h])) or vector(0)'';
+                        query = ''sum(increase(authelia_authn{success="false"}[24h]))'';
                         format.type = "number";
                       }
                     ];
@@ -664,7 +664,7 @@
                     metrics = [
                       {
                         label = "Banned";
-                        query = "sum(f2b_jail_banned_current) or vector(0)";
+                        query = "sum(f2b_jail_banned_current)";
                         format.type = "number";
                       }
                     ];

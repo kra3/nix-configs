@@ -63,7 +63,7 @@
       "subpath": "custom_components/plejd",
       "patches": [
         {
-          "path": "patches/plejd-reconnect-registry.patch"
+          "path": "patches/plejd-reconnect.patch"
         }
       ],
       "hash": "sha256-34MG0N5QFeGPVif3dunrQo+rS2AlKsoUo4b0WNv0BW8=",

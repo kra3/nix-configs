@@ -198,7 +198,9 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 .service-title { position: static !important; align-items: center; min-height: 36px; padding-right: 18px; }
 .service-title > :nth-child(2) { flex: 0 1 auto !important; min-width: 0; }
 .service-name { padding: 0 0 0 10px !important; font-size: 15px; font-weight: 600; letter-spacing: -.005em; }
-.service-description { display: none; margin-top: 1px; font-size: 13px !important; color: var(--bt-text-2) !important; }
+.service-description { margin-top: 1px; font-size: 13px !important; color: var(--bt-text-2) !important; }
+.services-group:not([data-hp-compact]) .service-name:has(.service-description) { display: flex; flex-direction: column-reverse; gap: 1px; font-size: 13px; font-weight: 400; color: var(--bt-text-2); }
+.services-group:not([data-hp-compact]) .service-name .service-description { margin: 0; font-size: 15px !important; font-weight: 600; color: var(--bt-text) !important; }
 .service-icon {
   flex: none;
   width: 36px !important;
@@ -251,7 +253,6 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 .service[data-hp-feature] .service-card { padding: 16px 18px !important; }
 .service[data-hp-feature] .service-icon { width: 40px !important; height: 40px; border-radius: 12px; }
 .service[data-hp-feature] .service-icon img { width: 24px !important; height: 24px !important; }
-.service[data-hp-feature] .service-description { display: block; }
 @container (min-width: 480px) {
   .service[data-hp-feature] { grid-column: span 2; }
 }

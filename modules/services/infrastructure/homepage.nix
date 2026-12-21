@@ -185,7 +185,7 @@
               lib.optionals jellyfin [
                 {
                   Jellyfin = {
-                    description = "Movie & TV streaming";
+                    description = "Movies & TV";
                     icon = "jellyfin.png";
                     href = "https://jellyfin.${domain}";
                     siteMonitor = "https://jellyfin.${domain}";
@@ -207,7 +207,7 @@
               ++ [
                 {
                   Navidrome = {
-                    description = "Music streaming";
+                    description = "Music";
                     icon = "navidrome.png";
                     href = "https://navidrome.${domain}";
                     siteMonitor = "https://navidrome.${domain}";
@@ -222,7 +222,7 @@
                 }
                 {
                   Audiobookshelf = {
-                    description = "Audiobook & podcast server";
+                    description = "Books & podcasts";
                     icon = "audiobookshelf.png";
                     href = "https://audiobookshelf.${domain}";
                     siteMonitor = "https://audiobookshelf.${domain}";
@@ -252,7 +252,7 @@
                 }
                 {
                   "Music Assistant" = {
-                    description = "Multi-room audio control";
+                    description = "Whole-home audio";
                     icon = "music-assistant.png";
                     href = "https://ma.${domain}";
                     siteMonitor = "https://ma.${domain}";
@@ -276,7 +276,7 @@
             Home = [
               {
                 "Home Assistant" = {
-                  description = "Home automation hub";
+                  description = "Smart home";
                   icon = "home-assistant.png";
                   href = "https://ha.${domain}";
                   siteMonitor = "https://ha.${domain}";
@@ -300,7 +300,7 @@
               }
               {
                 Frigate = {
-                  description = "NVR & object detection";
+                  description = "Cameras";
                   icon = "frigate.png";
                   href = "https://nvr.${domain}";
                   siteMonitor = "https://nvr.${domain}";
@@ -319,7 +319,7 @@
               }
               {
                 "Zigbee2MQTT" = {
-                  description = "Zigbee device bridge";
+                  description = "Zigbee devices";
                   icon = "zigbee2mqtt.png";
                   href = "https://z2m.${domain}";
                   siteMonitor = "https://z2m.${domain}";
@@ -339,7 +339,7 @@
               }
               {
                 "RF Bridge" = {
-                  description = "Sonoff 433 MHz bridge (Tasmota)";
+                  description = "RF remotes & sensors";
                   icon = "tasmota.png";
                   href = "http://192.168.1.32";
                 };
@@ -350,7 +350,7 @@
             "Money & life" = [
               {
                 "Actual Budget" = {
-                  description = "Personal budgeting";
+                  description = "Budget";
                   icon = "actual-budget.png";
                   href = "https://actualbudget.${domain}";
                   siteMonitor = "https://actualbudget.${domain}";
@@ -358,7 +358,7 @@
               }
               {
                 Ghostfolio = {
-                  description = "Investment portfolio tracking";
+                  description = "Investments";
                   icon = "ghostfolio.png";
                   href = "https://ghostfolio.${domain}";
                   siteMonitor = "https://ghostfolio.${domain}";
@@ -371,7 +371,7 @@
               }
               {
                 Vaultwarden = {
-                  description = "Password manager";
+                  description = "Passwords";
                   icon = "vaultwarden.png";
                   href = "https://vault.${domain}";
                   siteMonitor = "https://vault.${domain}/alive";
@@ -381,7 +381,7 @@
             ++ lib.optionals (config.systemd.services ? fitness) [
               {
                 Fitness = {
-                  description = "Training and body log";
+                  description = "Training log";
                   icon = "mdi-dumbbell";
                   href = "https://fitness.${domain}";
                   siteMonitor = "https://fitness.${domain}/healthz";

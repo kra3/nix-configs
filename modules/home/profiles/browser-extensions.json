@@ -2,7 +2,7 @@
   "chromium": {
     "Bitwarden": {
       "id": "nngceckbapebfimnlniiiahkandclblb",
-      "version": "2026.11.1",
+      "version": "2026.11.2",
       "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MPRsUP1j7nxc4YphQUNDc8tNOQy0Ydmi9kwxGz0g7OoGgdRF1S1KfQ0UHH8iNZkmyjqCjwmWUm3DtmBcweoO4LaylPUJ7YXnoS5zC-mH-xoJjkk03YHSlE742nYQyyxAMZSmuXOJz70Q5wgM3k8Y-tMwTWJWuIpig/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_1_0.crx",
       "hash": "sha256-4jEqe2j1kV4TiN6NbpUsddLp/HahUcuWWJ9YTDMjJPI="
     },
@@ -14,7 +14,7 @@
     },
     "Claude": {
       "id": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "version": "1.0.117",
+      "version": "1.0.121",
       "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOAqYXrRd8GqiJLzm1z94eWMxYugaSme6q1SZ2BNftBUmO89vTRMwt7NIK4IGPsMgPGkovOKeKu1eRg6vdTdFl_gDwCjk-CzWdu5ZWJ_JnwsfABnf8hGspHB8241LT0AMZSmuVFaH5an8YlssxyHfF0dMzcAd3SGw/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_117_0.crx",
       "hash": "sha256-V2doYezkE61qX8BdLhWVX6atZYsMVd0UH3/YKLEv/QA="
     },

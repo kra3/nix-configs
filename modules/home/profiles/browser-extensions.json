@@ -14,9 +14,9 @@
     },
     "Claude": {
       "id": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "version": "1.0.112",
-      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOLeXJCm_8HDjMBxH0dKYID_OKXL7agmDk0S1-kfqPrmnrCFESJ19lFZaTvup3SHtZQlxxxZwt1IZQjouDtJOiBvOVOCwlFKtpR2cWEg71mBE6BMzosWkrLU_y1-wEoAMZSmuUV9339n6MTROUeuZVF7S0A1Uc9rw/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_112_0.crx",
-      "hash": "sha256-ZRFsOQogfIUhgdgBRieqE7hWu2tJ27qDMId9Q1htByA="
+      "version": "1.0.117",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOAqYXrRd8GqiJLzm1z94eWMxYugaSme6q1SZ2BNftBUmO89vTRMwt7NIK4IGPsMgPGkovOKeKu1eRg6vdTdFl_gDwCjk-CzWdu5ZWJ_JnwsfABnf8hGspHB8241LT0AMZSmuVFaH5an8YlssxyHfF0dMzcAd3SGw/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_117_0.crx",
+      "hash": "sha256-V2doYezkE61qX8BdLhWVX6atZYsMVd0UH3/YKLEv/QA="
     },
     "Get cookies.txt LOCALLY": {
       "id": "cclelndahbckbenkjhflpdbgdldlbecc",
@@ -46,9 +46,9 @@
     },
     "sink-it-for-reddit": {
       "addonId": "{09acf9ff-55d4-4366-a1a9-c9b3c8877c09}",
-      "version": "8.9.0",
-      "url": "https://addons.mozilla.org/firefox/downloads/file/5006503/sink_it_for_reddit-8.9.0.xpi",
-      "hash": "sha256-JiZDnxJRbgyTI111GiIfGDzFl5Yk4i6mHoBsEshCofs="
+      "version": "8.20.0",
+      "url": "https://addons.mozilla.org/firefox/downloads/file/5390355/sink_it_for_reddit-8.20.0.xpi",
+      "hash": "sha256-zlsosBJSvcMAQ8vw0QowRh0Bgt1POK/LSkBc9hQgfU0="
     }
   }
 }

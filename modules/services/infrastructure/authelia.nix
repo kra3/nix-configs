@@ -327,7 +327,7 @@
                   config.sops.placeholder."authelia.oidc_clients.aurral.client_secret_hash"
                 }'
                 public: false
-                authorization_policy: 'one_factor'
+                authorization_policy: 'admin_only'
                 claims_policy: 'id_token_groups'
                 require_pkce: true
                 pkce_challenge_method: 'S256'

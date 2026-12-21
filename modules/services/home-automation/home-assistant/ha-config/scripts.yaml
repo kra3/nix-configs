@@ -26,6 +26,10 @@ notify:
       default: false
       selector:
         boolean:
+    actions:
+      required: false
+      selector:
+        object:
   variables:
     phones:
       person.arun_karunagath:
@@ -59,6 +63,7 @@ notify:
                   name: default
                   critical: 1
                   volume: 1.0
+              actions: "{{ actions | default([]) }}"
       - <<: *critical_push
         action: notify.mobile_app_hiranyagarbha
     - if: "{{ escalated | default(false) }}"
@@ -172,6 +177,11 @@ alarm_force_arm_night:
     Arms night mode via alarmo.arm's force option, which auto-bypasses
     any currently-open sensor instead of refusing to arm.
   sequence:
+  # Callable by any HA user without the PIN: arm only from disarmed, never switch an armed mode.
+  - &only_from_disarmed
+    condition: state
+    entity_id: alarm_control_panel.vasudha_secure
+    state: disarmed
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure
@@ -185,12 +195,66 @@ alarm_force_arm_away:
     Arms away mode, or pets while Pets visiting is on, via alarmo.arm's force option, which auto-bypasses
     any currently-open sensor instead of refusing to arm.
   sequence:
+  - *only_from_disarmed
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure
       mode: "{{ 'custom' if is_state('input_boolean.pets_visiting', 'on') else 'away' }}"
       force: true
       code: !secret alarm_code
+
+alarm_force_arm:
+  alias: "Alarm: force-arm now and report"
+  description: >-
+    Force-arms the given mode with no exit delay, then notifies with the
+    result and the bypassed sensors. If it stays disarmed the alert is
+    critical and the escalation timer starts.
+  fields:
+    mode:
+      required: true
+      description: away, night, home, vacation or custom; an armed_* state is accepted too.
+      selector:
+        text:
+    title:
+      required: true
+      selector:
+        text:
+    message:
+      required: false
+      selector:
+        text:
+    critical:
+      required: false
+      default: false
+      selector:
+        boolean:
+  sequence:
+  - *only_from_disarmed
+  - action: alarmo.arm
+    data:
+      entity_id: alarm_control_panel.vasudha_secure
+      mode: "{{ mode | replace('armed_', '') | replace('custom_bypass', 'custom') }}"
+      force: true
+      skip_delay: true
+      code: !secret alarm_code
+    continue_on_error: true
+  - delay: "00:00:05"
+  - variables:
+      failed: "{{ not states('alarm_control_panel.vasudha_secure').startswith('armed_') }}"
+  - action: script.notify
+    data:
+      title: "{{ 'Alarm NOT armed' if failed else title }}"
+      message: >-
+        {{ message | default('') }} Now {{ states('alarm_control_panel.vasudha_secure') }}.
+        Bypassed: {{ (state_attr('alarm_control_panel.vasudha_secure', 'bypassed_sensors') or [])
+                     | map('state_attr', 'friendly_name') | join(', ') or 'nothing' }}.
+      critical: "{{ failed or critical | default(false) }}"
+  - if: "{{ failed }}"
+    then:
+    - action: timer.start
+      target:
+        entity_id: timer.alarm_arm_escalation
+  mode: queued
 
 announce_hallway:
   alias: "Announce: hallway speaker"

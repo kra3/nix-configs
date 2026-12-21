@@ -74,25 +74,18 @@
       entity_id: input_select.alarm_restore_mode
       state: none
   - variables:
-      mode: "{{ {'armed_away': 'away', 'armed_vacation': 'vacation', 'armed_custom_bypass': 'custom'}.get(states('input_select.alarm_restore_mode'), 'night') }}"
+      mode: "{{ states('input_select.alarm_restore_mode') | replace('armed_', '') | replace('custom_bypass', 'custom') }}"
   - condition: template
     value_template: >-
       {{ mode != 'night'
          or is_state('schedule.sleep', 'on')
          or state_attr('input_datetime.alarm_night_sleep_start', 'timestamp') | float(0) > now().timestamp()
          or not (is_state('person.arun_karunagath', 'home') or is_state('person.anjalipc', 'home')) }}
-  - action: alarmo.arm
+  - action: script.alarm_force_arm
     data:
-      entity_id: alarm_control_panel.vasudha_secure
       mode: "{{ mode }}"
-      force: true
-      skip_delay: true
-      code: !secret alarm_code
-  - delay: "00:00:05"
-  - action: script.notify
-    data:
-      title: "Alarm re-armed after restart"
-      message: "Home Assistant restarted and disarmed the alarm; it is armed {{ mode }} again ({{ states('alarm_control_panel.vasudha_secure') }})."
+      title: Alarm re-armed after restart
+      message: Home Assistant restarted and disarmed the alarm; re-arming {{ mode }}.
   mode: single
 
 - id: alarm_arm_night
@@ -125,6 +118,10 @@
     entity_id: alarm_control_panel.vasudha_secure
     state: disarmed
   actions:
+  # automation.trigger is open to every HA user and skips conditions; this uses the alarm code.
+  - &real_trigger
+    condition: template
+    value_template: "{{ trigger.platform is not none }}"
   - action: alarm_control_panel.alarm_arm_night
     target:
       entity_id: alarm_control_panel.vasudha_secure
@@ -218,6 +215,7 @@
   - condition: template
     value_template: "{{ state_attr('input_datetime.alarm_night_sleep_start', 'timestamp') | float(0) <= now().timestamp() }}"
   actions:
+  - *real_trigger
   - action: alarm_control_panel.alarm_disarm
     target:
       entity_id: alarm_control_panel.vasudha_secure
@@ -239,6 +237,7 @@
   variables:
     open_names: "{{ state_attr('binary_sensor.house_exits_open_status', 'open_names') }}"
   actions:
+  - *real_trigger
   - if:
     - condition: template
       value_template: >-
@@ -359,6 +358,7 @@
     - triggered
     trigger: state
   actions:
+  - *real_trigger
   - wait_template: &resident_or_keypad >-
       {%- set window = 300 -%}
       {%- set trackers = (state_attr('person.arun_karunagath', 'device_trackers') or [])
@@ -411,4 +411,61 @@
         data:
           title: "Alarm auto-disarm failed"
           message: "Alarm is still {{ states('alarm_control_panel.vasudha_secure') }} after a resident entry."
+  mode: single
+
+- id: alarm_false_alarm
+  alias: "Security: false alarm, silence and re-arm"
+  description: >-
+    The False alarm button on the triggered notification: disarms, then
+    force-arms the mode that was armed, so open sensors cannot refuse it.
+  triggers:
+  - trigger: event
+    event_type: mobile_app_notification_action
+  conditions:
+  # The action carries the trigger time, so a button on an old notification does nothing.
+  - condition: template
+    value_template: >-
+      {{ trigger.event.data.action | default('') ==
+         'ALARM_FALSE_' ~ (states.alarm_control_panel.vasudha_secure.last_changed.timestamp() | int) }}
+  # Any Companion app user can fire this event, and it skips the PIN.
+  - condition: template
+    value_template: >-
+      {{ trigger.event.context.user_id in [state_attr('person.arun_karunagath', 'user_id'),
+                                           state_attr('person.anjalipc', 'user_id')] | reject('none') | list }}
+  - condition: state
+    entity_id: alarm_control_panel.vasudha_secure
+    state:
+    - pending
+    - triggered
+  # A 24h sensor can trigger from disarmed; there is nothing to re-arm then.
+  - condition: template
+    value_template: "{{ state_attr('alarm_control_panel.vasudha_secure', 'arm_mode') is not none }}"
+  variables:
+    mode: "{{ state_attr('alarm_control_panel.vasudha_secure', 'arm_mode') }}"
+    tripped: "{{ (state_attr('alarm_control_panel.vasudha_secure', 'open_sensors') or {}).keys() | list }}"
+  actions:
+  - *real_trigger
+  - action: alarm_control_panel.alarm_disarm
+    target:
+      entity_id: alarm_control_panel.vasudha_secure
+    data:
+      code: !secret alarm_code
+  - wait_template: "{{ is_state('alarm_control_panel.vasudha_secure', 'disarmed') }}"
+    timeout: "00:00:10"
+  - if: "{{ not wait.completed }}"
+    then:
+    - action: script.notify
+      data:
+        title: False alarm not cleared
+        message: "Could not disarm; still {{ states('alarm_control_panel.vasudha_secure') }}."
+        critical: true
+    - stop: Disarm failed
+  - variables:
+      still_open: "{{ tripped | select('is_state', 'on') | map('state_attr', 'friendly_name') | list }}"
+  - action: script.alarm_force_arm
+    data:
+      mode: "{{ mode }}"
+      title: False alarm cleared
+      message: "{{ 'Tripped sensor still open: ' ~ still_open | join(', ') ~ '.' if still_open else '' }}"
+      critical: "{{ still_open | count > 0 }}"
   mode: single

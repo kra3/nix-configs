@@ -492,8 +492,11 @@
     state:
     - pending
     - triggered
+  # A 24h sensor can trigger from disarmed; there is nothing to re-arm then.
+  - condition: template
+    value_template: "{{ state_attr('alarm_control_panel.vasudha_secure', 'arm_mode') is not none }}"
   variables:
-    mode: "{{ state_attr('alarm_control_panel.vasudha_secure', 'arm_mode') or 'away' }}"
+    mode: "{{ state_attr('alarm_control_panel.vasudha_secure', 'arm_mode') }}"
     tripped: "{{ (state_attr('alarm_control_panel.vasudha_secure', 'open_sensors') or {}).keys() | list }}"
   actions:
   - *real_trigger

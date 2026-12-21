@@ -18,6 +18,7 @@
         MUSIC_ROOT = "/srv/media/library/music";
         BEETSDIR_INDIAN = "/home/kra3/.config/beets-indian-film";
         BEETSDIR_WESTERN = "/home/kra3/.config/beets";
+        BEETSDIR_CLASSICAL = "/home/kra3/.config/beets-classical";
         BEETS_BASE = "/run/secrets/rendered/music/beets-secrets.yaml";
         KEEP_OVERLAY = pkgs.writeText "aurral-beets-keep.yaml" ''
           import:
@@ -43,6 +44,7 @@
               "/srv/appdata/media-mgmt/beets"
               "-/home/kra3/.config/beets"
               "-/home/kra3/.config/beets-indian-film"
+              "-/home/kra3/.config/beets-classical"
               "-/home/kra3/.cache/beets"
             ];
           })

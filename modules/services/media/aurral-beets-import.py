@@ -15,14 +15,21 @@ from collections import Counter
 SRC = os.environ["AURRAL_LIBRARY"]
 MUSIC = os.environ["MUSIC_ROOT"]
 PLAYER_MUSIC_ROOT = "/data/library/music"
-PROFILES = {"Indian": os.environ["BEETSDIR_INDIAN"], "Western": os.environ["BEETSDIR_WESTERN"]}
+PROFILES = {
+    "Indian": os.environ["BEETSDIR_INDIAN"],
+    "Western": os.environ["BEETSDIR_WESTERN"],
+    "Classical": os.environ["BEETSDIR_CLASSICAL"],
+}
 BEETS_BASE = os.environ["BEETS_BASE"]
 KEEP_OVERLAY = os.environ["KEEP_OVERLAY"]
 STATE = os.path.join(os.environ["STATE_DIRECTORY"], "notified.json")
 PENDING = os.path.join(os.environ["STATE_DIRECTORY"], "pending.json")
 SETTLE = int(os.environ.get("SETTLE_SECONDS", "900"))
+# Aurral upgrades only files in its own folder, so lossy albums wait there for a lossless copy.
+LOSSY_HOLD = float(os.environ.get("LOSSY_HOLD_DAYS", "14")) * 86400
 
 AUDIO = (".flac", ".mp3", ".ogg", ".m4a", ".aac", ".opus", ".wav", ".wma", ".ape", ".wv")
+LOSSLESS = (".flac", ".wav", ".ape", ".wv")
 INDIAN = set(
     "hin hindi tam tamil mal malayalam tel telugu kan kannada urd urdu pan punjabi ben bengali"
     " mar marathi guj gujarati ori odia asm assamese bho bhojpuri raj rajasthani kok konkani tcy tulu".split()
@@ -43,7 +50,8 @@ def norm(name):
 def route(languages, genres, artist, folders):
     """Pick the library for an album; folders maps a library to its normalised artist folders.
 
-    >>> f = {"Indian": {"arrahman", "deepakdev"}, "Western": {"dido", "deepakdev"}, "Classical": {"mozart"}}
+    >>> f = {"Indian": {"arrahman", "deepakdev"}, "Western": {"dido", "deepakdev"}, "Classical": {"mozart"},
+    ...      "Indian classical": {"msubbulakshmi"}}
     >>> route({"hin"}, set(), "New Singer", f)
     'Indian'
     >>> route({"eng", "tamil"}, set(), "Dido", f)
@@ -61,14 +69,22 @@ def route(languages, genres, artist, folders):
     >>> route({"zxx"}, set(), "New Band", f) is None
     True
     >>> route({"hin"}, {"Hindustani Classical"}, "New Singer", f)
-    'Classical'
+    'Indian classical'
+    >>> route({"tam"}, {"Classical"}, "New Singer", f)
+    'Indian classical'
+    >>> route(set(), set(), "M. Subbulakshmi", f)
+    'Indian classical'
     >>> route(set(), set(), "Mozart", f)
+    'Classical'
+    >>> route({"eng"}, {"Classical", "Opera"}, "New Orchestra", f)
     'Classical'
     """
     languages = {v.strip().casefold() for v in languages}
     name = norm(artist)
-    if name in folders["Classical"] or any(re.search("classical|carnatic|hindustani", g, re.I) for g in genres):
-        return "Classical"
+    if name in folders["Indian classical"] or any(re.search("carnatic|hindustani", g, re.I) for g in genres):
+        return "Indian classical"
+    if name in folders["Classical"] or any(re.search("classical", g, re.I) for g in genres):
+        return "Indian classical" if languages & INDIAN else "Classical"
     if languages & INDIAN:
         return "Indian"
     homes = [lib for lib in ("Indian", "Western") if name in folders[lib]]
@@ -97,8 +113,12 @@ def artist_folders():
         path = os.path.join(MUSIC, *parts)
         return {norm(d) for d in os.listdir(path)} if os.path.isdir(path) else set()
 
-    classical = names("Classical", "Western") | names("Classical", "Carnatic") | names("Classical", "Hindustani")
-    return {"Indian": names("Indian"), "Western": names("Western"), "Classical": classical}
+    return {
+        "Indian": names("Indian"),
+        "Western": names("Western"),
+        "Classical": names("Classical", "Western"),
+        "Indian classical": names("Classical", "Carnatic") | names("Classical", "Hindustani"),
+    }
 
 
 def albums():
@@ -108,7 +128,9 @@ def albums():
 
 def settled(folder):
     stats = [os.stat(os.path.join(folder, n)) for n in os.listdir(folder)]
-    return all(time.time() - max(s.st_mtime, s.st_ctime) > SETTLE for s in stats)
+    newest = max((max(s.st_mtime, s.st_ctime) for s in stats), default=time.time())
+    lossy = any(n.lower().endswith(AUDIO) and not n.lower().endswith(LOSSLESS) for n in os.listdir(folder))
+    return time.time() - newest > (max(SETTLE, LOSSY_HOLD) if lossy else SETTLE)
 
 
 def process(folder):
@@ -132,8 +154,8 @@ def process(folder):
     library = route(languages, {g for t in tags for g in t.genres or []}, artist, artist_folders())
     if library is None:
         return "can't tell whether it is Indian or Western"
-    if library == "Classical":
-        return "classical, needs a manual import"
+    if library == "Indian classical":
+        return "Carnatic or Hindustani has no beets profile, needs a manual import"
 
     overlay = None
     spellings = Counter()

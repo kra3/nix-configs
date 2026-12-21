@@ -3,8 +3,8 @@
     "Bitwarden": {
       "id": "nngceckbapebfimnlniiiahkandclblb",
       "version": "2026.11.2",
-      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MPRsUP1j7nxc4YphQUNDc8tNOQy0Ydmi9kwxGz0g7OoGgdRF1S1KfQ0UHH8iNZkmyjqCjwmWUm3DtmBcweoO4LaylPUJ7YXnoS5zC-mH-xoJjkk03YHSlE742nYQyyxAMZSmuXOJz70Q5wgM3k8Y-tMwTWJWuIpig/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_1_0.crx",
-      "hash": "sha256-4jEqe2j1kV4TiN6NbpUsddLp/HahUcuWWJ9YTDMjJPI="
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MMeNTiHySzOxjSMp-OZp3Rn_sEKJQKVmrd3Gm2FWlwpH49lNa_1iBaQHRHSlpowtezBNa4IEc48YZVU_p0P3yB537A6vCUOGkQG8u5kCtpF8sPeo3aMLUwbDjtX18J6AMZSmuV3-i3zBZrUI5M-a8hgA6PoPwOVXw/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_2_0.crx",
+      "hash": "sha256-1qRWIrv8dIMds5dUNfT/51vdvz7dDHlFOwGGhmgZvOc="
     },
     "Catppuccin Mocha": {
       "id": "bkkmolkhemgaeaeggcmfbghljjjoofoh",
@@ -15,8 +15,8 @@
     "Claude": {
       "id": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
       "version": "1.0.121",
-      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOAqYXrRd8GqiJLzm1z94eWMxYugaSme6q1SZ2BNftBUmO89vTRMwt7NIK4IGPsMgPGkovOKeKu1eRg6vdTdFl_gDwCjk-CzWdu5ZWJ_JnwsfABnf8hGspHB8241LT0AMZSmuVFaH5an8YlssxyHfF0dMzcAd3SGw/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_117_0.crx",
-      "hash": "sha256-V2doYezkE61qX8BdLhWVX6atZYsMVd0UH3/YKLEv/QA="
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MOxK9Qm15twv1jutgL0FauJqbqFgM0PYgV_yCTsObQlnDGe-EFOmkNcMDCQ2ZaKWq_P1R9VNHk4GF_rmBO9cNgXkghVPg0YLkSrjgyzkYOJCb_Hc7S34lhTNgCJbEWYAMZSmuWiTuHfk93lTrWQy1IfBP0aCFKjtA/FCOEOABGFENEJGLBFFODGKKBKCDHCGFN_1_0_121_0.crx",
+      "hash": "sha256-/E3fBHrHrYT6tQJ4kl0EBpX6KAlneZdIOLm9Pyea028="
     },
     "Get cookies.txt LOCALLY": {
       "id": "cclelndahbckbenkjhflpdbgdldlbecc",

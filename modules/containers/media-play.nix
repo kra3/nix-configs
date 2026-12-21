@@ -285,6 +285,13 @@
             };
 
           }
+          // lib.optionalAttrs (config.virtualisation.quadlet.containers ? aurral) {
+            # The whole folder: Aurral can delete and recreate _flows, which would orphan a narrower mount.
+            "/data/library/music/_aurral" = {
+              hostPath = "/srv/media/library/aurral";
+              isReadOnly = true;
+            };
+          }
           // lib.optionalAttrs jellyfin {
             "/var/lib/jellyfin" = {
               hostPath = "/srv/appdata/media-play/jellyfin";

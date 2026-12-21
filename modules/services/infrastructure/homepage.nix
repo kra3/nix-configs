@@ -21,7 +21,12 @@
         ${lib.optionalString (quadlet ? sonarr)
           "HOMEPAGE_VAR_SONARR_KEY=${config.sops.placeholder."media.sonarr.api_key"}"
         }
-        HOMEPAGE_VAR_LIDARR_KEY=${config.sops.placeholder."media.lidarr.api_key"}
+        ${lib.optionalString (quadlet ? aurral)
+          "HOMEPAGE_VAR_AURRAL_KEY=${config.sops.placeholder."media.aurral.api_key"}"
+        }
+        ${lib.optionalString (quadlet ? lidarr)
+          "HOMEPAGE_VAR_LIDARR_KEY=${config.sops.placeholder."media.lidarr.api_key"}"
+        }
         HOMEPAGE_VAR_PROWLARR_KEY=${config.sops.placeholder."media.prowlarr.api_key"}
         ${lib.optionalString (config.virtualisation.quadlet.containers ? bazarr)
           "HOMEPAGE_VAR_BAZARR_KEY=${config.sops.placeholder."media.bazarr.api_key"}"
@@ -267,7 +272,34 @@
                     };
                   }
                 ]
-                ++ [
+                ++ lib.optionals (quadlet ? aurral) [
+                  {
+                    Aurral = {
+                      description = "Music management";
+                      icon = "aurral.png";
+                      href = "https://aurral.${domain}";
+                      siteMonitor = "https://aurral.${domain}";
+                      widget = {
+                        type = "customapi";
+                        url = "http://${ip.aurral}:3001/api/library/downloads/active";
+                        headers.X-Api-Key = "{{HOMEPAGE_VAR_AURRAL_KEY}}";
+                        mappings = [
+                          {
+                            field = "albums";
+                            label = "Albums downloading";
+                            format = "size";
+                          }
+                          {
+                            field = "tracks";
+                            label = "Tracks downloading";
+                            format = "size";
+                          }
+                        ];
+                      };
+                    };
+                  }
+                ]
+                ++ lib.optionals (quadlet ? lidarr) [
                   {
                     Lidarr = {
                       description = "Music management";
@@ -281,6 +313,8 @@
                       };
                     };
                   }
+                ]
+                ++ [
                   {
                     Slskd = {
                       description = "Soulseek client";

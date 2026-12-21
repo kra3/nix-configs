@@ -38,7 +38,7 @@ LAN 192.168.1.0/24
         |     ghostfolio, actualbudget                     (life zone)
         |-- br-media-mgmt (podman, 10.3.1.0/24)
         |     radarr, sonarr, prowlarr, sabnzbd, bazarr, lidarr, seerr,
-        |     bookshelf, audiobookshelf, maintainerr, unpackerr, recyclarr
+        |     bookshelf, audiobookshelf, maintainerr, unpackerr, recyclarr, aurral
         |-- br-home-auto (podman, 10.3.2.0/24, gw 10.3.2.1)
         |     home-assistant .10, otbr .11, matter-server .12,
         |     music-assistant .13
@@ -168,6 +168,7 @@ Unbound -> DoT upstreams (1.1.1.1:853 family, 9.9.9.11:853 quad9)
 | `fitness.${domain}` | `unix:/run/fitness/fitness.sock` (fitness, Authelia forward-auth) |
 | `vault.${domain}` | `10.3.0.5:8080` (vaultwarden, life zone) |
 | `radarr` / `sonarr` / `prowlarr` / `sabnzbd` / `bazarr` / `lidarr` / `seerr` / `bookshelf` / `audiobookshelf` / `maintainerr` `.${domain}` | `127.0.0.1:{7878,8989,9696,8080,6767,8686,5055,8787,13378,6246}` respectively |
+| `aurral.${domain}` | `10.3.1.52:3001` (own login plus Authelia OIDC) |
 | mosquitto stream proxy (`1883`) | `10.3.255.10:1883` (home-auto nspawn, via `services.nginx.streamConfig`) |
 
 ## Services and Ports
@@ -204,6 +205,7 @@ from LAN), node-exporter `9100`.
 radarr `7878`, sonarr `8989`, prowlarr `9696`, sabnzbd `8080`, bazarr `6767`,
 lidarr `8686`, seerr `5055`, bookshelf `8787`, audiobookshelf `13378`→80,
 maintainerr `6246`, unpackerr `5656` — all published to `127.0.0.1` only.
+aurral `3001` is bridge-only.
 lidarr's On Track Retag Custom Script reaches the host's
 `lidarr-beets-webhook` (port `8942`, `networking.firewall.interfaces.
 br-media-mgmt.allowedTCPPorts`) via `host.containers.internal`, same

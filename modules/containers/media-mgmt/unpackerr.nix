@@ -4,6 +4,7 @@
       config,
       flakeLib,
       flakeModules,
+      lib,
       ...
     }:
     let
@@ -14,6 +15,7 @@
       imports = [ flakeModules.nixos.services-media-acquisition-unpackerr ];
 
       sops.templates."media.unpackerr.env" = {
+        restartUnits = [ "unpackerr.service" ];
         owner = "root";
         group = "media";
         mode = "0440";
@@ -26,12 +28,14 @@
           UN_RADARR_0_API_KEY=${config.sops.placeholder."media.radarr.api_key"}
           UN_RADARR_0_PATHS_0=/data
           UN_RADARR_0_PROTOCOLS=torrent,TorrentDownloadProtocol
+          UN_WEBSERVER_METRICS=true
+          UN_WEBSERVER_LISTEN_ADDR=0.0.0.0:5656
+        ''
+        + lib.optionalString (config.virtualisation.quadlet.containers ? lidarr) ''
           UN_LIDARR_0_URL=http://lidarr:8686
           UN_LIDARR_0_API_KEY=${config.sops.placeholder."media.lidarr.api_key"}
           UN_LIDARR_0_PATHS_0=/data
           UN_LIDARR_0_PROTOCOLS=torrent,TorrentDownloadProtocol
-          UN_WEBSERVER_METRICS=true
-          UN_WEBSERVER_LISTEN_ADDR=0.0.0.0:5656
         '';
       };
 

@@ -339,7 +339,7 @@
               }
               {
                 "RF Bridge" = {
-                  description = "RF remotes & sensors";
+                  description = "RF remotes";
                   icon = "tasmota.png";
                   href = "http://192.168.1.32";
                 };

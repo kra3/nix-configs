@@ -96,7 +96,7 @@
             finnhub = "{{HOMEPAGE_VAR_FINNHUB_KEY}}";
           };
           layout = {
-            Everyday = {
+            "Watch & listen" = {
               style = "row";
               columns = 4;
             };
@@ -104,15 +104,17 @@
               style = "row";
               columns = 4;
             };
+            "Money & life" = {
+              style = "row";
+              columns = 4;
+            };
             "Media pipeline" = {
               style = "row";
               columns = 4;
-              initiallyCollapsed = true;
             };
             System = {
               style = "row";
               columns = 4;
-              initiallyCollapsed = true;
             };
           };
         };
@@ -158,7 +160,7 @@
 
         services = [
           {
-            Everyday =
+            "Watch & listen" =
               lib.optionals jellyfin [
                 {
                   Jellyfin = {
@@ -198,19 +200,6 @@
                   };
                 }
                 {
-                  Seerr = {
-                    description = "Media requests";
-                    icon = "overseerr.png";
-                    href = "https://seerr.${domain}";
-                    siteMonitor = "https://seerr.${domain}";
-                    widget = {
-                      type = "seerr";
-                      url = "http://${ip.seerr}:5055";
-                      key = "{{HOMEPAGE_VAR_SEERR_KEY}}";
-                    };
-                  };
-                }
-                {
                   Audiobookshelf = {
                     description = "Audiobook & podcast server";
                     icon = "audiobookshelf.png";
@@ -228,75 +217,57 @@
                   };
                 }
                 {
-                  "Home Assistant" = {
-                    description = "Home automation hub";
-                    icon = "home-assistant.png";
-                    href = "https://ha.${domain}";
-                    siteMonitor = "https://ha.${domain}";
+                  Seerr = {
+                    description = "Media requests";
+                    icon = "overseerr.png";
+                    href = "https://seerr.${domain}";
+                    siteMonitor = "https://seerr.${domain}";
                     widget = {
-                      type = "homeassistant";
-                      url = "http://127.0.0.1:8123";
-                      key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
-                      custom = [
-                        {
-                          template = "{{ states.person | selectattr('state', 'eq', 'home') | list | count }} / {{ states.person | list | count }}";
-                          label = "people home";
-                        }
-                        {
-                          template = "{{ states.light | selectattr('state', 'eq', 'on') | list | count }} / {{ states.light | list | count }}";
-                          label = "lights on";
-                        }
-                        {
-                          template = "{{ states('alarm_control_panel.vasudha_secure') | replace('_', ' ') | capitalize }}";
-                          label = "alarm";
-                        }
-                      ];
+                      type = "seerr";
+                      url = "http://${ip.seerr}:5055";
+                      key = "{{HOMEPAGE_VAR_SEERR_KEY}}";
                     };
                   };
                 }
                 {
-                  "Actual Budget" = {
-                    description = "Personal budgeting";
-                    icon = "actual-budget.png";
-                    href = "https://actualbudget.${domain}";
-                    siteMonitor = "https://actualbudget.${domain}";
-                  };
-                }
-                {
-                  Vaultwarden = {
-                    description = "Password manager";
-                    icon = "vaultwarden.png";
-                    href = "https://vault.${domain}";
-                    siteMonitor = "https://vault.${domain}/alive";
-                  };
-                }
-                {
-                  Ghostfolio = {
-                    description = "Investment portfolio tracking";
-                    icon = "ghostfolio.png";
-                    href = "https://ghostfolio.${domain}";
-                    siteMonitor = "https://ghostfolio.${domain}";
-                    widget = {
-                      type = "ghostfolio";
-                      url = "http://${ip.ghostfolio}:3333";
-                      key = "{{HOMEPAGE_VAR_GHOSTFOLIO_TOKEN}}";
-                    };
-                  };
-                }
-              ]
-              ++ lib.optionals (config.systemd.services ? fitness) [
-                {
-                  Fitness = {
-                    description = "Training and body log";
-                    icon = "mdi-dumbbell";
-                    href = "https://fitness.${domain}";
-                    siteMonitor = "https://fitness.${domain}/healthz";
+                  "Music Assistant" = {
+                    description = "Multi-room audio control";
+                    icon = "music-assistant.png";
+                    href = "https://ma.${domain}";
+                    siteMonitor = "https://ma.${domain}";
                   };
                 }
               ];
           }
           {
             Home = [
+              {
+                "Home Assistant" = {
+                  description = "Home automation hub";
+                  icon = "home-assistant.png";
+                  href = "https://ha.${domain}";
+                  siteMonitor = "https://ha.${domain}";
+                  widget = {
+                    type = "homeassistant";
+                    url = "http://127.0.0.1:8123";
+                    key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
+                    custom = [
+                      {
+                        template = "{{ states.person | selectattr('state', 'eq', 'home') | list | count }} / {{ states.person | list | count }}";
+                        label = "people home";
+                      }
+                      {
+                        template = "{{ states.light | selectattr('state', 'eq', 'on') | list | count }} / {{ states.light | list | count }}";
+                        label = "lights on";
+                      }
+                      {
+                        template = "{{ states('alarm_control_panel.vasudha_secure') | replace('_', ' ') | capitalize }}";
+                        label = "alarm";
+                      }
+                    ];
+                  };
+                };
+              }
               {
                 Frigate = {
                   description = "NVR & object detection";
@@ -317,14 +288,6 @@
                 };
               }
               {
-                "Music Assistant" = {
-                  description = "Multi-room audio control";
-                  icon = "music-assistant.png";
-                  href = "https://ma.${domain}";
-                  siteMonitor = "https://ma.${domain}";
-                };
-              }
-              {
                 "Zigbee2MQTT" = {
                   description = "Zigbee device bridge";
                   icon = "zigbee2mqtt.png";
@@ -337,6 +300,49 @@
                   description = "Sonoff 433 MHz bridge (Tasmota)";
                   icon = "tasmota.png";
                   href = "http://192.168.1.32";
+                };
+              }
+            ];
+          }
+          {
+            "Money & life" = [
+              {
+                "Actual Budget" = {
+                  description = "Personal budgeting";
+                  icon = "actual-budget.png";
+                  href = "https://actualbudget.${domain}";
+                  siteMonitor = "https://actualbudget.${domain}";
+                };
+              }
+              {
+                Ghostfolio = {
+                  description = "Investment portfolio tracking";
+                  icon = "ghostfolio.png";
+                  href = "https://ghostfolio.${domain}";
+                  siteMonitor = "https://ghostfolio.${domain}";
+                  widget = {
+                    type = "ghostfolio";
+                    url = "http://${ip.ghostfolio}:3333";
+                    key = "{{HOMEPAGE_VAR_GHOSTFOLIO_TOKEN}}";
+                  };
+                };
+              }
+              {
+                Vaultwarden = {
+                  description = "Password manager";
+                  icon = "vaultwarden.png";
+                  href = "https://vault.${domain}";
+                  siteMonitor = "https://vault.${domain}/alive";
+                };
+              }
+            ]
+            ++ lib.optionals (config.systemd.services ? fitness) [
+              {
+                Fitness = {
+                  description = "Training and body log";
+                  icon = "mdi-dumbbell";
+                  href = "https://fitness.${domain}";
+                  siteMonitor = "https://fitness.${domain}/healthz";
                 };
               }
             ];

@@ -22,7 +22,16 @@
     Prometheus: "targets down",
     Grafana: "alerts triggered",
   };
+  const BRAND = { Jellyfin: "#AA5CC3", Navidrome: "#2F80ED", Audiobookshelf: "#E9A23B", Seerr: "#8B5CF6", "Music Assistant": "#03A9F4", "Home Assistant": "#18BCF2", Frigate: "#3B82F6", Zigbee2MQTT: "#FFC135", "RF Bridge": "#10B981", "Actual Budget": "#8719E0", Ghostfolio: "#36CFCC", Vaultwarden: "#175DDC", Fitness: "#F97316" };
+  const SLOT = { "Watch & listen": "m1", Home: "m2", "Money & life": "m3", "Media pipeline": "r1", System: "r2" };
   const autoOpened = new WeakSet();
+  const sized = new WeakSet();
+  const ro = new ResizeObserver((entries) => {
+    for (const e of entries) e.target.style.setProperty("--hp-rows", Math.ceil((e.target.getBoundingClientRect().height + 20) / 4));
+  });
+  const tro = new ResizeObserver((entries) => {
+    for (const e of entries) e.target.style.setProperty("--hp-span", Math.ceil((e.target.getBoundingClientRect().height + 10) / 4));
+  });
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const stat = (li, label) => {
@@ -50,7 +59,6 @@
     return null;
   };
 
-  const greeting = (h) => (h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening");
   const tone = (pct) => (pct >= 90 ? "down" : pct >= 75 ? "warn" : "ok");
 
   const rings = () =>
@@ -78,13 +86,33 @@
     const anchor = document.getElementById("information-widgets");
     if (anchor && !hero.isConnected) anchor.before(hero);
 
+    for (const group of document.querySelectorAll(".services-group")) {
+      const groupName = group.querySelector(".service-group-name")?.firstChild?.textContent.trim();
+      if (!groupName) continue;
+      setIf(group, "hpCompact", COMPACT.includes(groupName) ? "" : null);
+      setIf(group, "hpSlot", SLOT[groupName] ?? null);
+      if (!sized.has(group)) {
+        sized.add(group);
+        ro.observe(group);
+      }
+    }
+
     const problems = [];
     const live = [];
     let monitored = 0;
     let pending = 0;
+    const tc = document.querySelector('meta[name="theme-color"]');
+    const bg = getComputedStyle(document.body).backgroundColor;
+    if (tc && tc.content !== bg) tc.content = bg;
     for (const li of document.querySelectorAll("li.service")) {
       const name = li.dataset.name;
-      setIf(li, "hpFeature", li.querySelectorAll(".service-block").length >= 3 ? "" : null);
+      if (li.querySelectorAll(".service-block").length >= 3 && !li.closest("[data-hp-compact]")) li.dataset.hpFeature = "";
+      if (BRAND[name] && !li.style.getPropertyValue("--brand")) li.style.setProperty("--brand", BRAND[name]);
+      if (!sized.has(li)) {
+        sized.add(li);
+        tro.observe(li);
+      }
+      for (const row of li.querySelectorAll(".service-card > div:not(.service-title, .service-container) div")) setIf(row, "hpEmpty", row.textContent.trim() === "-" ? "" : null);
       const what = LIVE[name]?.(li) || null;
       setIf(li, "hpLive", what ? "" : null);
       const nameEl = li.querySelector(".service-name");
@@ -134,10 +162,10 @@
 
     const now = new Date();
     const html =
-      `<div class="hp-hero-main"><div class="hp-hero-greet">${greeting(now.getHours())}</div>` +
+      `<div class="hp-hero-main">` +
       `<div class="hp-hero-time">${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</div>` +
       `<div class="hp-hero-date">${now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</div>` +
-      `<button class="hp-hero-fact" type="button"><b>${esc(lead)}</b>${facts.length ? `<span> · ${esc(facts.join(" · "))}</span>` : ""}</button></div>` +
+      `<button class="hp-hero-fact" type="button"><b>${esc(lead)}</b>${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</button></div>` +
       `<div class="hp-rings">${rings()}</div>`;
     if (html !== heroHtml) {
       heroHtml = html;
@@ -148,8 +176,6 @@
     for (const group of document.querySelectorAll(".services-group")) {
       const heading = group.querySelector(".service-group-name");
       if (!heading) continue;
-      const name = heading.firstChild?.textContent.trim();
-      setIf(group, "hpCompact", COMPACT.includes(name) ? "" : null);
       const tiles = [...group.querySelectorAll("li.service[data-hp-state]")];
       const down = tiles.filter((li) => li.dataset.hpState === "down").length;
       const warn = tiles.filter((li) => li.dataset.hpState === "warn").length;

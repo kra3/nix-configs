@@ -1,68 +1,5 @@
-diff --git a/custom_components/plejd/plejd_entity.py b/custom_components/plejd/plejd_entity.py
-index 89d07ed..e0c64fd 100644
---- a/custom_components/plejd/plejd_entity.py
-+++ b/custom_components/plejd/plejd_entity.py
-@@ -1,5 +1,7 @@
- """Plejd entity helpers."""
- 
-+import logging
-+
- from homeassistant.core import callback, HomeAssistant
- from homeassistant.helpers.entity import Entity
- from homeassistant.helpers import device_registry as dr
-@@ -8,6 +10,8 @@ from homeassistant.const import EntityCategory
- from .const import DOMAIN, MANUFACTURER
- from .plejd_site import dt
- 
-+_LOGGER = logging.getLogger(__name__)
-+
- 
- def device_info(hass: HomeAssistant, device: dt.PlejdDevice, config_entry_id: str):
-     info = {
-@@ -128,3 +132,41 @@ def register_unknown_device(
-         config_entry_id=config_entry_id,
-         **device_info(hass, device, config_entry_id),
-     )
-+
-+
-+@callback
-+def migrate_device_registry(
-+    hass: HomeAssistant, devices: list[dt.PlejdDevice], config_entry_id: str
-+):
-+    """Make sure the Bluetooth connection belongs to the primary device.
-+
-+    Earlier versions attached the Bluetooth connection of a multi-output unit
-+    (DIM-02, REL-02, ...) to whichever output happened to carry the
-+    diagnostic entities. The connection is now always registered on the
-+    primary output's device, and Home Assistant refuses to register the same
-+    connection twice within one config entry. Move it before the platforms
-+    try to register their devices, instead of failing the whole setup.
-+    """
-+    registry = dr.async_get(hass)
-+    for device in devices:
-+        if not getattr(device, "is_primary", False):
-+            continue
-+        if not (ble_mac := getattr(device, "ble_mac", None)):
-+            continue
-+        connection = (dr.CONNECTION_BLUETOOTH, ble_mac)
-+        owner = registry.async_get_device(connections={connection})
-+        if owner is None:
-+            continue
-+        if (DOMAIN, device.device_identifier) in owner.identifiers:
-+            continue
-+        if config_entry_id not in owner.config_entries:
-+            continue
-+        _LOGGER.info(
-+            "Moving Bluetooth connection %s from device '%s' to the primary device '%s'",
-+            ble_mac,
-+            owner.name_by_user or owner.name,
-+            device.name,
-+        )
-+        registry.async_update_device(
-+            owner.id, new_connections=owner.connections - {connection}
-+        )
 diff --git a/custom_components/plejd/plejd_site.py b/custom_components/plejd/plejd_site.py
-index 6952b36..6892586 100644
+index 54ed7e3..9036689 100644
 --- a/custom_components/plejd/plejd_site.py
 +++ b/custom_components/plejd/plejd_site.py
 @@ -1,5 +1,6 @@
@@ -81,15 +18,7 @@ index 6952b36..6892586 100644
  from homeassistant.helpers.event import async_track_time_interval
  from homeassistant.helpers.storage import Store
  
-@@ -22,13 +23,18 @@ from pyplejd import (
- )
- 
- from .const import DOMAIN
--from .plejd_entity import register_unknown_device
-+from .plejd_entity import register_unknown_device, migrate_device_registry
- 
- _LOGGER = logging.getLogger(__name__)
- 
+@@ -29,6 +30,11 @@ _LOGGER = logging.getLogger(__name__)
  SITE_DATA_STORE_KEY = "plejd_site_data"
  SITE_DATA_STORE_VERSION = 1
  
@@ -111,38 +40,16 @@ index 6952b36..6892586 100644
      def register_platform_add_device_callback(
          self,
          callback: Callable[[dt.PlejdDevice, "PlejdSite"], None],
-@@ -88,7 +97,9 @@ class PlejdSite:
+@@ -88,7 +97,7 @@ class PlejdSite:
          self.devices = self.manager.devices
  
      async def start(self) -> None:
 -        """Setup and connect to plejd site."""
 +        """Register devices with the platforms and connect to the mesh."""
-+        migrate_device_registry(self.hass, self.devices, self.config_entry.entry_id)
-+
          registered_hw = set()
  
          for device in self.devices:
-@@ -97,9 +108,16 @@ class PlejdSite:
-                     adder(device, self)
-             else:
-                 if device.outputType:
--                    register_unknown_device(
--                        self.hass, device, self.config_entry.entry_id
--                    )
-+                    try:
-+                        register_unknown_device(
-+                            self.hass, device, self.config_entry.entry_id
-+                        )
-+                    except Exception as err:  # noqa: BLE001 - never block setup
-+                        _LOGGER.warning(
-+                            "Could not register Plejd device %s in the device registry: %s",
-+                            device.name,
-+                            err,
-+                        )
-             if device.is_primary and device.hw and device.hw not in registered_hw:
-                 if adders := self.add_device_callbacks.get("HW"):
-                     for adder in adders:
-@@ -156,13 +174,17 @@ class PlejdSite:
+@@ -157,13 +166,17 @@ class PlejdSite:
  
          self.started = True
  
@@ -161,7 +68,7 @@ index 6952b36..6892586 100644
          if not (site_data_cache := await self.store.async_load()) or not isinstance(
              site_data_cache, dict
          ):
-@@ -180,11 +202,13 @@ class PlejdSite:
+@@ -181,11 +194,13 @@ class PlejdSite:
          self.hass.config_entries.async_update_entry(self.config_entry, data=data)
          await self.manager.set_blacklist(self.blacklist)
  
@@ -177,7 +84,7 @@ index 6952b36..6892586 100644
  
      def _discovered(
          self, service_info: BluetoothServiceInfoBleak, *_, connect: bool = True
-@@ -193,15 +217,45 @@ class PlejdSite:
+@@ -194,15 +209,45 @@ class PlejdSite:
          new_device = self.manager.add_mesh_device(
              service_info.device, service_info.rssi
          )

@@ -2,10 +2,10 @@
   "integrations": {
     "adaptive_lighting": {
       "repo": "basnijholt/adaptive-lighting",
-      "version": "v1.34.1",
+      "version": "v1.35.1",
       "kind": "tree",
       "subpath": "custom_components/adaptive_lighting",
-      "hash": "sha256-nQI6LDPK8BWzm+3Id6SPdfWhIniSgSTZBj2oHGgpVq0="
+      "hash": "sha256-OF/Cb9Z1ehReZToZDOyNdz4lBAEHhDNkJKWCh1WFoGk="
     },
     "alarmo": {
       "repo": "nielsfaber/alarmo",
@@ -58,15 +58,15 @@
     },
     "plejd": {
       "repo": "thomasloven/hass-plejd",
-      "version": "v0.22.2",
+      "version": "v0.22.4",
       "kind": "tree",
       "subpath": "custom_components/plejd",
       "patches": [
         {
-          "path": "patches/plejd-reconnect-registry.patch"
+          "path": "patches/plejd-reconnect.patch"
         }
       ],
-      "hash": "sha256-AYVLwucgPGECEA2MYkKtLAnFn0gSwz8NW7xgdqNdCbg=",
+      "hash": "sha256-34MG0N5QFeGPVif3dunrQo+rS2AlKsoUo4b0WNv0BW8=",
       "requirements": [
         "pyplejd @ https://github.com/thomasloven/pyplejd/archive/b6c48640425f89f9d58fffc0b775650288c38924.zip",
         "pydantic"
@@ -121,11 +121,11 @@
   "frontend": {
     "advanced-camera-card": {
       "repo": "dermotduffy/advanced-camera-card",
-      "version": "v8.2.0",
+      "version": "v8.3.0",
       "kind": "zip",
       "asset": "advanced-camera-card.zip",
       "subpath": "dist",
-      "hash": "sha256-LxeGEaEi1HZPabh7gRU8WtAipjzHQvKaVFxSIX6bueA="
+      "hash": "sha256-Vv4oKUKrMzqX54bxFQOqM6qNfc9OzwE0/LKcUt5GnZI="
     },
     "alarmo-card": {
       "repo": "nielsfaber/alarmo-card",
@@ -136,10 +136,10 @@
     },
     "apexcharts-card": {
       "repo": "RomRider/apexcharts-card",
-      "version": "v2.4.0",
+      "version": "v2.5.1",
       "kind": "file",
       "asset": "apexcharts-card.js",
-      "hash": "sha256-Xe2xAp0FdYcFBOWXUuWo5N3HzQDsW/qCnPWyg97r2xs="
+      "hash": "sha256-YcUMtwCKHRpuU1lZl550VlPyaaIaNzMcgjvJHRrN4oE="
     },
     "card-mod": {
       "repo": "thomasloven/lovelace-card-mod",

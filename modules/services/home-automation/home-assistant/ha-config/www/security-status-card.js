@@ -101,7 +101,7 @@ function secModel(states, areaOf, now, cfg) {
   if ((warns.length || blind) && tone !== "bad") tone = "warn";
   const seen = (armed || astate === "triggered") && lastSeen(states, cfg.snapshots, now, Date.parse(states["sensor.ha_started"]?.state));
   const pets = cfg.pets && states[cfg.pets] ? { id: cfg.pets, on: states[cfg.pets].state === "on" } : null;
-  return { lock, seen, tone, pets, title, sub, icon: aicon, alarm: alarm ? alarm.entity_id : "", astate, armed, open, unlocked, dead, people, warns, camStat, blind: blind ? camStat.off : [], now };
+  return { lock, seen, tone, pets, title, sub, icon: aicon, alarm: alarm ? alarm.entity_id : "", astate, armMode: alarm?.attributes.arm_mode, armed, open, unlocked, dead, people, warns, camStat, blind: blind ? camStat.off : [], now };
 }
 
 const LOCK = {
@@ -134,7 +134,7 @@ function secHtml(m, showDead, confirm) {
   ].join("");
   const deadRow = showDead && m.dead.length ? `<div class="dead">${m.dead.map((d) => `<button class="link" data-act="more" data-id="${esc(d.id)}">${esc(d.name)}</button>`).join("")}</div>` : "";
   const arm = m.alarm || m.lock
-    ? `<div class="arm">${lockHtml(m.lock, confirm)}${m.pets ? `<button class="btn${m.pets.on ? " on" : ""}" data-act="pets" aria-pressed="${m.pets.on}"><ha-icon icon="mdi:paw${m.pets.on ? "" : "-outline"}"></ha-icon>Pets</button>` : ""}${m.alarm ? `<button class="btn on" data-act="alarm"><ha-icon icon="${m.icon}"></ha-icon>${m.astate === "disarmed" ? "Arm" : "Disarm"}</button>` : ""}</div>`
+    ? `<div class="arm">${lockHtml(m.lock, confirm)}${m.pets ? `<button class="btn${m.pets.on ? " on" : ""}" data-act="pets" aria-pressed="${m.pets.on}"><ha-icon icon="mdi:paw${m.pets.on ? "" : "-outline"}"></ha-icon>Pets</button>` : ""}${["pending", "triggered"].includes(m.astate) && m.armMode ? `<button class="btn" data-act="false"><ha-icon icon="mdi:bell-off"></ha-icon>False alarm</button>` : ""}${m.alarm ? `<button class="btn on" data-act="alarm"><ha-icon icon="${m.icon}"></ha-icon>${m.astate === "disarmed" ? "Arm" : "Disarm"}</button>` : ""}</div>`
     : "";
   const shot = m.seen ? `<button class="shot" data-act="shot" aria-label="Last seen snapshot"></button>` : "";
   const seenSub = m.seen ? `<div class="sub">Last seen ${esc(seenText(m.seen.at, m.now))} · ${esc(m.seen.name)}</div>` : "";
@@ -248,6 +248,7 @@ class SecurityStatusCard extends HTMLElement {
     if (act === "shot") return this._moreInfo(m.seen.id);
     if (act === "lock") return this._lockTap(m.lock);
     if (act === "pets") return this._hass.callService("input_boolean", "toggle", { entity_id: m.pets.id });
+    if (act === "false") return this._openAlarmo(m.alarm, [], m.armMode.replace("armed_", "").replace("custom_bypass", "custom"));
     if (act === "alarm") return this._openAlarmo(m.alarm, m.astate === "disarmed" ? m.open : []);
   }
 
@@ -266,7 +267,7 @@ class SecurityStatusCard extends HTMLElement {
     this._render();
   }
 
-  async _openAlarmo(entity, open = []) {
+  async _openAlarmo(entity, open = [], rearm = "") {
     if (this._overlay) return;
     if (!document.getElementById("ssc-style")) {
       const st = document.createElement("style");
@@ -286,7 +287,27 @@ class SecurityStatusCard extends HTMLElement {
       document.head.appendChild(st);
     }
     let card;
-    if (open.length) {
+    if (rearm) {
+      card = document.createElement("div");
+      card.className = "ssc-force";
+      card.innerHTML = `<h3>False alarm?</h3><p>Disarms, then re-arms ${esc(rearm)}. Open sensors will be bypassed.</p><input type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="err"></div><button>Silence and re-arm</button>`;
+      card.querySelector("button").addEventListener("click", async () => {
+        const code = card.querySelector("input").value;
+        const state = () => this._hass.states[entity].state;
+        const settle = () => new Promise((r) => setTimeout(r, 2000));
+        try {
+          await this._hass.callService("alarm_control_panel", "alarm_disarm", { entity_id: entity, code });
+          await settle();
+          if (state() !== "disarmed") throw new Error("Not disarmed. Check the PIN.");
+          await this._hass.callService("alarmo", "arm", { entity_id: entity, mode: rearm, force: true, skip_delay: true, code });
+          await settle();
+          if (state() === "disarmed") throw new Error("Disarmed, but it did not re-arm.");
+          this._overlay.querySelector(".ssc-close").click();
+        } catch (err) {
+          card.querySelector(".err").textContent = err.message || "Could not re-arm";
+        }
+      });
+    } else if (open.length) {
       card = document.createElement("div");
       card.className = "ssc-force";
       card.innerHTML = `<h3>Arm with sensors open?</h3><p>${open.map((o) => esc(o.name)).join(", ")} will be bypassed.</p><input type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="err"></div><div class="row"><button data-mode="night">Night</button>${this._model?.pets?.on ? `<button data-mode="custom">Away 🐾</button>` : `<button data-mode="away">Away</button>`}<button data-mode="vacation">Vacation</button></div>`;
@@ -325,7 +346,7 @@ class SecurityStatusCard extends HTMLElement {
     document.addEventListener("keydown", onKey);
     document.body.appendChild(ov);
     this._overlay = ov;
-    this._popupCard = open.length ? null : card;
+    this._popupCard = open.length || rearm ? null : card;
   }
 }
 

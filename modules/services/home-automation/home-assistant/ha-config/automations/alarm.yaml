@@ -306,7 +306,7 @@
         Everyone left — {{ 'alarm stays armed' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else "won't auto-arm" }}, still open:
         {{ open_names }}.
         {{ '' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else force_hint }}
-        {{ 'It is force-armed after 10 min.' if is_state('alarm_control_panel.vasudha_secure', 'disarmed') else '' }}
+        {{ 'It is force-armed after 10 min.' if is_state('alarm_control_panel.vasudha_secure', 'disarmed') and is_state('input_boolean.party_mode', 'off') else '' }}
   - action: timer.start
     target:
       entity_id: timer.alarm_arm_escalation
@@ -315,10 +315,10 @@
 - id: alarm_disarmed_empty_house
   alias: "Security: arm when disarmed with nobody home"
   description: >-
-    Nobody home and the alarm disarmed, both for 10 min, for example after a
-    re-arm that open sensors refused: force-arms vacation, or pets while Pets
-    visiting is on, sends a critical alert and, if still disarmed, starts the
-    escalation timer. Not during party mode.
+    Nobody home, no room presence and the alarm disarmed, all for 10 min, for
+    example after a re-arm that open sensors refused: force-arms vacation, or
+    pets while Pets visiting is on, with a critical alert. Tries once per
+    disarm; a failure starts the escalation timer. Not during party mode.
   triggers:
   # Polled so it also works after a restart; 10 min clears the 5 min everyone-left confirm.
   - trigger: time_pattern
@@ -328,43 +328,34 @@
     entity_id: alarm_control_panel.vasudha_secure
     state: disarmed
     for: "00:10:00"
-  - condition: numeric_state
+  - condition: state
     entity_id: zone.home
-    below: 1
-  - condition: template
-    value_template: "{{ now() - states.zone.home.last_changed >= timedelta(minutes=10) }}"
+    state: "0"
+    for: "00:10:00"
+  # Guards against both phones dropping off while someone is inside.
+  - condition: state
+    entity_id:
+    - binary_sensor.room_presence_kitchen
+    - binary_sensor.room_presence_dining
+    - binary_sensor.room_presence_living
+    - binary_sensor.room_presence_office
+    - binary_sensor.room_presence_hall
+    state: "off"
+    for: "00:10:00"
   - condition: state
     entity_id: input_boolean.party_mode
     state: "off"
-  # A failed arm is retried only after the escalation timer has run out.
-  - condition: state
-    entity_id: timer.alarm_arm_escalation
-    state: idle
+  - condition: template
+    value_template: >-
+      {{ this.attributes.last_triggered is none
+         or (this.attributes.last_triggered | as_datetime) < states.alarm_control_panel.vasudha_secure.last_changed }}
   actions:
-  - action: alarmo.arm
+  - action: script.alarm_force_arm
     data:
-      entity_id: alarm_control_panel.vasudha_secure
       mode: "{{ 'custom' if is_state('input_boolean.pets_visiting', 'on') else 'vacation' }}"
-      force: true
-      skip_delay: true
-      code: !secret alarm_code
-    continue_on_error: true
-  - delay: "00:00:05"
-  - action: script.notify
-    data:
-      title: "{{ 'Alarm NOT armed' if is_state('alarm_control_panel.vasudha_secure', 'disarmed') else 'Alarm re-armed' }}"
-      message: >-
-        Nobody home and the alarm was disarmed. Now {{ states('alarm_control_panel.vasudha_secure') }};
-        open: {{ state_attr('binary_sensor.house_exits_open_status', 'open_names') or 'nothing' }}.
+      title: Alarm armed
+      message: Nobody home and the alarm was disarmed.
       critical: true
-  - if:
-    - condition: state
-      entity_id: alarm_control_panel.vasudha_secure
-      state: disarmed
-    then:
-    - action: timer.start
-      target:
-        entity_id: timer.alarm_arm_escalation
   mode: single
   max_exceeded: silent
 

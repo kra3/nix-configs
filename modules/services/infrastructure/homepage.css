@@ -320,6 +320,15 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 }
 .services-group[data-hp-compact] .services-list { grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; margin-top: 6px !important; }
 .services-group[data-hp-compact] .service + .service { border-top: 1px solid var(--bt-divider); }
+.services-group[data-hp-compact] .service[data-hp-stage]::before {
+  content: attr(data-hp-stage);
+  display: block;
+  padding: 12px 2px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bt-text-2);
+}
+.services-group[data-hp-compact] .service[data-hp-stage]:first-child::before { padding-top: 2px; }
 .services-group[data-hp-compact] .service-card {
   flex-direction: row;
   align-items: center;
@@ -353,6 +362,17 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 .services-group[data-hp-compact] .service-block > :last-child { margin: 0; }
 .services-group[data-hp-compact] .service-block > :last-child::first-letter { text-transform: none; }
 
+#hp-hero, #information-widgets { order: -2; }
+#bookmarks { order: -1; margin-top: 8px !important; margin-bottom: 0 !important; }
+#bookmarks .bookmark-group-name { font-size: 11px !important; font-weight: 600 !important; letter-spacing: .1em; text-transform: uppercase; color: var(--bt-text-2) !important; }
+#bookmarks ul { display: flex; flex-wrap: wrap; gap: 8px; }
+#bookmarks li a { display: flex; align-items: center; border: 1px solid var(--bt-border); border-radius: 999px; background: var(--bt-card); box-shadow: var(--bt-shadow); transition: border-color 150ms ease-out; }
+#bookmarks li a:hover { border-color: color-mix(in srgb, var(--bt-primary) 45%, var(--bt-border)); }
+#bookmarks li a:focus-visible { outline: 2px solid var(--bt-primary); outline-offset: 2px; }
+#bookmarks .bookmark-icon { width: auto !important; padding-left: 12px; background: none !important; }
+#bookmarks .bookmark-name { padding: 6px 4px 6px 8px !important; font-size: 13px !important; font-weight: 600; color: var(--bt-text); }
+#bookmarks .bookmark-description { padding: 6px 14px 6px 4px !important; font-size: 12px !important; color: var(--bt-text-2) !important; }
+
 @media (min-width: 1100px) {
   #layout-groups {
     display: grid !important;
@@ -362,7 +382,7 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
     align-items: start;
     column-gap: 24px;
   }
-  .services-group { grid-column: 1; grid-row-end: span var(--hp-rows, 60); margin-bottom: 0; }
+  .services-group { grid-column: 1; grid-row-end: span var(--hp-span, 60); margin-bottom: 0; }
   .services-group[data-hp-compact] { grid-column: 2; }
 }
 @media (max-width: 819px) {

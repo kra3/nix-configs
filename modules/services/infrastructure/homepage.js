@@ -23,14 +23,12 @@
     Grafana: "alerts triggered",
   };
   const BRAND = { Jellyfin: "#AA5CC3", Navidrome: "#2F80ED", Audiobookshelf: "#E9A23B", Seerr: "#8B5CF6", "Music Assistant": "#03A9F4", "Home Assistant": "#18BCF2", Frigate: "#3B82F6", Zigbee2MQTT: "#FFC135", "RF Bridge": "#10B981", "Actual Budget": "#8719E0", Ghostfolio: "#36CFCC", Vaultwarden: "#175DDC", Fitness: "#F97316" };
+  const STAGE = { Prowlarr: "Find", Radarr: "Manage", SABnzbd: "Download", Maintainerr: "Clean up" };
   const SLOT = { "Watch & listen": "m1", Home: "m2", "Money & life": "m3", "Media pipeline": "r1", System: "r2" };
   const autoOpened = new WeakSet();
   const sized = new WeakSet();
   const ro = new ResizeObserver((entries) => {
-    for (const e of entries) e.target.style.setProperty("--hp-rows", Math.ceil((e.target.getBoundingClientRect().height + 20) / 4));
-  });
-  const tro = new ResizeObserver((entries) => {
-    for (const e of entries) e.target.style.setProperty("--hp-span", Math.ceil((e.target.getBoundingClientRect().height + 10) / 4));
+    for (const { target: t } of entries) t.style.setProperty("--hp-span", Math.ceil((t.getBoundingClientRect().height + (t.matches("li") ? 10 : 20)) / 4));
   });
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -108,9 +106,10 @@
       const name = li.dataset.name;
       if (li.querySelectorAll(".service-block").length >= 3 && !li.closest("[data-hp-compact]")) li.dataset.hpFeature = "";
       if (BRAND[name] && !li.style.getPropertyValue("--brand")) li.style.setProperty("--brand", BRAND[name]);
+      setIf(li, "hpStage", STAGE[name] ?? null);
       if (!sized.has(li)) {
         sized.add(li);
-        tro.observe(li);
+        ro.observe(li);
       }
       for (const row of li.querySelectorAll(".service-card > div:not(.service-title, .service-container) div")) setIf(row, "hpEmpty", row.textContent.trim() === "-" ? "" : null);
       const what = LIVE[name]?.(li) || null;

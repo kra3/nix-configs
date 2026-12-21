@@ -83,6 +83,22 @@
         customCSS = builtins.readFile ./homepage.css;
         customJS = builtins.readFile ./homepage.js;
 
+        bookmarks = [
+          {
+            "Device setup" = [
+              {
+                "iOS DNS profile" = [
+                  {
+                    href = "https://dns.${domain}/home-dns.mobileconfig";
+                    icon = "mdi-apple";
+                    description = "Encrypted DNS on home Wi-Fi (open in Safari)";
+                  }
+                ];
+              }
+            ];
+          }
+        ];
+
         settings = {
           title = "sutala";
           theme = "dark";
@@ -350,6 +366,19 @@
           {
             "Media pipeline" = [
               {
+                Prowlarr = {
+                  description = "Indexer management";
+                  icon = "prowlarr.png";
+                  href = "https://prowlarr.${domain}";
+                  siteMonitor = "https://prowlarr.${domain}";
+                  widget = {
+                    type = "prowlarr";
+                    url = "http://${ip.prowlarr}:9696";
+                    key = "{{HOMEPAGE_VAR_PROWLARR_KEY}}";
+                  };
+                };
+              }
+              {
                 # No dedicated Homepage widget for AIOStreams yet, plain link.
                 AIOStreams = {
                   description = "Stremio streaming addon";
@@ -382,6 +411,8 @@
                   };
                 };
               }
+            ]
+            ++ lib.optionals (quadlet ? radarr && quadlet ? sonarr) [
               {
                 Sonarr = {
                   description = "TV show management";
@@ -392,6 +423,36 @@
                     type = "sonarr";
                     url = "http://${ip.sonarr}:8989";
                     key = "{{HOMEPAGE_VAR_SONARR_KEY}}";
+                  };
+                };
+              }
+            ]
+            ++ lib.optionals (quadlet ? lidarr) [
+              {
+                Lidarr = {
+                  description = "Music management";
+                  icon = "lidarr.png";
+                  href = "https://lidarr.${domain}";
+                  siteMonitor = "https://lidarr.${domain}";
+                  widget = {
+                    type = "lidarr";
+                    url = "http://${ip.lidarr}:8686";
+                    key = "{{HOMEPAGE_VAR_LIDARR_KEY}}";
+                  };
+                };
+              }
+            ]
+            ++ lib.optionals (config.virtualisation.quadlet.containers ? bazarr) [
+              {
+                Bazarr = {
+                  description = "Subtitle management";
+                  icon = "bazarr.png";
+                  href = "https://bazarr.${domain}";
+                  siteMonitor = "https://bazarr.${domain}";
+                  widget = {
+                    type = "bazarr";
+                    url = "http://${ip.bazarr}:6767";
+                    key = "{{HOMEPAGE_VAR_BAZARR_KEY}}";
                   };
                 };
               }
@@ -423,49 +484,17 @@
                 };
               }
             ]
-            ++ lib.optionals (quadlet ? lidarr) [
-              {
-                Lidarr = {
-                  description = "Music management";
-                  icon = "lidarr.png";
-                  href = "https://lidarr.${domain}";
-                  siteMonitor = "https://lidarr.${domain}";
-                  widget = {
-                    type = "lidarr";
-                    url = "http://${ip.lidarr}:8686";
-                    key = "{{HOMEPAGE_VAR_LIDARR_KEY}}";
-                  };
-                };
-              }
-            ]
             ++ [
               {
-                Slskd = {
-                  description = "Soulseek client";
-                  icon = "slskd.png";
-                  href = "https://slskd.${domain}";
-                  siteMonitor = "https://slskd.${domain}";
+                Bookshelf = {
+                  description = "Book tracking";
+                  icon = "mdi-book-open-page-variant";
+                  href = "https://bookshelf.${domain}";
+                  siteMonitor = "https://bookshelf.${domain}";
                   widget = {
-                    type = "slskd";
-                    url = "http://${ip.slskd}:5030";
-                    key = "{{HOMEPAGE_VAR_SLSKD_KEY}}";
-                    fields = [
-                      "downloads"
-                      "uploads"
-                    ];
-                  };
-                };
-              }
-              {
-                Prowlarr = {
-                  description = "Indexer management";
-                  icon = "prowlarr.png";
-                  href = "https://prowlarr.${domain}";
-                  siteMonitor = "https://prowlarr.${domain}";
-                  widget = {
-                    type = "prowlarr";
-                    url = "http://${ip.prowlarr}:9696";
-                    key = "{{HOMEPAGE_VAR_PROWLARR_KEY}}";
+                    type = "readarr";
+                    url = "http://${ip.bookshelf}:8787";
+                    key = "{{HOMEPAGE_VAR_BOOKSHELF_KEY}}";
                   };
                 };
               }
@@ -483,15 +512,19 @@
                 };
               }
               {
-                Bookshelf = {
-                  description = "Book tracking";
-                  icon = "mdi-book-open-page-variant";
-                  href = "https://bookshelf.${domain}";
-                  siteMonitor = "https://bookshelf.${domain}";
+                Slskd = {
+                  description = "Soulseek client";
+                  icon = "slskd.png";
+                  href = "https://slskd.${domain}";
+                  siteMonitor = "https://slskd.${domain}";
                   widget = {
-                    type = "readarr";
-                    url = "http://${ip.bookshelf}:8787";
-                    key = "{{HOMEPAGE_VAR_BOOKSHELF_KEY}}";
+                    type = "slskd";
+                    url = "http://${ip.slskd}:5030";
+                    key = "{{HOMEPAGE_VAR_SLSKD_KEY}}";
+                    fields = [
+                      "downloads"
+                      "uploads"
+                    ];
                   };
                 };
               }
@@ -503,21 +536,6 @@
                   icon = "maintainerr.png";
                   href = "https://maintainerr.${domain}";
                   siteMonitor = "https://maintainerr.${domain}";
-                };
-              }
-            ]
-            ++ lib.optionals (config.virtualisation.quadlet.containers ? bazarr) [
-              {
-                Bazarr = {
-                  description = "Subtitle management";
-                  icon = "bazarr.png";
-                  href = "https://bazarr.${domain}";
-                  siteMonitor = "https://bazarr.${domain}";
-                  widget = {
-                    type = "bazarr";
-                    url = "http://${ip.bazarr}:6767";
-                    key = "{{HOMEPAGE_VAR_BAZARR_KEY}}";
-                  };
                 };
               }
             ];
@@ -565,13 +583,6 @@
                     username = "{{HOMEPAGE_VAR_ADGUARD_USER}}";
                     password = "{{HOMEPAGE_VAR_ADGUARD_PASSWORD}}";
                   };
-                };
-              }
-              {
-                "iOS DNS Profile" = {
-                  description = "Encrypted DNS on home Wi-Fi (open in Safari)";
-                  icon = "mdi-apple";
-                  href = "https://dns.${domain}/home-dns.mobileconfig";
                 };
               }
               {

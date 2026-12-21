@@ -52,6 +52,11 @@
         HOMEPAGE_VAR_AUDIOBOOKSHELF_KEY=${config.sops.placeholder."homepage.audiobookshelf_key"}
         HOMEPAGE_VAR_FINNHUB_KEY=${config.sops.placeholder."homepage.finnhub_key"}
       '';
+      haWidget = {
+        type = "homeassistant";
+        url = "http://127.0.0.1:8123";
+        key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
+      };
     in
     {
       # frigate_password/ghostfolio_token/tailscale_* are homepage-only; the rest reuse secrets declared elsewhere.
@@ -251,10 +256,7 @@
                     icon = "music-assistant.png";
                     href = "https://ma.${domain}";
                     siteMonitor = "https://ma.${domain}";
-                    widget = {
-                      type = "homeassistant";
-                      url = "http://127.0.0.1:8123";
-                      key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
+                    widget = haWidget // {
                       custom = [
                         {
                           template = "{{ integration_entities('music_assistant') | select('is_state', 'playing') | list | count }}";
@@ -278,10 +280,7 @@
                   icon = "home-assistant.png";
                   href = "https://ha.${domain}";
                   siteMonitor = "https://ha.${domain}";
-                  widget = {
-                    type = "homeassistant";
-                    url = "http://127.0.0.1:8123";
-                    key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
+                  widget = haWidget // {
                     custom = [
                       {
                         template = "{{ states.person | selectattr('state', 'eq', 'home') | list | count }} / {{ states.person | list | count }}";
@@ -324,10 +323,7 @@
                   icon = "zigbee2mqtt.png";
                   href = "https://z2m.${domain}";
                   siteMonitor = "https://z2m.${domain}";
-                  widget = {
-                    type = "homeassistant";
-                    url = "http://127.0.0.1:8123";
-                    key = "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}";
+                  widget = haWidget // {
                     custom = [
                       {
                         template = "{% set ns = namespace(d=[]) %}{% for e in integration_entities('mqtt') if is_state(e, 'unavailable') %}{% set ns.d = ns.d + [device_id(e)] %}{% endfor %}{{ ns.d | reject('none') | unique | list | count }}";

@@ -120,7 +120,7 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 #information-widgets { gap: 12px; }
 .information-widget-search input { height: 38px !important; border: 1px solid var(--bt-border) !important; border-radius: 12px !important; background: var(--bt-card) !important; color: var(--bt-text) !important; box-shadow: var(--bt-shadow); font-size: 13px; }
 .information-widget-search input:focus { outline: 2px solid var(--bt-primary) !important; outline-offset: 1px; }
-.information-widget-search :is(button, [role="button"], div:has(> svg)) { background: none !important; border: 0 !important; }
+.information-widget-search button { background: none !important; border: 0 !important; }
 .information-widget-stocks { font-variant-numeric: tabular-nums; }
 
 .services-group {

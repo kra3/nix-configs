@@ -177,6 +177,11 @@ alarm_force_arm_night:
     Arms night mode via alarmo.arm's force option, which auto-bypasses
     any currently-open sensor instead of refusing to arm.
   sequence:
+  # Callable by any HA user without the PIN: arm only from disarmed, never switch an armed mode.
+  - &only_from_disarmed
+    condition: state
+    entity_id: alarm_control_panel.vasudha_secure
+    state: disarmed
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure
@@ -190,6 +195,7 @@ alarm_force_arm_away:
     Arms away mode, or pets while Pets visiting is on, via alarmo.arm's force option, which auto-bypasses
     any currently-open sensor instead of refusing to arm.
   sequence:
+  - *only_from_disarmed
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure
@@ -223,6 +229,7 @@ alarm_force_arm:
       selector:
         boolean:
   sequence:
+  - *only_from_disarmed
   - action: alarmo.arm
     data:
       entity_id: alarm_control_panel.vasudha_secure

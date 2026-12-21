@@ -142,7 +142,7 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 }
 .hp-ring-sub { font-size: 12px; color: var(--bt-text-2); text-align: center; }
 
-.services-group { margin-bottom: 28px; }
+.services-group { flex: 1 0 100% !important; max-width: 100%; margin-bottom: 28px; }
 .service-group-name {
   align-items: center;
   gap: 10px;
@@ -175,7 +175,7 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 
 .services-list {
   display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)) !important;
+  grid-template-columns: minmax(0, 1fr) !important;
   grid-auto-flow: dense;
   align-items: start;
   gap: 12px !important;
@@ -230,7 +230,6 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 .service-block {
   flex: 1 1 0;
   min-width: 0;
-  container-type: inline-size;
   margin: 0 !important;
   padding: 10px 4px !important;
   border-radius: 14px !important;
@@ -239,7 +238,9 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 .service-block > :first-child {
   display: block;
   max-width: 100%;
-  font-size: min(18px, 18cqi) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 22px !important;
   font-weight: 700 !important;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -260,9 +261,12 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
 .service[data-hp-feature] .service-icon img { width: 34px !important; height: 34px !important; }
 .service[data-hp-feature] .service-name { font-size: 20px; font-weight: 700; }
 .service[data-hp-feature] .service-tags { top: 42px !important; right: 20px !important; }
-.service[data-hp-feature] .service-block > :first-child { font-size: min(32px, 22cqi) !important; }
 @media (min-width: 820px) {
-  .service[data-hp-feature] { grid-column: span 2; grid-row: span 2; align-self: stretch; }
+  .services-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .services-group:not([data-hp-compact]) .service[data-hp-feature] { grid-column: span 2; }
+}
+@media (min-width: 1280px) {
+  .services-list { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
 
 .service[data-hp-live] .service-card::before,
@@ -354,6 +358,7 @@ html.light .information-widget-stocks [class*="text-rose"] { color: var(--bt-err
   .hp-ring-dial { width: 72px; height: 72px; }
   .hp-ring-dial b { font-size: 16px; }
   .services-list { gap: 8px !important; }
+  .service-block > :first-child { font-size: 18px !important; }
 }
 @media (max-width: 640px) {
   .information-widget-stocks { display: none !important; }

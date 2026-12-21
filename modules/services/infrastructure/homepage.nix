@@ -109,7 +109,7 @@
               columns = 4;
               initiallyCollapsed = true;
             };
-            Infrastructure = {
+            System = {
               style = "row";
               columns = 4;
               initiallyCollapsed = true;
@@ -517,7 +517,7 @@
             ];
           }
           {
-            Infrastructure = [
+            System = [
               {
                 Grafana = {
                   description = "Metrics dashboards";

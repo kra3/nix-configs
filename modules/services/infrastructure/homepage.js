@@ -10,8 +10,7 @@
   mq.addEventListener("change", applyTheme);
   new MutationObserver(applyTheme).observe(root, { attributes: true, attributeFilter: ["class"] });
 
-  const COMPACT = ["Media pipeline", "Infrastructure"];
-  const FEATURE = ["Jellyfin", "Home Assistant"];
+  const COMPACT = ["Media pipeline", "System"];
   const LIVE = {
     Jellyfin: (li) => streaming(li) && "Playing",
     Navidrome: (li) => streaming(li) && "Playing",
@@ -85,7 +84,7 @@
     let pending = 0;
     for (const li of document.querySelectorAll("li.service")) {
       const name = li.dataset.name;
-      setIf(li, "hpFeature", FEATURE.includes(name) ? "" : null);
+      setIf(li, "hpFeature", li.querySelectorAll(".service-block").length >= 3 ? "" : null);
       const what = LIVE[name]?.(li) || null;
       setIf(li, "hpLive", what ? "" : null);
       const nameEl = li.querySelector(".service-name");

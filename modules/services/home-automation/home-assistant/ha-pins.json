@@ -121,11 +121,11 @@
   "frontend": {
     "advanced-camera-card": {
       "repo": "dermotduffy/advanced-camera-card",
-      "version": "v8.2.0",
+      "version": "v8.3.0",
       "kind": "zip",
       "asset": "advanced-camera-card.zip",
       "subpath": "dist",
-      "hash": "sha256-LxeGEaEi1HZPabh7gRU8WtAipjzHQvKaVFxSIX6bueA="
+      "hash": "sha256-Vv4oKUKrMzqX54bxFQOqM6qNfc9OzwE0/LKcUt5GnZI="
     },
     "alarmo-card": {
       "repo": "nielsfaber/alarmo-card",

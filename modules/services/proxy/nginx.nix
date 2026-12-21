@@ -31,12 +31,26 @@
           # inherited add_header in any server/location that sets its own add_header;
           # today only the internal Frigate /api/metrics location does (Cache-Control),
           # which Prometheus scrapes, so it is intentionally left without them.
-          # If you add add_header elsewhere, repeat these lines there.
+          # If you add add_header or proxy_hide_header elsewhere, repeat these lines there.
           # No repo vhost is embedded in an iframe (no panel_iframe/frame usage), so SAMEORIGIN is safe.
+          # HSTS is always ours (browsers read only the first); the rest defer to the app's own value.
+          proxy_hide_header Strict-Transport-Security;
+          map $upstream_http_x_content_type_options $sec_nosniff {
+            "" "nosniff";
+            default "";
+          }
+          map $upstream_http_referrer_policy $sec_referrer {
+            "" "strict-origin-when-cross-origin";
+            default "";
+          }
+          map $upstream_http_x_frame_options $sec_xfo {
+            "" "SAMEORIGIN";
+            default "";
+          }
           add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-          add_header X-Content-Type-Options "nosniff" always;
-          add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-          add_header X-Frame-Options "SAMEORIGIN" always;
+          add_header X-Content-Type-Options $sec_nosniff always;
+          add_header Referrer-Policy $sec_referrer always;
+          add_header X-Frame-Options $sec_xfo always;
         '';
 
         virtualHosts.${config.vars.acme.domain} = {

@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.music-assistant = {
         containerConfig = {
-          image = "ghcr.io/music-assistant/server:2.10.16@sha256:438e425a7490754c6319e7fbacbbd409680922e22a10a991c6b4425101f9c3f6";
+          image = "ghcr.io/music-assistant/server:2.11.1@sha256:bc5fc89e943cd4821ee8af1c810a426c95121d9021cc4d8c7fd1105463bf84cc";
           publishPorts = [
             "127.0.0.1:8095:8095"
           ];

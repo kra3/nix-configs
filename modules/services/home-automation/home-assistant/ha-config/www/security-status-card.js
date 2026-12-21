@@ -291,20 +291,22 @@ class SecurityStatusCard extends HTMLElement {
       card = document.createElement("div");
       card.className = "ssc-force";
       card.innerHTML = `<h3>False alarm?</h3><p>Disarms, then re-arms ${esc(rearm)}. Open sensors will be bypassed.</p><input type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="err"></div><button>Silence and re-arm</button>`;
-      card.querySelector("button").addEventListener("click", async () => {
+      const btn = card.querySelector("button");
+      btn.addEventListener("click", async () => {
         const code = card.querySelector("input").value;
         const state = () => this._hass.states[entity].state;
-        const settle = () => new Promise((r) => setTimeout(r, 2000));
+        btn.disabled = true;
         try {
           await this._hass.callService("alarm_control_panel", "alarm_disarm", { entity_id: entity, code });
-          await settle();
+          await new Promise((r) => setTimeout(r, 2000));
           if (state() !== "disarmed") throw new Error("Not disarmed. Check the PIN.");
-          await this._hass.callService("alarmo", "arm", { entity_id: entity, mode: rearm, force: true, skip_delay: true, code });
-          await settle();
-          if (state() === "disarmed") throw new Error("Disarmed, but it did not re-arm.");
+          await this._hass.callService("script", "alarm_force_arm", { mode: rearm, title: "False alarm cleared" });
+          if (!state().startsWith("armed_")) throw new Error("Disarmed, but it did not re-arm. Escalation started.");
           this._overlay.querySelector(".ssc-close").click();
         } catch (err) {
           card.querySelector(".err").textContent = err.message || "Could not re-arm";
+        } finally {
+          btn.disabled = false;
         }
       });
     } else if (open.length) {

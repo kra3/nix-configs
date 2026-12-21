@@ -240,7 +240,7 @@ alarm_force_arm:
     continue_on_error: true
   - delay: "00:00:05"
   - variables:
-      failed: "{{ is_state('alarm_control_panel.vasudha_secure', 'disarmed') }}"
+      failed: "{{ not states('alarm_control_panel.vasudha_secure').startswith('armed_') }}"
   - action: script.notify
     data:
       title: "{{ 'Alarm NOT armed' if failed else title }}"
@@ -254,7 +254,7 @@ alarm_force_arm:
     - action: timer.start
       target:
         entity_id: timer.alarm_arm_escalation
-  mode: single
+  mode: queued
 
 announce_hallway:
   alias: "Announce: hallway speaker"

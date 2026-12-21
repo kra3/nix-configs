@@ -26,6 +26,10 @@ notify:
       default: false
       selector:
         boolean:
+    actions:
+      required: false
+      selector:
+        object:
   variables:
     phones:
       person.arun_karunagath:
@@ -59,6 +63,7 @@ notify:
                   name: default
                   critical: 1
                   volume: 1.0
+              actions: "{{ actions | default([]) }}"
       - <<: *critical_push
         action: notify.mobile_app_hiranyagarbha
     - if: "{{ escalated | default(false) }}"

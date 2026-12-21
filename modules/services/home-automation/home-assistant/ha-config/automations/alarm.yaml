@@ -313,7 +313,7 @@
         Everyone left — {{ 'alarm stays armed' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else "won't auto-arm" }}, still open:
         {{ open_names }}.
         {{ '' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else force_hint }}
-        {{ '' if is_state('alarm_control_panel.vasudha_secure', ['armed_vacation', 'armed_custom_bypass']) else 'It is force-armed after 10 min.' }}
+        {{ 'It is force-armed after 10 min.' if is_state('alarm_control_panel.vasudha_secure', 'disarmed') else '' }}
   - action: timer.start
     target:
       entity_id: timer.alarm_arm_escalation

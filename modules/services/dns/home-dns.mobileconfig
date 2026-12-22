@@ -45,11 +45,61 @@
         </dict>
       </array>
     </dict>
+    <dict>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadIdentifier</key>
+      <string>in.karunagath.dns.webclip</string>
+      <key>PayloadUUID</key>
+      <string>5E0C1A7B-3F2D-4C8E-9B61-2A7D4E9F0C13</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>PayloadDisplayName</key>
+      <string>Home</string>
+      <key>Label</key>
+      <string>Home</string>
+      <key>URL</key>
+      <string>https://home.karunagath.in/</string>
+      <key>IsRemovable</key>
+      <true/>
+      <key>FullScreen</key>
+      <true/>
+      <key>Precomposed</key>
+      <true/>
+      <key>Icon</key>
+      <data>
+      iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAABGdBTUEAALGPC/xhBQAAAAFzUkdC
+      AK7OHOkAAACBUExURTMzM4/I6mG24yeg2Q+Ky1Wx4R6b1xptqGm65DGk20Kq3hmW1BWQ0AmBxjqn
+      3IbF6HK95U6v36jS7p/O7X7B50mt31u04ZbL68Td8wN4v7nY8Xi/5rHV8ANvsydQagJkpFhkbUBe
+      bTBASGd0fhuJvxZej1BrejRvjDSXxiqBrJqotdHfuqQAAAQ5SURBVHja7ZztcppAFEBppVo/sE1S
+      m0AUdSNF8v4PWEDR3RW14j3OdOae9F9H5syZu8tKokGgKIqiKIqiKIqiKIqiKIqiKIo0ZvXxb/zZ
+      /VxhXf00pKkxgPLq880l2TOvea552fFa8aXiR82vkvf3958l30u+lvwu+Vby9PQ02w5qslTa2VNO
+      9s5zx7mWfr3m3Eg3zsWgISOdk4N0h87nnYWtP95aQzudX7p13g5sJCckudT5+dkOfaPzbOBiuNBu
+      53n3efZCS6b+bFmCXudu8zxzJrpGTLptoJ3OHed5Nhv5zmLzsWrZnUXmeTY6lU7lpRPZzqPpA6ST
+      N9nOo+3jpKU6P0I6kdyfa+cpLZ3Id57i0sdDklhnWjrxD3YSnfHS7mzIdJ4OUenEP/OLdB4O4fEg
+      OsPSTGdWGuqMSlOdhz1aWr5zr4dLA51x6TnQudfbkNJzpDMsnSCde322NNK5j0pDnVFpqjMuTXTm
+      pYHOtDTSGZa+57no2c7j/piUhjqPSel7nvNf6sxLv8h3foy0cGdaGun8CGnxzrA003k8IaWZzhNU
+      Guo8nkw2mY+kNNK5lMZ+k7+iOtPSQGe8NNOZlYY6o9JUZ1ya6DwJWWmkc8hKE51DuDTSuQxNSjOd
+      wwkuLd+ZL410DsOYlGY6s9JQZ1Sa6sxLA51xaaJzFC5QaaRzBJZeU53DiJRGOpfOoPSK6RyV/7iZ
+      XiOdK2tWGuhcOaPSwL4R0aWJfQMvDewbtTIrLb5vNIDS4vP8iNLi8/yY0vL7Bi99Q+fCbK50PijH
+      UQxK39A5DwJTXD5vHIkjWNpyzo2D7bx7jj+4eN5oUscRXdrunDv/a47O4+Z3D2nzpL9l3zjORhSz
+      0s5snEg3f9tz/LhHOrm2b0S4tDvPvvTeubA/omI2F/fnfWhS2luDnvTe2fsskCkudd47w9L2vtEi
+      XW8bHgPbOQzt/blag3xpZ687lT4uQZvMPfGHzjTXoVFpd38+kbaXoE16cug/dN45k9LePcWXPudc
+      LUd7nkO/Myzt3Ac96X5x/qVm0TrPjTMq7d67Pen84osH3kDbnVFp77yR3/TqLDwzz7y0fUa6TTpI
+      vbug5RwvSWnnXHejdJDGZzqz0u5Z9Fbpcjm2d44XoLR3fr5ZOjCDXWav84KVds78eYdrZAdja+tg
+      pd33KV2k6+XoDseClfbeW3WSLpejPxu0tPN+sJt0uRxPnFFp9z1sR+nALH1nUtp73513vlLmO7PS
+      9vON7tLVYFvOcGn7+cbmnq8rSBeOMyltdy7uu1i5HC1nUNrunN97NbO0nDNMOpWZ5+NyPDizpfed
+      +zJ/vpoenMnSEkvQueJy5wxKr/edC7lvwTFLWjq9957SZp09QFrYuVqOuLTUEnQHm5XubYnvWEtR
+      ackl6A42KF1QVzactKIoiqIoiqIoiqIoiqIoiqIo/yt/AXkCCVoDWjk6AAAAV3pUWHRSYXcgcHJv
+      ZmlsZSB0eXBlIGlwdGMAAHic4/IMCHFWKCjKT8vMSeVSAAMjCy5jCxMjE0uTFAMTIESANMNkAyOz
+      VCDL2NTIxMzEHMQHy4BIoEouAOoXEXTyQjWVAAAAAElFTkSuQmCC
+      </data>
+    </dict>
   </array>
   <key>PayloadDisplayName</key>
   <string>Home DNS</string>
   <key>PayloadDescription</key>
-  <string>Encrypted DNS to sutala or surasa (fallback) while on home Wi-Fi.</string>
+  <string>Encrypted DNS to sutala or surasa (fallback) while on home Wi-Fi, plus a Home screen shortcut to home.karunagath.in.</string>
   <key>PayloadIdentifier</key>
   <string>in.karunagath.dns</string>
   <key>PayloadRemovalDisallowed</key>

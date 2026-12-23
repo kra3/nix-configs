@@ -5,7 +5,7 @@
       virtualisation.quadlet.containers.aurral.containerConfig =
         flakeLib.quadlet.mkHealthCheck { port = 3001; }
         // {
-          image = "ghcr.io/lklynet/aurral:3.4.0@sha256:56e116d4b82d47b938ba0abdcc8af90cf66a9fe1e798d78edf46a4add847aed1";
+          image = "ghcr.io/lklynet/aurral:3.5.2@sha256:3d00eb6d6d83842a39e511586b8bc292b46baabc1d55b2f998625e23354851ef";
           user = "1000:2000";
           logDriver = "journald";
           dropCapabilities = [ "ALL" ];

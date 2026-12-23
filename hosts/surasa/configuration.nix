@@ -12,6 +12,7 @@
     flakeModules.nixos.profiles-dns-secondary
     flakeModules.nixos.profiles-observability-watchdog
     flakeModules.nixos.profiles-media-music-player-headless
+    flakeModules.nixos.services-system-zram-swap
   ];
 
   networking.hostName = "surasa";

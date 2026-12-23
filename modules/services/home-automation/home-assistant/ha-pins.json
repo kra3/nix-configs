@@ -51,10 +51,10 @@
     },
     "krisinformation": {
       "repo": "Nicxe/krisinformation",
-      "version": "v2.5.3",
+      "version": "v2.6.0",
       "kind": "zip",
       "asset": "krisinformation.zip",
-      "hash": "sha256-P5txF94BcL4XEkVq3uDG7RPElQSPO2I+C9jrU50BB8I="
+      "hash": "sha256-oZfBug4DpTJKR1awFMDyJcZGTBHo6SggLITemTNo/0A="
     },
     "plejd": {
       "repo": "thomasloven/hass-plejd",

@@ -171,10 +171,10 @@
     },
     "lovelace-mushroom": {
       "repo": "piitaya/lovelace-mushroom",
-      "version": "v5.4.0",
+      "version": "v5.5.0",
       "kind": "file",
       "asset": "mushroom.js",
-      "hash": "sha256-+L9DtVYlvdkhTHlDbDN5ATSf5crCR7U6h9GDFltlxoA="
+      "hash": "sha256-umo+zSpb+gK3FDyD/zUccMGk2W534JL7Naijd4T3SnQ="
     },
     "streamline-card": {
       "repo": "brunosabot/streamline-card",

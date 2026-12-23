@@ -38,7 +38,7 @@
 - id: living_room_media_aware
   alias: Living room — Media-aware lighting
   description: >-
-    Turns off living+dining lights when Litefin/Moonfin/Jellyfin/Apple TV plays;
+    Turns off living+dining lights when Litefin/Moonfin/AIOStreams/Jellyfin/Apple TV plays;
     restores full brightness when the film stops or the TV leaves those apps
     (skips a room only if its presence sensor reads a definite off). On pause, dims living room to 20% at
     15s, then hands it back to Adaptive Lighting at 38s. Off during party mode.

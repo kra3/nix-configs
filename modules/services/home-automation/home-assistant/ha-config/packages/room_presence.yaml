@@ -11,7 +11,7 @@ template:
         unique_id: tv_watching
         state: >-
           {{ is_state('media_player.lg_webos_tv_oled77c35la', ['playing', 'buffering'])
-             and state_attr('media_player.lg_webos_tv_oled77c35la', 'source') in ['Litefin', 'Moonfin', 'Jellyfin', 'Apple TV'] }}
+             and state_attr('media_player.lg_webos_tv_oled77c35la', 'source') in ['Litefin', 'Moonfin', 'AIOStreams', 'Jellyfin', 'Apple TV'] }}
 
       - name: "Room Presence Dining"
         unique_id: room_presence_dining

@@ -153,7 +153,7 @@
     }
     {
       enabled = true;
-      url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_18.txt";
+      url = "https://phishing.army/download/phishing_army_blocklist.txt";
       name = "Phishing Army";
       id = 1767444758;
     }

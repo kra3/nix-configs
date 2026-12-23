@@ -171,7 +171,7 @@
     },
     "lovelace-mushroom": {
       "repo": "piitaya/lovelace-mushroom",
-      "version": "v5.4.0",
+      "version": "v5.5.0",
       "kind": "file",
       "asset": "mushroom.js",
       "hash": "sha256-+L9DtVYlvdkhTHlDbDN5ATSf5crCR7U6h9GDFltlxoA="

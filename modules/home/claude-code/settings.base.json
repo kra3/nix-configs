@@ -85,6 +85,20 @@
     ]
   },
   "enableWorkflows": true,
+  "autoCompactWindow": 200000,
+  "disableClaudeAiConnectors": true,
+  "skillOverrides": {
+    "anthropic-skills:android-widget-builder": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "anthropic-skills:computer-use": "off",
+    "anthropic-skills:deep-research": "off",
+    "anthropic-skills:google-workspace": "off",
+    "anthropic-skills:import-memory": "off",
+    "anthropic-skills:iphone-widget-builder": "off",
+    "anthropic-skills:morning": "off",
+    "anthropic-skills:skill-creator": "off"
+  },
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline.sh"
@@ -93,9 +107,9 @@
     "superpowers@superpowers-dev": true,
     "ponytail@ponytail": true,
     "i-have-adhd@i-have-adhd": true,
-    "egm@egm": true,
+    "egm@egm": false,
     "frugal@frugal-marketplace": true,
-    "context7@claude-plugins-official": false
+    "context7@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "superpowers-dev": {

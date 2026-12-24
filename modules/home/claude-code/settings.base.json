@@ -86,6 +86,7 @@
   },
   "enableWorkflows": true,
   "autoCompactWindow": 200000,
+  "disableClaudeAiConnectors": true,
   "skillOverrides": {
     "anthropic-skills:android-widget-builder": "off",
     "anthropic-skills:built-in-browser": "off",
@@ -109,7 +110,7 @@
     "i-have-adhd@i-have-adhd": true,
     "egm@egm": false,
     "frugal@frugal-marketplace": true,
-    "context7@claude-plugins-official": false
+    "context7@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "superpowers-dev": {

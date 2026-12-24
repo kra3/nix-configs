@@ -96,7 +96,6 @@
     "anthropic-skills:google-workspace": "off",
     "anthropic-skills:import-memory": "off",
     "anthropic-skills:iphone-widget-builder": "off",
-    "anthropic-skills:learn": "off",
     "anthropic-skills:morning": "off",
     "anthropic-skills:skill-creator": "off"
   },

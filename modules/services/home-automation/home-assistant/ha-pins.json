@@ -16,7 +16,7 @@
     },
     "area_occupancy": {
       "repo": "Hankanman/Area-Occupancy-Detection",
-      "version": "2026.12.3",
+      "version": "2026.12.4",
       "kind": "zip",
       "asset": "area_occupancy.zip",
       "hash": "sha256-1Lvkz1w3iV9eE5yX/VVDapcd3GaLqlYMCe8XzUPqP3Q="

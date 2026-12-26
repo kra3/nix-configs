@@ -26,11 +26,11 @@ sections:
         color: "#6bb6ff"
         limit_label: Limit
     checks:
-    - {entity: binary_sensor.radarr_health, name: Radarr, ok: ["off"], text: Radarr reports a problem, tone: error, icon: mdi:movie-open-remove}
+    - {entity: binary_sensor.radarr_health, name: Radarr, ok: ["off"], text: Radarr reports a problem, tone: error, icon: mdi:movie-open-remove, active: binary_sensor.video_stack}
     - {entity: binary_sensor.sabnzbd_karunagath_in_warnings, name: SABnzbd, ok: ["off"], text: SABnzbd has warnings, icon: mdi:alert}
-    - {entity: sensor.seerr_open_issues, name: Seerr issues, above: 0, text: "{v} open issues", icon: mdi:alert-circle-outline}
+    - {entity: sensor.seerr_open_issues, name: Seerr issues, above: 0, text: "{v} open issues", icon: mdi:alert-circle-outline, active: binary_sensor.video_stack}
     - {entity: sensor.media_disk_used, name: Media disk, above: 90, text: "media disk {v} % full", icon: mdi:harddisk}
-    - {entity: sensor.seerr_pending_requests, name: Requests, above: 0, text: "{v} requests waiting", tone: info, icon: mdi:clock-alert-outline}
+    - {entity: sensor.seerr_pending_requests, name: Requests, above: 0, text: "{v} requests waiting", tone: info, icon: mdi:clock-alert-outline, active: binary_sensor.video_stack}
     grid_options:
       columns: full
 - type: grid
@@ -159,6 +159,7 @@ sections:
     heading_style: title
   - type: custom:health-metric-card
     entity: sensor.seerr_total_requests
+    active: binary_sensor.video_stack
     name: Seerr
     compact: true
     icon: mdi:movie-open-plus-outline
@@ -273,6 +274,7 @@ sections:
       decimals: 0
       unit: ""
     - entity: sensor.radarr_download_queue
+      active: binary_sensor.video_stack
       name: Radarr
       mode: now
       range: false
@@ -280,6 +282,7 @@ sections:
       decimals: 0
       unit: ""
     - entity: sensor.sonarr_download_queue
+      active: binary_sensor.video_stack
       name: Sonarr
       mode: now
       range: false
@@ -312,6 +315,7 @@ sections:
     heading_style: title
   - type: custom:health-metric-card
     entity: sensor.jellyfin_movies
+    active: binary_sensor.video_stack
     name: Jellyfin
     compact: true
     icon: mdi:filmstrip-box-multiple

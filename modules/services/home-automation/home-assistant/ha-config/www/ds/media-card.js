@@ -288,6 +288,7 @@ class MediaCard extends HTMLElement {
     this._last = undefined;
     this._built = this._drilled = false;
     this._upAt = 0;
+    this._off = false;
   }
 
   getCardSize() { return 3; }
@@ -1166,6 +1167,17 @@ class MediaCard extends HTMLElement {
   }
 
   _upcomingTick() {
+    const flag = this._config.active;
+    if (flag && this._s(flag)?.state !== "on") {
+      if (this._off) return;
+      this._off = true;
+      this._upAt = 0;
+      const t = h("div", "tile");
+      t.append(h("div", "tile__title", "Upcoming"), h("div", "note", "Inactive"));
+      this._wrap.replaceChildren(t);
+      return;
+    }
+    this._off = false;
     const tz = this._hass.config.time_zone, day = ymdIn(new Date(), tz);
     if (this._upDay === day && Date.now() - this._upAt < 30 * 60 * 1000) return;
     this._upDay = day;

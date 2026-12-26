@@ -26,6 +26,14 @@
       configuration = pkgs.replaceVars (haConfig + "/configuration.yaml") {
         inherit (pins.frontendVersions) card-mod;
       };
+      videoStack =
+        config.virtualisation.quadlet.containers ? radarr
+        && config.virtualisation.quadlet.containers ? sonarr
+        && (config.containers.media-play.config.services.declarative-jellyfin.enable or false);
+      packages = lib.cleanSourceWith {
+        src = haConfig + "/packages";
+        filter = path: _: videoStack || baseNameOf path != "media_video.yaml";
+      };
     in
     {
       imports = [ flakeModules.nixos.services-home-automation-home-assistant ];
@@ -66,7 +74,7 @@
                   "${../../../services/home-automation/home-assistant/ha-config/automations}:/config/automations:ro"
                   "${lovelace}:/config/lovelace.yaml:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/dashboards}:/config/dashboards:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/packages}:/config/packages:ro"
+                  "${packages}:/config/packages:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/blueprints}:/config/blueprints:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/custom_templates}:/config/custom_templates:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/themes}:/config/themes:ro"
@@ -208,18 +216,12 @@
           music_queue_url: https://lidarr.${config.vars.acme.domain}/api/v1/queue?pageSize=1
           music_queue_api_key: ${config.sops.placeholder."media.lidarr.api_key"}
         ''
-        + "radarr_api_key: ${
-          if config.virtualisation.quadlet.containers ? radarr then
-            config.sops.placeholder."media.radarr.api_key"
-          else
-            "disabled"
-        }\n"
-        + "sonarr_api_key: ${
-          if config.virtualisation.quadlet.containers ? sonarr then
-            config.sops.placeholder."media.sonarr.api_key"
-          else
-            "disabled"
-        }\n"
+        + lib.optionalString (config.virtualisation.quadlet.containers ? radarr) ''
+          radarr_api_key: ${config.sops.placeholder."media.radarr.api_key"}
+        ''
+        + lib.optionalString (config.virtualisation.quadlet.containers ? sonarr) ''
+          sonarr_api_key: ${config.sops.placeholder."media.sonarr.api_key"}
+        ''
         + lib.optionalString (config.sops.secrets ? "music-assistant.sync_token") ''
           ma_api_auth: 'Bearer ${config.sops.placeholder."music-assistant.sync_token"}'
         ''
@@ -228,13 +230,14 @@
             config.sops.placeholder."media.aiostreams.jellyfin_api_key"
           }"'
         ''
-        # HA refuses to load when a referenced !secret is missing, so disabled apps get a dummy value.
-        + "jellyfin_auth_header: 'MediaBrowser Token=\"${
-          if config.containers.media-play.config.services.declarative-jellyfin.enable or false then
-            config.sops.placeholder."media.jellyfin.apikeys.seerr"
-          else
-            "disabled"
-        }\"'\n";
+        +
+          lib.optionalString
+            (config.containers.media-play.config.services.declarative-jellyfin.enable or false)
+            ''
+              jellyfin_auth_header: 'MediaBrowser Token="${
+                config.sops.placeholder."media.jellyfin.apikeys.seerr"
+              }"'
+            '';
       };
 
       # The recorder never purges long-term statistics on its own.

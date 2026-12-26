@@ -38,11 +38,10 @@ Purpose-based bundles of NixOS modules, registered as `flake.nixosModules.profil
 | `finance-investments` | life-shared, ghostfolio, postgres (ghostfolio db), redis | sutala |
 | `passwords-server` | life-shared, vaultwarden | sutala |
 | `media-shared` | media-mgmt network, storage, prowlarr, sabnzbd; rule 11 | via the media profiles |
-| `media-video-server` | media-shared, media-play (enables Jellyfin), iptv; rules 8, 9 | sutala |
-| `media-video-acquire` | media-shared, radarr, sonarr, recyclarr, maintainerr, seerr; rule 9a | sutala |
+| `media-video-server` | media-shared, media-play (enables Jellyfin), iptv; rules 8, 9 | none (Jellyfin off) |
+| `media-video-acquire` | media-shared, radarr, sonarr, recyclarr, maintainerr, seerr; rule 9a | none (arr-stack off) |
 | `media-video-extras` | media-shared, bazarr, unpackerr | none (importing it turns them on) |
-| `media-video-player` | lg-devmode-extend | sutala |
-| `media-music-server` | music-assistant (Navidrome lives inside media-play) | sutala |
+| `media-music-server` | media-play (Navidrome lives inside it), music-assistant | sutala |
 | `media-music-acquire` | media-shared, slskd, aurral + beets import job (or lidarr + its beets jobs, commented out) | sutala |
 | `media-music-player` | sendspin | sutala |
 | `media-music-player-headless` | `profiles-media-music-player`, pi-audio | surasa |
@@ -64,6 +63,6 @@ Host-specific values (player names, sinks, IPs, the office-amp bluetooth loop, s
 
 - **Postgres password script coupling.** `postgresql-set-passwords` in `modules/services/postgres.nix` hard-codes the ghostfolio, hass, rreading_glasses and grafana_ro roles (and their sops secrets). A host importing `services-postgres` must therefore also import `finance-investments`, `home-automation-server` and `media-reading-acquire` (true on sutala). Each profile owns its db and user but not yet the password step; making that per-profile is a follow-up.
 - **Grafana to hass coupling.** The Grafana "Home Assistant" datasource in `observability-server` reads the hass db as `grafana_ro`, so `home-automation-server` must be present with it.
-- **media-play is shared by two profiles.** `media-music-server` relies on `media-video-server` for media-play (Navidrome is inside it); `media-video-extras` expects radarr/sonarr from `media-video-acquire`.
+- **media-play is shared by two profiles.** `media-music-server` (Navidrome) and `media-video-server` (Jellyfin) both import it, deduplicated by its `key`; `media-video-extras` expects radarr/sonarr from `media-video-acquire`.
 - **Cross-profile forward rules in observability-server.** It carries scrape and log-shipping rules for destinations owned by other profiles (rules 1, 1a, 2-5: media-play 9100/4533 (+8096 when Jellyfin), unpackerr 5656 (when present), slskd 5030, home-auto 9100/80, HA pod 8123, plus the log-shipping rules 4 and 5 into monitoring:3100). Fine with one server host; if the profiles are ever split across hosts these rules should become conditional or move to the destination profiles.
 - **established/related is not order-critical.** nixpkgs accepts established/related in the forward chain before `forward-allow`, so the host's own `ct state established,related accept` line is belt-and-braces, not required to be first.

@@ -28,9 +28,9 @@
     flakeModules.nixos.profiles-finance-budget
     flakeModules.nixos.profiles-finance-investments
     flakeModules.nixos.profiles-passwords-server
-    flakeModules.nixos.profiles-media-video-server
-    flakeModules.nixos.profiles-media-video-acquire
-    flakeModules.nixos.profiles-media-video-player
+    # flakeModules.nixos.profiles-media-video-server
+    # flakeModules.nixos.profiles-media-video-acquire
+    flakeModules.nixos.services-lg-devmode-extend
     flakeModules.nixos.profiles-media-music-server
     flakeModules.nixos.profiles-media-music-acquire
     flakeModules.nixos.profiles-media-music-player

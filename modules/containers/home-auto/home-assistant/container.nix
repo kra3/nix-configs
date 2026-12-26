@@ -208,12 +208,18 @@
           music_queue_url: https://lidarr.${config.vars.acme.domain}/api/v1/queue?pageSize=1
           music_queue_api_key: ${config.sops.placeholder."media.lidarr.api_key"}
         ''
-        + lib.optionalString (config.virtualisation.quadlet.containers ? radarr) ''
-          radarr_api_key: ${config.sops.placeholder."media.radarr.api_key"}
-        ''
-        + lib.optionalString (config.virtualisation.quadlet.containers ? sonarr) ''
-          sonarr_api_key: ${config.sops.placeholder."media.sonarr.api_key"}
-        ''
+        + "radarr_api_key: ${
+          if config.virtualisation.quadlet.containers ? radarr then
+            config.sops.placeholder."media.radarr.api_key"
+          else
+            "disabled"
+        }\n"
+        + "sonarr_api_key: ${
+          if config.virtualisation.quadlet.containers ? sonarr then
+            config.sops.placeholder."media.sonarr.api_key"
+          else
+            "disabled"
+        }\n"
         + lib.optionalString (config.sops.secrets ? "music-assistant.sync_token") ''
           ma_api_auth: 'Bearer ${config.sops.placeholder."music-assistant.sync_token"}'
         ''
@@ -222,14 +228,13 @@
             config.sops.placeholder."media.aiostreams.jellyfin_api_key"
           }"'
         ''
-        +
-          lib.optionalString
-            (config.containers.media-play.config.services.declarative-jellyfin.enable or false)
-            ''
-              jellyfin_auth_header: 'MediaBrowser Token="${
-                config.sops.placeholder."media.jellyfin.apikeys.seerr"
-              }"'
-            '';
+        # HA refuses to load when a referenced !secret is missing, so disabled apps get a dummy value.
+        + "jellyfin_auth_header: 'MediaBrowser Token=\"${
+          if config.containers.media-play.config.services.declarative-jellyfin.enable or false then
+            config.sops.placeholder."media.jellyfin.apikeys.seerr"
+          else
+            "disabled"
+        }\"'\n";
       };
 
       # The recorder never purges long-term statistics on its own.

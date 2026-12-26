@@ -486,6 +486,10 @@ function usable(hass, id) {
   return !!s && s.state !== "unavailable" && s.state !== "unknown";
 }
 
+function inactive(hass, flag) {
+  return !!flag && hass.states[flag]?.state !== "on";
+}
+
 function arrowSvg(dir) {
   const rot = dir === "up" ? -45 : dir === "down" ? 45 : 0;
   return (
@@ -904,6 +908,7 @@ class HealthMetricCard extends HTMLElement {
     const lang = this._hass.language;
     const st = this._hass.states[c.entity];
     const accent = c.color || "var(--primary-color)";
+    if (inactive(this._hass, c.active)) return this._renderInactive(c, st, accent);
     const scale = c.scale || 1;
     const chartMain = this._data.main || [];
     const raw = c.hero_from === "chart" ? (chartMain.length ? chartMain[chartMain.length - 1].v / scale : NaN) : st ? parseFloat(st.state) : NaN;
@@ -948,6 +953,8 @@ class HealthMetricCard extends HTMLElement {
 
     const itemHtml = c.items
       .map((it, i) => {
+        if (inactive(this._hass, it.active))
+          return `<div class="item" style="--dot:${it.color || accent}"><div><div class="name"><span class="dot"></span>${it.name || ""}</div><div class="now">Inactive</div></div></div>`;
         if (!usable(this._hass, it.entity)) return "";
         const s = this._data["item" + i] || [];
         const ist = this._hass.states[it.entity];
@@ -1024,6 +1031,10 @@ class HealthMetricCard extends HTMLElement {
       const rs = [...subs];
       for (const it of c.items) {
         const ist = this._hass.states[it.entity];
+        if (inactive(this._hass, it.active)) {
+          rs.push(`${it.name} Inactive`);
+          continue;
+        }
         if (!usable(this._hass, it.entity) || it.per || !isFinite(parseFloat(ist.state))) continue;
         const u = it.unit !== undefined ? it.unit : ist.attributes.unit_of_measurement || "";
         rs.push(`${it.name} ${fmt(parseFloat(ist.state) * (it.scale || 1), it.decimals !== undefined ? it.decimals : 1, lang)} ${u}`.trim());
@@ -1130,6 +1141,26 @@ class HealthMetricCard extends HTMLElement {
     el.addEventListener("click", () => this._tap());
     el.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") this._tap();
+    });
+  }
+
+  _renderInactive(c, st, accent) {
+    const title = c.name || (st && st.attributes.friendly_name) || "";
+    const icon = c.icon ? `<ha-icon icon="${c.icon}"></ha-icon>` : "";
+    const hero = `<div class="hero"><span class="value" style="color:var(--secondary-text-color)">Inactive</span></div>`;
+    const body = c.tile
+      ? `<div class="card tile" role="button" tabindex="0"><div class="tl">${title}</div>${hero}<div class="tarea"><svg></svg></div></div>`
+      : c.compact
+        ? `<div class="card row" role="button" tabindex="0">${icon}<div class="rt"><span class="title">${title}</span></div>${hero}</div>`
+        : `<div class="card" role="button" tabindex="0"><div class="head">${icon}<span class="title">${title}</span></div><div class="body"><div class="left">${hero}</div><div class="spark"><svg></svg></div></div></div>`;
+    const html = `<style>${STYLE}</style><ha-card style="--accent:${accent}">${body}</ha-card>`;
+    if (html === this._html) return;
+    this._html = html;
+    this.shadowRoot.innerHTML = html;
+    const el = this.shadowRoot.querySelector(".card");
+    el.addEventListener("click", () => this._tap());
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this._tap(); }
     });
   }
 

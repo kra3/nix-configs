@@ -176,3 +176,12 @@ test("checksHero: a missing sensor counts as not reporting", () => {
   assert.equal(m.sentence, "Powerline not reporting.");
   assert.equal(m.tone, "error");
 });
+
+test("checksHero: an inactive check is skipped, an active one still reports", () => {
+  const cfg = { checks: [{ entity: "binary_sensor.r", name: "Radarr", ok: ["off"], active: "binary_sensor.v" }] };
+  const gone = { "binary_sensor.r": { state: "unavailable" } };
+  assert.equal(checksHero(gone, cfg).chips.length, 0);
+  const m = checksHero({ ...gone, "binary_sensor.v": { state: "on" } }, cfg);
+  assert.equal(m.sentence, "Radarr not reporting.");
+  assert.equal(m.tone, "error");
+});

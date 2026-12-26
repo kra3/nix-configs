@@ -11,7 +11,7 @@ sections:
     kind: checks
     ok: Downloads and libraries are fine.
     values:
-    - {entity: sensor.media_play_active_clients, name: Watching, decimals: 0}
+    - {entity: sensor.media_play_active_clients, name: Watching, decimals: 0, active: binary_sensor.video_stack}
     - {entity: sensor.arr_queue_total, name: Arr queue, decimals: 0}
     - {entity: sensor.media_disk_used, name: Media disk, unit: " %", decimals: 0}
     aside:
@@ -305,6 +305,22 @@ sections:
   - type: tile
     entity: event.seerr_last_media_event
     name: Last event
+    visibility:
+    - condition: state
+      entity: binary_sensor.video_stack
+      state: "on"
+    grid_options:
+      columns: 12
+  - type: custom:health-metric-card
+    entity: event.seerr_last_media_event
+    active: binary_sensor.video_stack
+    name: Last event
+    compact: true
+    icon: mdi:movie-open-plus-outline
+    visibility:
+    - condition: state
+      entity: binary_sensor.video_stack
+      state_not: "on"
     grid_options:
       columns: 12
 - type: grid
@@ -436,7 +452,7 @@ sections:
       mode: absolute
       decimals: 0
     items:
-    - entity: sensor.radarr_disk_space_movies
+    - entity: sensor.sabnzbd_karunagath_in_free_disk_space
       name: Free
       mode: now
       growth: true

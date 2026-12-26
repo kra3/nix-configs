@@ -172,7 +172,9 @@
     Turn off TV when sleep schedule starts, or later during the sleep
     schedule, once it hasn't been playing anything for 15 minutes (a
     momentary non-playing state, e.g. between episodes, shouldn't trigger
-    a shutdown). Skipped during party mode; catches up when it ends.
+    a shutdown). Also skipped when the receiver source is PlayStation 5,
+    since PS5 passthrough leaves the TV in a non-playing state.
+    Skipped during party mode; catches up when it ends.
   triggers:
   - entity_id: schedule.sleep
     to: "on"
@@ -201,6 +203,7 @@
   - condition: template
     value_template: >-
       {{ states('media_player.lg_webos_tv_oled77c35la') not in ['playing', 'off']
+         and state_attr('media_player.home_theater_2', 'source') != 'PlayStation 5'
          and (trigger.id == 'resumed'
               or now() - states.media_player.lg_webos_tv_oled77c35la.last_changed
                  >= timedelta(minutes=15)) }}

@@ -19,7 +19,7 @@
       "version": "2026.12.4",
       "kind": "zip",
       "asset": "area_occupancy.zip",
-      "hash": "sha256-1Lvkz1w3iV9eE5yX/VVDapcd3GaLqlYMCe8XzUPqP3Q="
+      "hash": "sha256-rb62EhDVXZ8+6aW8OCoCLQUXEeMf7prEiV7TzlTIP1c="
     },
     "auth_oidc": {
       "repo": "christiaangoossens/hass-oidc-auth",

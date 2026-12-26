@@ -4,6 +4,7 @@
       config,
       flakeLib,
       flakeModules,
+      pkgs,
       ...
     }:
     let
@@ -11,7 +12,15 @@
       ip = config.vars.network.podmanAddresses.sabnzbd;
     in
     {
-      imports = [ flakeModules.nixos.services-media-acquisition-sabnzbd ];
+      imports = [
+        flakeModules.nixos.services-media-acquisition-sabnzbd
+        {
+          # SABnzbd 5.2+ refuses all nginx traffic while this is off; it can only be set in the ini.
+          virtualisation.quadlet.containers.sabnzbd.serviceConfig.ExecStartPre = [
+            "-${pkgs.gnused}/bin/sed -i 's/^verify_xff_header = 0/verify_xff_header = 1/' /srv/appdata/media-mgmt/sabnzbd/sabnzbd.ini"
+          ];
+        }
+      ];
 
       sops.secrets."media.sabnzbd.api_key" = { };
       sops.secrets."media.sabnzbd.nzb_key" = { };

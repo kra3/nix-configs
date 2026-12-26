@@ -757,16 +757,16 @@
     "tsk": {
       "flake": false,
       "locked": {
-        "lastModified": 1794941195,
-        "narHash": "sha256-1p1lty9lf5GXF7+psy98skwycFK3LQP28Q9aKskpQDk=",
+        "lastModified": 1798010096,
+        "narHash": "sha256-YPaEoH20N481RDT8TAnS7i2evvIub17Wyu694wKlZUY=",
         "owner": "smarzban",
         "repo": "tsk",
-        "rev": "d5b1e7f3cef1d7f70569573c99b52e928f70811f",
+        "rev": "20730d00933da361fed5fc93ec774207cfb73119",
         "type": "github"
       },
       "original": {
         "owner": "smarzban",
-        "ref": "v0.14.1",
+        "ref": "v0.15.0",
         "repo": "tsk",
         "type": "github"
       }

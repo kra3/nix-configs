@@ -65,7 +65,7 @@
     };
 
     tsk = {
-      url = "github:smarzban/tsk/v0.14.1";
+      url = "github:smarzban/tsk/v0.15.0";
       flake = false;
     };
   };

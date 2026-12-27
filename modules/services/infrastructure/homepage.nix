@@ -378,7 +378,7 @@
               {
                 Wealthfolio = {
                   description = "Returns, spending & FIRE";
-                  icon = "wealthfolio.png";
+                  icon = "mdi-finance";
                   href = "https://wealthfolio.${domain}";
                   siteMonitor = "https://wealthfolio.${domain}";
                 };

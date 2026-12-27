@@ -27,6 +27,8 @@
         owner = "root";
         group = "life";
         mode = "0440";
+        # RESTART_TRIGGER_CONFIG_HASH only sees placeholders, so a rotated secret needs this.
+        restartUnits = [ "wealthfolio.service" ];
         content = ''
           WF_SECRET_KEY=${config.sops.placeholder."life.wealthfolio.secret_key"}
           WF_CORS_ALLOW_ORIGINS=${url}
@@ -74,6 +76,22 @@
         domain = config.vars.acme.domain;
         cidrs = config.vars.network.nginxAllowCidrs;
         upstream = "http://${ip}:8088";
+        # Activity imports and backup uploads. The second CSP narrows the app's own, so the
+        # browser can't reach the vendor either; the other headers repeat proxy/nginx.nix.
+        vhostExtraConfig = ''
+          client_max_body_size 128m;
+          add_header Content-Security-Policy "connect-src 'self'; img-src 'self' data: blob:" always;
+          add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+          add_header X-Content-Type-Options "nosniff" always;
+          add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+          add_header X-Frame-Options "SAMEORIGIN" always;
+        '';
+        # Live events and long recalculations.
+        locationExtraConfig = ''
+          proxy_buffering off;
+          proxy_read_timeout 330s;
+          proxy_send_timeout 330s;
+        '';
       };
     };
 }

@@ -35,7 +35,7 @@ Purpose-based bundles of NixOS modules, registered as `flake.nixosModules.profil
 | `fitness-server` | fitness | sutala |
 | `life-shared` | containers-life-network, -storage; rule 11 | via the three below |
 | `finance-budget` | life-shared, actualbudget | sutala |
-| `finance-investments` | life-shared, ghostfolio, postgres (ghostfolio db), redis | sutala |
+| `finance-investments` | life-shared, ghostfolio, wealthfolio, postgres (ghostfolio db), redis | sutala |
 | `passwords-server` | life-shared, vaultwarden | sutala |
 | `media-shared` | media-mgmt network, storage, prowlarr, sabnzbd; rule 11 | via the media profiles |
 | `media-video-server` | media-shared, media-play (enables Jellyfin), iptv; rules 8, 9 | none (Jellyfin off) |

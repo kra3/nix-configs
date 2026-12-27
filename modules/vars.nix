@@ -208,6 +208,11 @@
               default = "10.3.0.5";
               description = "Pinned br-life IP for vaultwarden";
             };
+            wealthfolio = lib.mkOption {
+              type = lib.types.str;
+              default = "10.3.0.6";
+              description = "Pinned br-life IP for wealthfolio";
+            };
             musicAssistant = lib.mkOption {
               type = lib.types.str;
               default = "10.3.2.13";

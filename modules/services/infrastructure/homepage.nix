@@ -376,6 +376,14 @@
                 };
               }
               {
+                Wealthfolio = {
+                  description = "Returns, spending & FIRE";
+                  icon = "mdi-finance";
+                  href = "https://wealthfolio.${domain}";
+                  siteMonitor = "https://wealthfolio.${domain}";
+                };
+              }
+              {
                 Vaultwarden = {
                   description = "Passwords";
                   icon = "vaultwarden.png";

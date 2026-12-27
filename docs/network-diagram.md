@@ -35,7 +35,7 @@ LAN 192.168.1.0/24
         |-- ve-home-auto (veth) — host 10.3.255.9, container 10.3.255.10 (nspawn "home-auto")
         |
         |-- br-life (podman, 10.3.0.0/24)
-        |     ghostfolio, actualbudget                     (life zone)
+        |     ghostfolio, actualbudget, wealthfolio        (life zone)
         |-- br-media-mgmt (podman, 10.3.1.0/24)
         |     radarr, sonarr, prowlarr, sabnzbd, bazarr, lidarr, seerr,
         |     bookshelf, audiobookshelf, maintainerr, unpackerr, recyclarr, aurral
@@ -167,6 +167,7 @@ Unbound -> DoT upstreams (1.1.1.1:853 family, 9.9.9.11:853 quad9)
 | `actualbudget.${domain}` | `127.0.0.1:5006` |
 | `fitness.${domain}` | `unix:/run/fitness/fitness.sock` (fitness, Authelia forward-auth) |
 | `vault.${domain}` | `10.3.0.5:8080` (vaultwarden, life zone) |
+| `wealthfolio.${domain}` | `10.3.0.6:8088` (wealthfolio, life zone; own Authelia OIDC, admin only) |
 | `radarr` / `sonarr` / `prowlarr` / `sabnzbd` / `bazarr` / `lidarr` / `seerr` / `bookshelf` / `audiobookshelf` / `maintainerr` `.${domain}` | `127.0.0.1:{7878,8989,9696,8080,6767,8686,5055,8787,13378,6246}` respectively |
 | `aurral.${domain}` | `10.3.1.52:3001` (own login plus Authelia OIDC) |
 | mosquitto stream proxy (`1883`) | `10.3.255.10:1883` (home-auto nspawn, via `services.nginx.streamConfig`) |

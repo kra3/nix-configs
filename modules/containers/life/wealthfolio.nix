@@ -1,0 +1,71 @@
+{
+  flake.nixosModules.containers-life-wealthfolio =
+    {
+      config,
+      flakeLib,
+      flakeModules,
+      ...
+    }:
+    let
+      network = config.virtualisation.quadlet.networks.life;
+      ip = config.vars.network.podmanAddresses.wealthfolio;
+      url = "https://wealthfolio.${config.vars.acme.domain}";
+    in
+    {
+      imports = [ flakeModules.nixos.services-finance-wealthfolio ];
+
+      # Also derives the database key: losing or changing it makes the data unreadable.
+      sops.secrets."life.wealthfolio.secret_key" = { };
+      sops.secrets."life.wealthfolio.oidc_client_secret" = { };
+
+      sops.templates."life.wealthfolio.env" = {
+        owner = "root";
+        group = "life";
+        mode = "0440";
+        content = ''
+          WF_SECRET_KEY=${config.sops.placeholder."life.wealthfolio.secret_key"}
+          WF_CORS_ALLOW_ORIGINS=${url}
+          WF_OIDC_ISSUER_URL=https://auth.${config.vars.acme.domain}
+          WF_OIDC_CLIENT_ID=wealthfolio
+          WF_OIDC_CLIENT_SECRET=${config.sops.placeholder."life.wealthfolio.oidc_client_secret"}
+          WF_OIDC_REDIRECT_URL=${url}/api/v1/auth/oidc/callback
+          # Authelia's admin_only policy decides who gets in.
+          WF_OIDC_ALLOW_ANY=true
+        '';
+      };
+
+      virtualisation.quadlet.containers.wealthfolio = {
+        containerConfig = {
+          # Pinned IP centralized in vars.nix (podmanAddresses.wealthfolio) —
+          # see media-mgmt/radarr.nix for why.
+          networks = [ "${network.ref}:ip=${ip}" ];
+          # OIDC login calls auth.${domain} directly; route via the bridge
+          # gateway since the LAN/public IP doesn't route back in from here.
+          addHosts = [
+            "auth.${config.vars.acme.domain}:10.3.0.1"
+          ];
+          volumes = [
+            "/srv/appdata/life/wealthfolio:/data"
+          ];
+          environments = {
+            # Forces a restart on env content changes — see authelia.nix's
+            # RESTART_TRIGGER_CONFIG_HASH for why this is needed.
+            RESTART_TRIGGER_CONFIG_HASH =
+              builtins.hashString "sha256"
+                config.sops.templates."life.wealthfolio.env".content;
+          };
+          environmentFiles = [ config.sops.templates."life.wealthfolio.env".path ];
+          memory = "512m";
+          podmanArgs = [ "--cpus=1" ];
+        };
+      }
+      // flakeLib.quadlet.mkNetworkDeps { networkServices = [ "life-network.service" ]; };
+
+      # No forwardAuth: authenticates natively via its own OIDC login.
+      services.nginx.virtualHosts."wealthfolio.${config.vars.acme.domain}" = flakeLib.nginx.mkProxyVhost {
+        domain = config.vars.acme.domain;
+        cidrs = config.vars.network.nginxAllowCidrs;
+        upstream = "http://${ip}:8088";
+      };
+    };
+}

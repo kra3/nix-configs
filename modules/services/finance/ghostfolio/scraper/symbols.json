@@ -36,7 +36,7 @@
   },
   {
     "provider": "mfapi",
-    "symbol": "DSP_NIFTY_50_EQUAL_WEIGHT_INDEX_GROWTH",
+    "symbol": "GF_DSP_NIFTY_50_EQUAL_WEIGHT_INDEX_GROWTH",
     "scheme_code": "141877"
   },
   {
@@ -46,22 +46,22 @@
   },
   {
     "provider": "mfapi",
-    "symbol": "ICICI_PRU_US_BLUECHIP_EQUITY_GROWTH",
+    "symbol": "GF_ICICI_PRU_US_BLUECHIP_EQUITY_GROWTH",
     "scheme_code": "120186"
   },
   {
     "provider": "mfapi",
-    "symbol": "NIPPON_INDIA_LIQUID_GROWTH",
+    "symbol": "GF_NIPPON_INDIA_LIQUID_GROWTH",
     "scheme_code": "118701"
   },
   {
     "provider": "mfapi",
-    "symbol": "NIPPON_INDIA_SHORT_DURATION_GROWTH",
+    "symbol": "GF_NIPPON_INDIA_SHORT_DURATION_GROWTH",
     "scheme_code": "118796"
   },
   {
     "provider": "mfapi",
-    "symbol": "PARAG_PARIKH_FLEXI_CAP_GROWTH",
+    "symbol": "GF_PARAG_PARIKH_FLEXI_CAP_GROWTH",
     "scheme_code": "122639"
   },
   {
@@ -71,7 +71,7 @@
   },
   {
     "provider": "mfapi",
-    "symbol": "UTI_NIFTY_50_INDEX_GROWTH",
+    "symbol": "GF_UTI_NIFTY_50_INDEX_GROWTH",
     "scheme_code": "120716"
   },
   {
@@ -96,7 +96,7 @@
   },
   {
     "provider": "mfapi",
-    "symbol": "NIPPON_INDIA_US_EQUITY_OPP",
+    "symbol": "GF_NIPPON_INDIA_US_EQUITY_OPP",
     "scheme_code": "134923"
   }
 ]

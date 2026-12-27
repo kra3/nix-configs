@@ -81,7 +81,7 @@
     },
     "powerline": {
       "repo": "Chance-Konstruktion/ha-powerline",
-      "version": "261123",
+      "version": "261217",
       "kind": "zip",
       "asset": "powerline.zip",
       "hash": "sha256-r0pvm2YEEJ0Zwf8jMyZ1pmCxEbFT9P6pC1n4wBT5q2I="

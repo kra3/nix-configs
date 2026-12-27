@@ -84,7 +84,7 @@
       "version": "261217",
       "kind": "zip",
       "asset": "powerline.zip",
-      "hash": "sha256-r0pvm2YEEJ0Zwf8jMyZ1pmCxEbFT9P6pC1n4wBT5q2I="
+      "hash": "sha256-jxyKM8JIP3JRztKHL/Dux8sf2FK3C9BQYsrdixV2Dis="
     },
     "scene_presets": {
       "repo": "Hypfer/hass-scene_presets",

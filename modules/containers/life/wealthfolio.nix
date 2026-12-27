@@ -31,6 +31,9 @@
           WF_OIDC_REDIRECT_URL=${url}/api/v1/auth/oidc/callback
           # Authelia's admin_only policy decides who gets in.
           WF_OIDC_ALLOW_ANY=true
+          # AI agents: /mcp needs a scoped key from the app's AI Agent Access settings.
+          WF_MCP_ENABLED=true
+          WF_MCP_ALLOWED_HOSTS=wealthfolio.${config.vars.acme.domain}
         '';
       };
 

@@ -17,6 +17,11 @@
       # Also derives the database key: losing or changing it makes the data unreadable.
       sops.secrets."life.wealthfolio.secret_key" = { };
       sops.secrets."life.wealthfolio.oidc_client_secret" = { };
+      # Read-only MCP key for kra3's Claude Code; issued by the app, expires 2027-12-27.
+      sops.secrets."life.wealthfolio.agent_key" = {
+        owner = "kra3";
+        mode = "0400";
+      };
 
       sops.templates."life.wealthfolio.env" = {
         owner = "root";

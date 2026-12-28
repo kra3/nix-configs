@@ -84,7 +84,7 @@
 
       virtualisation.quadlet.containers.stremio-extra = {
         containerConfig = {
-          image = "docker.io/library/node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f";
+          image = "docker.io/library/node:26.15.1@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21";
           exec = "node /app/src/index.js";
           user = "65534:65534";
           readOnly = true;

@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.radarr = {
         containerConfig = {
-          image = "lscr.io/linuxserver/radarr:7.1.2.11103-ls332@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d";
+          image = "lscr.io/linuxserver/radarr:7.1.2.11103-ls333@sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a";
           # No publishPorts: nginx runs on the host and already routes to the
           # br-media-mgmt subnet directly (a static IP, set at the call site),
           # so a host-loopback port isn't needed and would let any host-local

@@ -58,7 +58,7 @@
     },
     "plejd": {
       "repo": "thomasloven/hass-plejd",
-      "version": "v0.22.4",
+      "version": "v0.22.5",
       "kind": "tree",
       "subpath": "custom_components/plejd",
       "patches": [
@@ -66,11 +66,7 @@
           "path": "patches/plejd-reconnect.patch"
         }
       ],
-      "hash": "sha256-34MG0N5QFeGPVif3dunrQo+rS2AlKsoUo4b0WNv0BW8=",
-      "requirements": [
-        "pyplejd @ https://github.com/thomasloven/pyplejd/archive/b6c48640425f89f9d58fffc0b775650288c38924.zip",
-        "pydantic"
-      ]
+      "hash": "sha256-XiQ3mbQx5/IpiQs5bhwLquZxdSH/c18FbydjglTpZRI="
     },
     "powercalc": {
       "repo": "bramstroker/homeassistant-powercalc",

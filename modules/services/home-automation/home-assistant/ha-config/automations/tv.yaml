@@ -267,14 +267,14 @@
     entity_id: media_player.home_theater_2
     attribute: source
     to: TV Audio
-  conditions:
+  actions:
+  - delay: "00:00:03"
+  # Checked after the delay so a quick app or input change is not overwritten.
   - condition: template
     value_template: >-
       {{ state_attr('media_player.home_theater_2', 'source') == 'TV Audio'
          and state_attr('media_player.lg_webos_tv_oled77c35la', 'source')
              in ['AIOStreams', 'Litefin', 'Moonfin', 'Jellyfin', 'Apple TV', 'YouTube AdFree', 'SVT Play'] }}
-  actions:
-  - delay: "00:00:03"
   - action: media_player.select_sound_mode
     target:
       entity_id: media_player.home_theater_2

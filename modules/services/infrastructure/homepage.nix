@@ -39,7 +39,9 @@
         HOMEPAGE_VAR_BOOKSHELF_KEY=${config.sops.placeholder."media.bookshelf.api_key"}
         HOMEPAGE_VAR_GRAFANA_USER=${config.sops.placeholder."monitoring.grafana.admin.user"}
         HOMEPAGE_VAR_GRAFANA_PASSWORD=${config.sops.placeholder."monitoring.grafana.admin.password"}
-        HOMEPAGE_VAR_SEERR_KEY=${config.sops.placeholder."media.seerr.api_key"}
+        ${lib.optionalString (quadlet ? seerr)
+          "HOMEPAGE_VAR_SEERR_KEY=${config.sops.placeholder."media.seerr.api_key"}"
+        }
         HOMEPAGE_VAR_ADGUARD_USER=${config.sops.placeholder."dns.adguard.username"}
         HOMEPAGE_VAR_ADGUARD_PASSWORD=${config.sops.placeholder."homepage.adguard_password"}
         HOMEPAGE_VAR_FRIGATE_PASSWORD=${config.sops.placeholder."homepage.frigate_password"}
@@ -237,6 +239,8 @@
                     };
                   };
                 }
+              ]
+              ++ lib.optionals (quadlet ? seerr) [
                 {
                   Seerr = {
                     description = "Media requests";
@@ -250,6 +254,8 @@
                     };
                   };
                 }
+              ]
+              ++ [
                 {
                   "Music Assistant" = {
                     description = "Whole-home audio";
@@ -367,6 +373,14 @@
                     url = "http://${ip.ghostfolio}:3333";
                     key = "{{HOMEPAGE_VAR_GHOSTFOLIO_TOKEN}}";
                   };
+                };
+              }
+              {
+                Wealthfolio = {
+                  description = "Returns, spending & FIRE";
+                  icon = "mdi-finance";
+                  href = "https://wealthfolio.${domain}";
+                  siteMonitor = "https://wealthfolio.${domain}";
                 };
               }
               {

@@ -104,6 +104,7 @@ sections:
   cards:
   - type: custom:media-card
     mode: upcoming
+    active: binary_sensor.video_stack
     calendars:
     - calendar.sonarr
     - calendar.radarr

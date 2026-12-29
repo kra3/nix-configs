@@ -128,6 +128,7 @@ const checkFails = (c, s) => {
 export const checksHero = (states, cfg) => {
   const bad = [];
   for (const c of cfg.checks) {
+    if (c.active && states[c.active]?.state !== "on") continue;
     const s = states[c.entity];
     const gone = !s || GONE.includes(s.state);
     if (!gone && !checkFails(c, s)) continue;

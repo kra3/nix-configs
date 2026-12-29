@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.maintainerr = {
         containerConfig = {
-          image = "ghcr.io/maintainerr/maintainerr:3.34.0@sha256:89dc965ed21a531b30580219ba3b9903bcc201427f8abf2efc5ff2b2ffec4e2f";
+          image = "ghcr.io/maintainerr/maintainerr:3.36.0@sha256:ed961c3beeaffe85a5863f18deee58a73ab9877041f6724770aca10efe054b56";
           # No publishPorts: see services/media/acquisition/radarr.nix — nginx
           # routes to a pinned bridge IP instead (set at the call site).
           logDriver = "journald";

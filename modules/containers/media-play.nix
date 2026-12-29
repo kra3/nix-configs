@@ -64,6 +64,8 @@
       jellyfinSsoAuthXmlHash = builtins.hashString "sha256" jellyfinSsoAuthXmlContent;
     in
     {
+      key = "containers-media-play";
+
       # Host group for media files
       users.groups.media = {
         gid = 2000;
@@ -218,7 +220,7 @@
                 intel-media-sdk
               ];
             };
-            systemd.tmpfiles.rules = [
+            systemd.tmpfiles.rules = lib.optionals jellyfin [
               "Z /var/log/jellyfin/*.log 0640 jellyfin jellyfin - -"
               "Z /var/log/jellyfin/*.txt 0640 jellyfin jellyfin - -"
             ];

@@ -5,6 +5,7 @@
       imports = [
         flakeModules.nixos.profiles-life-shared
         flakeModules.nixos.containers-life-ghostfolio-default
+        flakeModules.nixos.containers-life-wealthfolio
         flakeModules.nixos.services-postgres
         flakeModules.nixos.services-redis
       ];

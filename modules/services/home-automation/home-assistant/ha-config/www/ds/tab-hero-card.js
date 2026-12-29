@@ -64,7 +64,7 @@ class TabHeroCard extends HTMLElement {
       const st = h.states[v.entity], p = st && parseFloat(st.attributes?.[v.split.attribute]), t = st && parseFloat(st.state);
       return isFinite(p) && isFinite(t) ? ` (${v.split.name} ${p.toFixed(2)} + ${v.split.rest} ${(t - p).toFixed(2)})` : "";
     };
-    const vals = [...(m.values || []), ...(c.values || []).map((v, i) => ({ name: v.name, ...formatValue(h.states[v.entity], v), ...(v.split && { tail: split(v) }), ...(v.detail && { di: i }) }))];
+    const vals = [...(m.values || []), ...(c.values || []).map((v, i) => ({ name: v.name, ...(v.active && h.states[v.active]?.state !== "on" ? { text: "Inactive" } : formatValue(h.states[v.entity], v)), ...(v.split && { tail: split(v) }), ...(v.detail && { di: i }) }))];
     const col = toneColor(m.tone);
     const a = c.aside, ast = a && h.states[a.entity];
     let asideHtml = "";

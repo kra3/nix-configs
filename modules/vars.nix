@@ -178,6 +178,11 @@
               default = "10.3.1.52";
               description = "Pinned br-media-mgmt IP for aurral";
             };
+            stremio-extra = lib.mkOption {
+              type = lib.types.str;
+              default = "10.3.1.53";
+              description = "Pinned br-media-mgmt IP for stremio-extra";
+            };
             slskd = lib.mkOption {
               type = lib.types.str;
               default = "10.3.1.17";
@@ -202,6 +207,11 @@
               type = lib.types.str;
               default = "10.3.0.5";
               description = "Pinned br-life IP for vaultwarden";
+            };
+            wealthfolio = lib.mkOption {
+              type = lib.types.str;
+              default = "10.3.0.6";
+              description = "Pinned br-life IP for wealthfolio";
             };
             musicAssistant = lib.mkOption {
               type = lib.types.str;

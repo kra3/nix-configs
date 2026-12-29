@@ -16,10 +16,10 @@
     },
     "area_occupancy": {
       "repo": "Hankanman/Area-Occupancy-Detection",
-      "version": "2026.12.3",
+      "version": "2026.12.4",
       "kind": "zip",
       "asset": "area_occupancy.zip",
-      "hash": "sha256-1Lvkz1w3iV9eE5yX/VVDapcd3GaLqlYMCe8XzUPqP3Q="
+      "hash": "sha256-rb62EhDVXZ8+6aW8OCoCLQUXEeMf7prEiV7TzlTIP1c="
     },
     "auth_oidc": {
       "repo": "christiaangoossens/hass-oidc-auth",
@@ -58,7 +58,7 @@
     },
     "plejd": {
       "repo": "thomasloven/hass-plejd",
-      "version": "v0.22.4",
+      "version": "v0.22.5",
       "kind": "tree",
       "subpath": "custom_components/plejd",
       "patches": [
@@ -66,11 +66,7 @@
           "path": "patches/plejd-reconnect.patch"
         }
       ],
-      "hash": "sha256-34MG0N5QFeGPVif3dunrQo+rS2AlKsoUo4b0WNv0BW8=",
-      "requirements": [
-        "pyplejd @ https://github.com/thomasloven/pyplejd/archive/b6c48640425f89f9d58fffc0b775650288c38924.zip",
-        "pydantic"
-      ]
+      "hash": "sha256-XiQ3mbQx5/IpiQs5bhwLquZxdSH/c18FbydjglTpZRI="
     },
     "powercalc": {
       "repo": "bramstroker/homeassistant-powercalc",
@@ -81,10 +77,10 @@
     },
     "powerline": {
       "repo": "Chance-Konstruktion/ha-powerline",
-      "version": "261123",
+      "version": "261217",
       "kind": "zip",
       "asset": "powerline.zip",
-      "hash": "sha256-r0pvm2YEEJ0Zwf8jMyZ1pmCxEbFT9P6pC1n4wBT5q2I="
+      "hash": "sha256-jxyKM8JIP3JRztKHL/Dux8sf2FK3C9BQYsrdixV2Dis="
     },
     "scene_presets": {
       "repo": "Hypfer/hass-scene_presets",
@@ -136,10 +132,10 @@
     },
     "apexcharts-card": {
       "repo": "RomRider/apexcharts-card",
-      "version": "v2.5.1",
+      "version": "v3.2.0",
       "kind": "file",
       "asset": "apexcharts-card.js",
-      "hash": "sha256-YcUMtwCKHRpuU1lZl550VlPyaaIaNzMcgjvJHRrN4oE="
+      "hash": "sha256-nssxrnS8bZHg4EV1dMkgyarK4BnTrSFZNePU+o0sRNk="
     },
     "card-mod": {
       "repo": "thomasloven/lovelace-card-mod",
@@ -171,10 +167,10 @@
     },
     "lovelace-mushroom": {
       "repo": "piitaya/lovelace-mushroom",
-      "version": "v5.5.0",
+      "version": "v5.5.1",
       "kind": "file",
       "asset": "mushroom.js",
-      "hash": "sha256-umo+zSpb+gK3FDyD/zUccMGk2W534JL7Naijd4T3SnQ="
+      "hash": "sha256-7IU35MBmiU19uUDESWnsxFR/GGczFIbQxsMbCWR+xLg="
     },
     "streamline-card": {
       "repo": "brunosabot/streamline-card",

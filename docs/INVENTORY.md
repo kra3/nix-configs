@@ -97,6 +97,7 @@ rules and NAT port forwards sit in the profile of the service they serve.
 | App | Container file | Service config |
 |---|---|---|
 | Actual Budget | `life/actualbudget.nix` | `modules/services/finance/actualbudget.nix` |
+| Wealthfolio | `life/wealthfolio.nix` | `modules/services/finance/wealthfolio.nix` |
 | Vaultwarden | `life/vaultwarden.nix` | `modules/services/infrastructure/vaultwarden.nix` |
 | Ghostfolio | `life/ghostfolio/ghostfolio.nix` | `modules/services/finance/ghostfolio/{ghostfolio,scraper,backfill}.nix` |
 

@@ -191,6 +191,25 @@
                   - 'authorization_code'
                 response_types:
                   - 'code'
+              - client_id: 'wealthfolio'
+                client_name: 'Wealthfolio'
+                client_secret: '${
+                  config.sops.placeholder."authelia.oidc_clients.wealthfolio.client_secret_hash"
+                }'
+                public: false
+                authorization_policy: 'admin_only'
+                require_pkce: true
+                pkce_challenge_method: 'S256'
+                redirect_uris:
+                  - 'https://wealthfolio.${domain}/api/v1/auth/oidc/callback'
+                scopes:
+                  - 'openid'
+                  - 'profile'
+                  - 'email'
+                grant_types:
+                  - 'authorization_code'
+                response_types:
+                  - 'code'
               - client_id: 'actualbudget'
                 client_name: 'Actual Budget'
                 client_secret: '${
@@ -457,6 +476,11 @@
         mode = "0400";
       };
       sops.secrets."authelia.oidc_clients.ghostfolio.client_secret_hash" = {
+        owner = "authelia";
+        group = "authelia";
+        mode = "0400";
+      };
+      sops.secrets."authelia.oidc_clients.wealthfolio.client_secret_hash" = {
         owner = "authelia";
         group = "authelia";
         mode = "0400";

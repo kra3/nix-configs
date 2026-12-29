@@ -26,6 +26,14 @@
       configuration = pkgs.replaceVars (haConfig + "/configuration.yaml") {
         inherit (pins.frontendVersions) card-mod;
       };
+      videoStack =
+        config.virtualisation.quadlet.containers ? radarr
+        && config.virtualisation.quadlet.containers ? sonarr
+        && (config.containers.media-play.config.services.declarative-jellyfin.enable or false);
+      packages = lib.cleanSourceWith {
+        src = haConfig + "/packages";
+        filter = path: _: videoStack || baseNameOf path != "media_video.yaml";
+      };
     in
     {
       imports = [ flakeModules.nixos.services-home-automation-home-assistant ];
@@ -66,7 +74,7 @@
                   "${../../../services/home-automation/home-assistant/ha-config/automations}:/config/automations:ro"
                   "${lovelace}:/config/lovelace.yaml:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/dashboards}:/config/dashboards:ro"
-                  "${../../../services/home-automation/home-assistant/ha-config/packages}:/config/packages:ro"
+                  "${packages}:/config/packages:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/blueprints}:/config/blueprints:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/custom_templates}:/config/custom_templates:ro"
                   "${../../../services/home-automation/home-assistant/ha-config/themes}:/config/themes:ro"

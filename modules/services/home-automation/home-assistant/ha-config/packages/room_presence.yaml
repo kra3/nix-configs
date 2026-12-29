@@ -7,11 +7,20 @@ template:
         state: "{{ is_state('binary_sensor.hue_pir_kitchen_occupancy', 'on') }}"
         delay_off: "00:05:00"
 
+      # The TV can't tell a game from the PS5 menus; 5 min skips quick browsing.
+      - name: "TV PS5 Session"
+        unique_id: tv_ps5_session
+        state: >-
+          {{ states('media_player.lg_webos_tv_oled77c35la') not in ['off', 'unavailable', 'unknown']
+             and state_attr('media_player.lg_webos_tv_oled77c35la', 'source') == 'PlayStation 5' }}
+        delay_on: "00:05:00"
+
       - name: "TV Watching"
         unique_id: tv_watching
         state: >-
-          {{ is_state('media_player.lg_webos_tv_oled77c35la', ['playing', 'buffering'])
-             and state_attr('media_player.lg_webos_tv_oled77c35la', 'source') in ['Litefin', 'Moonfin', 'AIOStreams', 'Jellyfin', 'Apple TV'] }}
+          {{ (is_state('media_player.lg_webos_tv_oled77c35la', ['playing', 'buffering'])
+             and state_attr('media_player.lg_webos_tv_oled77c35la', 'source') in ['Litefin', 'Moonfin', 'AIOStreams', 'Jellyfin', 'Apple TV'])
+          or is_state('binary_sensor.tv_ps5_session', 'on') }}
 
       - name: "Room Presence Dining"
         unique_id: room_presence_dining

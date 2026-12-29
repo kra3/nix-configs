@@ -1,15 +1,13 @@
 {
   flake.nixosModules.services-niri-default =
-    { inputs, pkgs, ... }:
+    { pkgs, ... }:
     {
       programs.niri = {
         enable = true;
         useNautilus = false;
       };
 
-      environment.systemPackages = [ inputs.llm-agents.packages.${pkgs.system}.claude-desktop ];
-
-      # Secret Service backend for Claude Desktop's credentials, auto-unlocked by PAM on TTY login.
+      # Secret Service backend for desktop apps, auto-unlocked by PAM on TTY login.
       services.gnome.gnome-keyring.enable = true;
       security.pam.services.login.enableGnomeKeyring = true;
 

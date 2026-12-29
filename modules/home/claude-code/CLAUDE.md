@@ -24,7 +24,6 @@ Before asserting file or config state, re-read it and reference the verification
 - When working through an audit or list, track every item and finish by reporting each as done or skipped, with the reason.
 - An empty or failed review or subagent result means no output, not no findings: say so and rerun it.
 - When the user moves to an unrelated topic in a long session, suggest a new session in one line, then carry on.
-- In a Claude desktop app session that has compacted twice, suggest continuing in the CLI: desktop reloads far more context, so it compacts every few calls.
 
 ## Conventions
 - Don't override upstream defaults (e.g. LazyVim keymaps) unasked.

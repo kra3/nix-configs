@@ -79,7 +79,7 @@ rules and NAT port forwards sit in the profile of the service they serve.
 | Podman | `modules/services/virtualisation/podman.nix` | Rootful backend for the quadlet app fleet |
 | fail2ban | `modules/fail2ban.nix` | sshd + nginx jails, nftables-multiport ban action |
 | Avahi (mDNS reflector) | `modules/services/discovery/avahi.nix` | Relays mDNS between LAN and `ve-media-play` |
-| niri (desktop) | `modules/services/niri/default.nix` | Wayland compositor for interactive desktop use; Claude Desktop, gnome-keyring, fcitx5 |
+| niri (desktop) | `modules/services/niri/default.nix` | Wayland compositor for interactive desktop use; gnome-keyring, fcitx5 |
 | System tuning | `modules/services/system/{power-tuning,sysadmin,vim,nix-defaults-nixos,nix-allow-unfree,nix-autoupgrade}.nix` | PCI/USB runtime PM, smartd, CLI tooling, nix GC/auto-upgrade policy |
 
 #### NixOS (nspawn) containers

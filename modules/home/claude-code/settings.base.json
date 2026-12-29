@@ -85,7 +85,7 @@
     ]
   },
   "enableWorkflows": true,
-  "autoCompactWindow": 200000,
+  "autoCompactWindow": 350000,
   "disableClaudeAiConnectors": true,
   "skillOverrides": {
     "anthropic-skills:android-widget-builder": "off",

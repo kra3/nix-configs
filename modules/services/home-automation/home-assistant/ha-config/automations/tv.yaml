@@ -101,7 +101,7 @@
       - if:
         - condition: template
           value_template: >-
-            {{ state_attr('media_player.home_theater_2', 'source') != 'PlayStation 5' }}
+            {{ state_attr('media_player.home_theater_2', 'source') not in ['PlayStation 5', '8K'] }}
         then:
         - action: media_player.select_source
           target:
@@ -134,7 +134,7 @@
         - condition: template
           value_template: >-
             {{ state_attr('media_player.home_theater_2', 'source')
-               in ['PlayStation 5', 'TV Audio'] }}
+               in ['PlayStation 5', '8K', 'TV Audio'] }}
         then:
         - action: media_player.turn_off
           target:
@@ -174,7 +174,7 @@
     momentary non-playing state, e.g. between episodes, shouldn't trigger
     a shutdown). Also skipped when either the TV or the receiver source
     is PlayStation 5, since PS5 passthrough leaves the TV in a
-    non-playing state (and the receiver may be on TV Audio when PS5
+    non-playing state (and the receiver may report 8K or TV Audio when PS5
     wakes the TV via CEC). Skipped during party mode; catches up when
     it ends.
   triggers:

@@ -70,7 +70,7 @@
     },
     "powercalc": {
       "repo": "bramstroker/homeassistant-powercalc",
-      "version": "v1.27.1",
+      "version": "v1.28.0",
       "kind": "zip",
       "asset": "powercalc.zip",
       "hash": "sha256-WPKRCM2/HBo+7qpQpJwG9jzVPJCM17Qf9poIO6xt6lg="

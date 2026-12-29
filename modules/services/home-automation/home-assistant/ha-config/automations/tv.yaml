@@ -258,7 +258,16 @@
   alias: TV — Sound mode per app
   description: >-
     Sets the receiver's sound mode from the TV app, only while the receiver is on
-    TV Audio. Film apps get AUTO (follows the incoming format), video apps STEREO.
+    TV Audio. Film apps get AUTO (follows the incoming format), video apps MCH STEREO.
+  variables:
+    modes:
+      AIOStreams: AUTO
+      Litefin: AUTO
+      Moonfin: AUTO
+      Jellyfin: AUTO
+      Apple TV: AUTO
+      YouTube AdFree: MCH STEREO
+      SVT Play: MCH STEREO
   triggers:
   - trigger: state
     entity_id: media_player.lg_webos_tv_oled77c35la
@@ -273,12 +282,10 @@
   - condition: template
     value_template: >-
       {{ state_attr('media_player.home_theater_2', 'source') == 'TV Audio'
-         and state_attr('media_player.lg_webos_tv_oled77c35la', 'source')
-             in ['AIOStreams', 'Litefin', 'Moonfin', 'Jellyfin', 'Apple TV', 'YouTube AdFree', 'SVT Play'] }}
+         and state_attr('media_player.lg_webos_tv_oled77c35la', 'source') in modes }}
   - action: media_player.select_sound_mode
     target:
       entity_id: media_player.home_theater_2
     data:
-      sound_mode: >-
-        {{ 'STEREO' if state_attr('media_player.lg_webos_tv_oled77c35la', 'source') in ['YouTube AdFree', 'SVT Play'] else 'AUTO' }}
+      sound_mode: "{{ modes[state_attr('media_player.lg_webos_tv_oled77c35la', 'source')] }}"
   mode: restart

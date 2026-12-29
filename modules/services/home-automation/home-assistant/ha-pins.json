@@ -73,7 +73,7 @@
       "version": "v1.28.0",
       "kind": "zip",
       "asset": "powercalc.zip",
-      "hash": "sha256-WPKRCM2/HBo+7qpQpJwG9jzVPJCM17Qf9poIO6xt6lg="
+      "hash": "sha256-JPCiIZqcX3KGUP3KlCnBzmNBkOcgulFRytnkU+hg9KU="
     },
     "powerline": {
       "repo": "Chance-Konstruktion/ha-powerline",

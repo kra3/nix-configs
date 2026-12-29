@@ -17,6 +17,7 @@
         flakeModules.nixos.containers-media-mgmt-recyclarr
         flakeModules.nixos.containers-media-mgmt-maintainerr
         flakeModules.nixos.containers-media-mgmt-seerr
+        flakeModules.nixos.services-media-media-bot
       ];
 
       networking.firewall.extraForwardRules = ''

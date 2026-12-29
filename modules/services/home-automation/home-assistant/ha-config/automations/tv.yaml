@@ -101,7 +101,7 @@
       - if:
         - condition: template
           value_template: >-
-            {{ state_attr('media_player.home_theater_2', 'source') not in ['PlayStation 5', '8K'] }}
+            {{ state_attr('media_player.lg_webos_tv_oled77c35la', 'source') != 'PlayStation 5' }}
         then:
         - action: media_player.select_source
           target:

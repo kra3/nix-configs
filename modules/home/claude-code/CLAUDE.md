@@ -23,6 +23,7 @@ Before asserting file or config state, re-read it and reference the verification
 - Don't raise a limit (memory, queue size, restart caps) before the cause is known; prefer the smallest targeted fix.
 - When working through an audit or list, track every item and finish by reporting each as done or skipped, with the reason.
 - An empty or failed review or subagent result means no output, not no findings: say so and rerun it.
+- When the user moves to an unrelated topic in a long session, suggest a new session in one line, then carry on.
 
 ## Conventions
 - Don't override upstream defaults (e.g. LazyVim keymaps) unasked.
@@ -34,6 +35,7 @@ Invoke the matching skill at each step, on top of any domain skill:
 - Designing new behaviour: superpowers:brainstorming, then ponytail:ponytail while building.
 - A bug or unexpected behaviour: superpowers:systematic-debugging.
 - Before pushing or opening a PR: ponytail:ponytail-review, then code-review. Touch the review-gate marker only after these and verification ran.
+- Run code-review once per PR, on the final branch, not per commit. Check the fixes for its findings by reading their diff; rerun it only if a fix is high-impact or changes the design, or if the review came back empty or failed.
 - Review findings received: superpowers:receiving-code-review.
 - Before claiming done, fixed or passing: superpowers:verification-before-completion.
 - Delegating to subagents: frugal workers (scout, extractor, mechanic, builder), not superpowers:subagent-driven-development or dispatching-parallel-agents, which spawn general-purpose agents that frugal blocks.

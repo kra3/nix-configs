@@ -15,5 +15,16 @@
     "||metric.gstatic.com^$important"
     "||mmstat.com^$important"
     "||statcounter.com^$important"
+    # PlayStation block and its exceptions.
+    "||playstation.com^$important"
+    "||playstation.com.*^$important"
+    "||playstation.net^$important"
+    "||playstation.net.*^$important"
+    "||psndl.net^$important"
+    "@@|feature.api.playstation.com^$important"
+    "@@||stun.playstation.net^$important"
+    "@@|stun.*.playstation.net^$important"
+    "@@|ena.net.playstation.net^$important"
+    "@@|post.net.playstation.net^$important"
   ];
 }

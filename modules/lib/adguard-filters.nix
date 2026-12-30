@@ -250,12 +250,6 @@
     }
     {
       enabled = true;
-      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/45-sdp.txt";
-      name = "LG TV SDP";
-      id = 1767444774;
-    }
-    {
-      enabled = true;
       url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/50-thinq.txt";
       name = "LG TV ThinQ";
       id = 1767444775;

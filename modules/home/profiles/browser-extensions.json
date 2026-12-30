@@ -2,9 +2,9 @@
   "chromium": {
     "Bitwarden": {
       "id": "nngceckbapebfimnlniiiahkandclblb",
-      "version": "2026.11.2",
-      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MMeNTiHySzOxjSMp-OZp3Rn_sEKJQKVmrd3Gm2FWlwpH49lNa_1iBaQHRHSlpowtezBNa4IEc48YZVU_p0P3yB537A6vCUOGkQG8u5kCtpF8sPeo3aMLUwbDjtX18J6AMZSmuV3-i3zBZrUI5M-a8hgA6PoPwOVXw/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_2_0.crx",
-      "hash": "sha256-1qRWIrv8dIMds5dUNfT/51vdvz7dDHlFOwGGhmgZvOc="
+      "version": "2026.11.3",
+      "url": "https://clients2.googleusercontent.com/crx/blobs/AVFY1MM66LR4WJIw-eF3wWrQhYTZGwvn-2J7hW4fyQkdHTUctYkqcCxLUwmkaOOYIV9f7OVME1i_VUJWfkv6DsrwwS5sMhPU1cLlfTCRHGIwl7En03wfR9sYjfBJAWggb0eUAMZSmuXCH4_Zv7iFv_Z2jMZLQQg2a9gACQ/NNGCECKBAPEBFIMNLNIIIAHKANDCLBLB_2026_11_3_0.crx",
+      "hash": "sha256-9q8EzuEdH3Sl37/QuCjOmvIdJu4BOQ/QIkDbF1EAJTQ="
     },
     "Catppuccin Mocha": {
       "id": "bkkmolkhemgaeaeggcmfbghljjjoofoh",

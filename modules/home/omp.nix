@@ -1,20 +1,18 @@
 {
   flake.homeManagerModules.home-omp =
-    {
-      inputs,
-      lib,
-      pkgs,
-      ...
-    }:
+    { inputs, pkgs, ... }:
     let
       omp = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omp;
     in
     {
-      home.packages = [ omp ];
-
-      # omp defaults to yolo (no prompts) and rewrites config.yml itself, so set the one key on switch.
-      home.activation.ompApprovalMode = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        run ${lib.getExe omp} config set tools.approvalMode always-ask >/dev/null
-      '';
+      # omp defaults to yolo (no prompts); a launch flag, unlike config.yml, also beats project config and profiles.
+      home.packages = [
+        (pkgs.symlinkJoin {
+          name = "omp-always-ask";
+          paths = [ omp ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = "wrapProgram $out/bin/omp --add-flags --approval-mode=always-ask";
+        })
+      ];
     };
 }

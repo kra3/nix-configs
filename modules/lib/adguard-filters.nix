@@ -207,25 +207,26 @@
     }
     {
       enabled = true;
-      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/main/app/init/blocklist.d/10-smartad.txt";
+      # Pinned: a subscribed list can also carry allow and rewrite rules.
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/10-smartad.txt";
       name = "LG TV Ads";
       id = 1767444767;
     }
     {
       enabled = true;
-      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/main/app/init/blocklist.d/20-acr.txt";
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/20-acr.txt";
       name = "LG TV ACR";
       id = 1767444768;
     }
     {
       enabled = true;
-      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/main/app/init/blocklist.d/30-dashboard.txt";
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/30-dashboard.txt";
       name = "LG TV Dashboard Tracking";
       id = 1767444769;
     }
     {
       enabled = true;
-      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/main/app/init/blocklist.d/40-telemetry.txt";
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/40-telemetry.txt";
       name = "LG TV Telemetry";
       id = 1767444770;
     }

@@ -12,8 +12,15 @@
     {
       users.users.nginx.extraGroups = [ "acme" ];
 
+      # Extra virtual hosts, kept encrypted.
+      sops.secrets."nginx.private_vhosts" = {
+        owner = config.services.nginx.user;
+        reloadUnits = [ "nginx.service" ];
+      };
+
       services.nginx = {
         enable = true;
+        appendHttpConfig = "include ${config.sops.secrets."nginx.private_vhosts".path};";
         recommendedProxySettings = true;
         recommendedTlsSettings = true;
         recommendedGzipSettings = true;

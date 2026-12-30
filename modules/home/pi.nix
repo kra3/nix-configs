@@ -23,11 +23,6 @@
             "write"
           ];
           token_budget_daily = -1;
-          bash_overrides.additional_blocked = [
-            "sudo"
-            "ssh"
-            "curl.*\\|.*sh"
-          ];
         };
       };
       governance = yaml.generate "pi-governance.yaml" {
@@ -43,17 +38,17 @@
         ];
       };
 
-      # The env var beats a repo's .pi/governance.yaml.
+      # --set: a repo's config or an unknown role would turn governance off.
       pi = pkgs.symlinkJoin {
         name = "pi-governed";
         paths = [ llm.pi ];
         nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
           wrapProgram $out/bin/pi \
-            --prefix PATH : ${lib.makeBinPath [ pkgs.nodejs ]} \
+            --suffix PATH : ${lib.makeBinPath [ pkgs.nodejs ]} \
             --set PI_GOV_GOVERNANCE_CONFIG ${governance} \
-            --set-default PI_GOV_ROLE project_lead \
-            --set-default PI_GOV_USER ${config.home.username} \
+            --set PI_GOV_ROLE project_lead \
+            --set PI_GOV_USER ${config.home.username} \
             --set-default PI_FFF_MULTIGREP 1 \
             --set-default PI_WEB_ACCESS_RETRIEVAL_ONLY 1
         '';
@@ -75,13 +70,13 @@
         "@lwlee2608/pi-output-style@0.1.1"
       ];
 
-      # pi rewrites these files, so merge our keys in on switch.
-      merge = file: patch: filter: ''
+      # pi rewrites these files, so set our keys on switch; `packages` is ours entirely.
+      merge = file: patch: ''
         f="${config.home.homeDirectory}/.pi/${file}"
         run mkdir -p "$(dirname "$f")"
         [ -s "$f" ] || run install -m 600 ${pkgs.writeText "empty.json" "{}"} "$f"
-        if merged=$(${lib.getExe pkgs.jq} --slurpfile p ${pkgs.writeText "pi-patch.json" (builtins.toJSON patch)} ${lib.escapeShellArg filter} "$f"); then
-          printf '%s\n' "$merged" > "$f.tmp" && run mv "$f.tmp" "$f"
+        if [ -z "''${DRY_RUN:-}" ] && merged=$(${lib.getExe pkgs.jq} --slurpfile p ${pkgs.writeText "pi-patch.json" (builtins.toJSON patch)} '. + $p[0]' "$f"); then
+          (umask 077; printf '%s\n' "$merged" > "$f.tmp") && mv "$f.tmp" "$f"
         fi
       '';
     in
@@ -92,12 +87,8 @@
       ];
 
       home.activation.piSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] (
-        merge "agent/settings.json" { inherit packages; } ''
-          def name: (.source? // .) | sub("@[0-9][^@/]*$"; "");
-          ($p[0].packages | map(name)) as $ours
-          | .packages = ((.packages // [] | map(select(name as $n | $ours | index($n) | not))) + $p[0].packages)
-        ''
-        + merge "web-search.json" { allowBrowserCookies = false; } ". + $p[0]"
+        merge "agent/settings.json" { inherit packages; }
+        + merge "web-search.json" { allowBrowserCookies = false; }
       );
     };
 }

@@ -205,5 +205,29 @@
       name = "HaGeZi's NSFW Blocklist";
       id = 1767444766;
     }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/main/app/init/blocklist.d/10-smartad.txt";
+      name = "LG TV Ads";
+      id = 1767444767;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/main/app/init/blocklist.d/20-acr.txt";
+      name = "LG TV ACR";
+      id = 1767444768;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/main/app/init/blocklist.d/30-dashboard.txt";
+      name = "LG TV Dashboard Tracking";
+      id = 1767444769;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/main/app/init/blocklist.d/40-telemetry.txt";
+      name = "LG TV Telemetry";
+      id = 1767444770;
+    }
   ];
 }

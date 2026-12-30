@@ -15,6 +15,13 @@
     "||metric.gstatic.com^$important"
     "||mmstat.com^$important"
     "||statcounter.com^$important"
+    # LG TV content recognition (ACR) hosts the pinned LG lists lack.
+    "||bwlkup.alphonso.tv^$important"
+    "||cdn-aas-campaigns.alphonso.tv^$important"
+    "||eu-acr21.alphonso.tv^$important"
+    "||eu-acr111.alphonso.tv^$important"
+    "||eu-bl-server.alphonso.tv^$important"
+    "||eu-clockskew.alphonso.tv^$important"
     # PlayStation block and its exceptions.
     "||playstation.com^$important"
     "||playstation.com.*^$important"

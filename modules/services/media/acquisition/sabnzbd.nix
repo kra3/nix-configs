@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.sabnzbd = {
         containerConfig = {
-          image = "lscr.io/linuxserver/sabnzbd:5.2.0-ls289@sha256:361b58afad0cd626c467b70ee96380e8d06b7770146d5013271245fa3cc9590a";
+          image = "lscr.io/linuxserver/sabnzbd:5.2.1-ls290@sha256:4d4ed164011a0f0ba287604e01cd0fb17115060b0c29824c025bcdac0292a11c";
           # No publishPorts: see services/media/acquisition/radarr.nix — nginx
           # routes to a pinned bridge IP instead (set at the call site).
           logDriver = "journald";

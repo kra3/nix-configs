@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.aiostreams = {
         containerConfig = {
-          image = "ghcr.io/viren070/aiostreams:v2.39.4@sha256:45351a8d0181162f549ee3728f2e3208e31ecad1d5011a573f446f0c9b40f3c5";
+          image = "ghcr.io/viren070/aiostreams:v2.39.5@sha256:124958a149298f4d7c4a3072947b782f18e50b74dcb73094d2c8d4d00b8f77cd";
           user = "1000:2000";
           dropCapabilities = [ "ALL" ];
           # No publishPorts: see services/media/acquisition/radarr.nix — nginx

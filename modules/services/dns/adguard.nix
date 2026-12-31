@@ -259,7 +259,6 @@
                   ids = [
                     cfg.podmanAddresses.aiostreams
                     cfg.podmanAddresses.aiometadata
-                    cfg.podmanAddresses.stremio-extra
                   ];
                   use_global_settings = false;
                   filtering_enabled = false;

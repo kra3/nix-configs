@@ -178,11 +178,6 @@
               default = "10.3.1.52";
               description = "Pinned br-media-mgmt IP for aurral";
             };
-            stremio-extra = lib.mkOption {
-              type = lib.types.str;
-              default = "10.3.1.53";
-              description = "Pinned br-media-mgmt IP for stremio-extra";
-            };
             slskd = lib.mkOption {
               type = lib.types.str;
               default = "10.3.1.17";

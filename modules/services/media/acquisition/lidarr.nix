@@ -4,7 +4,7 @@
     {
       virtualisation.quadlet.containers.lidarr = {
         containerConfig = {
-          image = "lscr.io/linuxserver/lidarr:nightly-4.0.0.5326-ls237@sha256:4c3a0415d11d0e92c5d4dbad7339ee74b2e59d4af4e3830dce45e1200b8bb55c";
+          image = "lscr.io/linuxserver/lidarr:nightly-4.0.0.5391-ls239@sha256:543f3ef3b2490ed68586462965ddcb9018575efdafb2fb047abee95eff8e9092";
           # No publishPorts: see services/media/acquisition/radarr.nix — nginx
           # routes to a pinned bridge IP instead (set at the call site).
           logDriver = "journald";

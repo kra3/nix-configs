@@ -205,5 +205,72 @@
       name = "HaGeZi's NSFW Blocklist";
       id = 1767444766;
     }
+    {
+      enabled = true;
+      # Pinned: a subscribed list can also carry allow and rewrite rules.
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/10-smartad.txt";
+      name = "LG TV Ads";
+      id = 1767444767;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/20-acr.txt";
+      name = "LG TV ACR";
+      id = 1767444768;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/30-dashboard.txt";
+      name = "LG TV Dashboard Tracking";
+      id = 1767444769;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/40-telemetry.txt";
+      name = "LG TV Telemetry";
+      id = 1767444770;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/15-quickset.txt";
+      name = "LG TV QuickSet";
+      id = 1767444771;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/32-lgrecommends.txt";
+      name = "LG TV Content Store";
+      id = 1767444772;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/35-wiselg.txt";
+      name = "LG TV Home Sessions";
+      id = 1767444773;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/50-thinq.txt";
+      name = "LG TV ThinQ";
+      id = 1767444775;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/60-galleryplus.txt";
+      name = "LG TV Gallery+";
+      id = 1767444776;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/80-lgchannels.txt";
+      name = "LG TV LG Channels";
+      id = 1767444777;
+    }
+    {
+      enabled = true;
+      url = "https://raw.githubusercontent.com/lewisdoesstuff/lifesgoodwithoutspying/41fe589ff717f37c38ed0422d0bc13d5e1d53d7f/app/init/blocklist.d/90-updates.txt";
+      name = "LG TV Updates";
+      id = 1767444778;
+    }
   ];
 }
